@@ -1,0 +1,219 @@
+{
+  "_src": "GAME_RULES 19 章 ② 朝刊・⑤ 年表、STAGE3 S3-11・S3-13 と「3a の詰め」の朝刊の号。中身 (sim) 2b 担当がおすすめで作った。点数は 19 章 ② の表 (表にない種類はおすすめ)。audience: all = 霧に関係なく全員 / own = 関わる国だけ / seen = 関わる国と、そのマスが見えている国。見出しは {a} = 1 つ目の国、{b} = 2 つ目の国。本文は世界の記録の文 (固い言葉) をそのまま",
+  "masthead": "協約日報",
+  "frontMax": 5,
+  "frontMin": 3,
+  "homeMax": 8,
+  "friendsMax": 4,
+  "historyMinScore": 30,
+  "realDayTicks": 17280,
+  "maxDailyEditions": 7,
+  "awayReportScore": 15,
+  "kinds": {
+    "heritage": {
+      "_src": "S5-08 (11/16): 世界遺産の持ち主が変わった。欄外の点数 10 (design/STAGE5_NEW_RULES.md 8-2)。国史 (10 以上) に残る",
+      "score": 10,
+      "audience": "all",
+      "headline": "世界遺産の持ち主が変わる"
+    },
+    "wmd": {
+      "score": 100,
+      "audience": "all",
+      "headline": "{a}、灰燼弾を使用",
+      "match": "使用"
+    },
+    "wmdHold": {
+      "score": 50,
+      "audience": "all",
+      "headline": "{a}、灰燼弾を保有"
+    },
+    "wmdOther": {
+      "score": 20,
+      "audience": "all",
+      "headline": "灰燼弾をめぐる動き"
+    },
+    "countryDefeated": {
+      "score": 90,
+      "audience": "all",
+      "headline": "{a}、滅亡"
+    },
+    "capitalFallen": {
+      "score": 80,
+      "audience": "all",
+      "headline": "{b}の首都、陥落"
+    },
+    "newEra": {
+      "score": 70,
+      "audience": "all",
+      "headline": "{a}、新時代の兵器に到達"
+    },
+    "reactorAccident": {
+      "score": 60,
+      "audience": "all",
+      "headline": "{a}で原子力の重大事故"
+    },
+    "war": {
+      "score": 50,
+      "audience": "all",
+      "headline": "{a}、{b}に宣戦"
+    },
+    "peace": {
+      "score": 40,
+      "audience": "all",
+      "headline": "{a}と{b}、講和"
+    },
+    "mapGrown": {
+      "score": 30,
+      "audience": "all",
+      "headline": "新しい陸地、地図に加わる"
+    },
+    "founded": {
+      "score": 20,
+      "audience": "all",
+      "headline": "{a}、建国"
+    },
+    "takeOver": {
+      "score": 20,
+      "audience": "all",
+      "headline": "{a}、新たな指導者"
+    },
+    "policyLeaf": {
+      "score": 20,
+      "audience": "all",
+      "headline": "{a}、国の歩みを定める"
+    },
+    "govChange": {
+      "score": 20,
+      "audience": "all",
+      "headline": "{a}で政変"
+    },
+    "start": {
+      "score": 10,
+      "audience": "all",
+      "headline": "世界の始まり"
+    },
+    "cityCaptured": {
+      "score": 25,
+      "audience": "seen",
+      "headline": "{a}、{b}の都市を占領",
+      "homeLose": 60,
+      "homeGain": 50
+    },
+    "battleWon": {
+      "score": 15,
+      "audience": "seen",
+      "headline": "{a}、{b}との戦いに勝利"
+    },
+    "surrender": {
+      "score": 15,
+      "audience": "seen",
+      "headline": "{a}の部隊、降伏"
+    },
+    "sunk": {
+      "score": 20,
+      "audience": "seen",
+      "headline": "{a}の艦、撃沈"
+    },
+    "landing": {
+      "score": 25,
+      "audience": "seen",
+      "headline": "{a}、上陸作戦"
+    },
+    "bombing": {
+      "score": 20,
+      "audience": "seen",
+      "headline": "{b}に空襲"
+    },
+    "missile": {
+      "score": 20,
+      "audience": "seen",
+      "headline": "{b}に誘導弾"
+    },
+    "navalBattle": {
+      "score": 20,
+      "audience": "seen",
+      "headline": "海戦"
+    },
+    "peaceOffer": {
+      "score": 15,
+      "audience": "own",
+      "headline": "{a}から講和の申し入れ"
+    },
+    "research": {
+      "score": 20,
+      "audience": "own",
+      "headline": "研究の完了"
+    },
+    "built": {
+      "score": 10,
+      "audience": "own",
+      "headline": "建設の完了"
+    },
+    "produced": {
+      "score": 5,
+      "audience": "own",
+      "headline": "部隊の編成"
+    },
+    "rankUp": {
+      "score": 5,
+      "audience": "own",
+      "headline": "部隊の昇進"
+    },
+    "halted": {
+      "score": 15,
+      "audience": "own",
+      "headline": "補給の途絶"
+    },
+    "disband": {
+      "score": 10,
+      "audience": "own",
+      "headline": "部隊の解散"
+    },
+    "reinforce": {
+      "score": 5,
+      "audience": "own",
+      "headline": "補充"
+    },
+    "updateNotice": {
+      "score": 35,
+      "audience": "all",
+      "headline": "更新の日の予告"
+    },
+    "updateDay": {
+      "score": 30,
+      "audience": "all",
+      "headline": "更新の日"
+    },
+    "worldSpeed": {
+      "score": 40,
+      "audience": "all",
+      "headline": "世界の速さが変わる"
+    },
+    "autoColonize": {
+      "score": 5,
+      "audience": "own",
+      "headline": "自動開拓"
+    },
+    "delegate": {
+      "score": 10,
+      "audience": "own",
+      "headline": "任せた部隊の動き"
+    },
+    "worldEvent": {
+      "score": 35,
+      "audience": "all"
+    },
+    "economyWorld": {
+      "score": 30,
+      "audience": "all"
+    },
+    "economy": {
+      "score": 15,
+      "audience": "own"
+    },
+    "strait": {
+      "score": 30,
+      "audience": "all"
+    }
+  }
+}

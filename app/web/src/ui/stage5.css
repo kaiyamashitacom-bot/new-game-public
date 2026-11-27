@@ -1,0 +1,40 @@
+/* 段階 5 の画面 (Stage5Host.tsx): 世界の出来事のカード・景気の行・海峡の一覧。app.css とは分けてある */
+.s5-econ { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
+.s5-econ button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--panel-line); border-radius: 8px; min-height: 36px; padding: 0 10px; cursor: pointer; }
+.s5-econ-line { text-align: left; }
+.s5-slump, .s5-down { color: #e2603f; }
+.s5-boom { color: #77b779; }
+.s5-overheat { color: #e9b44c; }
+.s5-parts { flex-basis: 100%; border-left: 2px solid var(--panel-line); padding-left: 8px; }
+.s5-parts p { margin: 2px 0; }
+.s5-stim { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.s5-red { color: #f0a49c; }
+.s5-card {
+  position: fixed; top: calc(env(safe-area-inset-top) + 64px); left: 50%; transform: translateX(-50%); z-index: 35;
+  width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 140px); overflow-y: auto;
+  background: #1a1f26f7; border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; color: var(--text); box-shadow: 0 6px 24px #000a;
+}
+.s5-card header { display: flex; align-items: baseline; gap: 8px; }
+.s5-card h3 { margin: 0; font-size: 16px; }
+.s5-card p { margin: 6px 0; }
+.s5-tag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 5px; }
+.s5-days { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.s5-opts { display: flex; flex-direction: column; gap: 6px; }
+.s5-opts button { font: inherit; text-align: left; color: var(--text); background: #11161c; border: 1px solid var(--panel-line); border-radius: 8px; min-height: 44px; padding: 6px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.s5-opts button.primary { border-color: var(--accent); }
+.s5-opts button span { font-size: 12px; color: var(--muted); }
+.s5-straits { position: fixed; right: calc(12px + env(safe-area-inset-right)); top: calc(env(safe-area-inset-top) + 64px); z-index: 34; width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 140px); overflow-y: auto; }
+.s5-straits header { display: flex; align-items: center; }
+.s5-straits h3 { margin: 0; }
+.s5-straits header .icon-btn { margin-left: auto; }
+.s5-straits ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.s5-straits li { border: 1px solid var(--panel-line); border-radius: 8px; padding: 6px 10px; }
+.s5-straits li.s5-blocked { border-color: var(--danger); }
+.s5-straits p { margin: 2px 0; }
+.s5-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.s5-mode { font-size: 12px; border-radius: 4px; padding: 0 6px; border: 1px solid var(--panel-line); }
+.s5-mode-open { color: #e6ebf0; }
+.s5-mode-toll { color: #e9b44c; border-color: #e9b44c; }
+.s5-mode-closed { color: #f0a49c; border-color: var(--danger); }
+.s5-set { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.s5-set select { min-height: 36px; background: #0e131a; color: var(--text); border: 1px solid var(--panel-line); border-radius: 6px; font: inherit; }

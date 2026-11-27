@@ -1,0 +1,196 @@
+{
+  "_src": "GAME_RULES 9 章 (国どうしの関係・提案ボタン・条約の効力)、STAGE4 S4-01〜S4-03。開発部 (中身) 4 代目が写した (11/12)。数は整数のまま (関係は × 1000 で持つ)",
+  "relation": {
+    "_": "関係の値 −100〜+100 (sim は × 1000)。毎日: 資源の取り決め +0.2、国境から 3 マス以内に相手より多い打撃 −0.1、同盟 +0.1 (+80 まで)。宣戦で一度に −50 (DQ34)",
+    "min": -100000,
+    "max": 100000,
+    "tradePerDay": 200,
+    "borderPerDay": -100,
+    "borderRange": 3,
+    "alliancePerDay": 100,
+    "allianceCap": 80000,
+    "declareWar": -50000
+  },
+  "proposal": {
+    "_": "提案の期限 ゲーム 2 か月 (60 日)。同じ相手に同時に 3 つまで。断られた同じ中身は 30 日出し直せない。1 つの提案の条項は 8 つ・地図のマスは合わせて 200 まで",
+    "days": 60,
+    "maxOpenPerPair": 3,
+    "refuseCooldownDays": 30,
+    "maxClauses": 8,
+    "maxHexes": 200
+  },
+  "break": {
+    "_": "S4-04 破棄 (9 章): 安定度 −20・全部の国との関係 −30・緊張度 +5・協約連盟の票 1 年半分・相手は 30 日猶予なしで宣戦できる・破った国は 30 日 新しい条約を結べない。賠償の未払いが 30 日分で差し押さえ、90 日分で破った扱い。同盟の参戦を選ばない: 相手 −50・全部 −10",
+    "stability": -20,
+    "relationAll": -30000,
+    "tension": 5000,
+    "freeWarDays": 30,
+    "noTreatyDays": 30,
+    "voteHalfDays": 365,
+    "seizeDays": 30,
+    "breachDays": 90,
+    "allyIgnorePartner": -50000,
+    "allyIgnoreAll": -10000
+  },
+  "victory": {
+    "_": "S4-05 戦勝の点 (戦争ごと・国ごと): 都市を取る 20・首都の陥落 50・占領中のマス 1・沈めた艦 生産点 ÷ 500・壊した師団 3。相手の点を引いた差が優勢",
+    "city": 20,
+    "capital": 50,
+    "hex": 1,
+    "shipDiv": 500,
+    "division": 3
+  },
+  "peaceWeight": {
+    "_": "S4-05 講和の条項の重さ (相手に負わせる条項だけ数える): 領土 1 マス 1 (都市 20・首都 50)・賠償 お金 1,000 = 1・非武装の帯 1 マス 0.5・軍の上限 30・不可侵の期間 1 年 5。コンピューターは恨み深さ 8 以上で重さを 1.2 倍に見る",
+    "hex": 1,
+    "city": 20,
+    "capital": 50,
+    "moneyPerPoint": 1000,
+    "dmzHex": 0.5,
+    "armyCap": 30,
+    "nonAggressionYear": 5,
+    "grudgeMin": 8,
+    "grudgeMul": 1.2
+  },
+  "alliance": {
+    "_": "S4-06 同盟: 同盟国が攻められたら 1,440 刻み (60 日) のうちに参戦を選ぶ (選ばないと 相手 −50・全部 −10、関係だけ)。参戦は猶予なし・2 か国までに数えない。同盟を解くのは 30 日前の予告なら罰なし、すぐ捨てると破棄の罰の半分",
+    "callTicks": 1440,
+    "leaveNoticeDays": 30
+  },
+  "clauses": {
+    "_": "結んだ日にいる部隊が非武装の帯から出るまでの日数、軍の上限の超えた分を減らす期間 (月 = 30 日 × 12)",
+    "demilitarizedClearDays": 7,
+    "armyCapMonths": 12,
+    "monthDays": 30
+  },
+  "templates": {
+    "_": "名前つきのひな形 (S4-02)。days = 条約の長さ (日、-1 = 期限なし、0 = 結んだ日に済む)。clauses は画面が最初に並べる条項。war = 戦争中の相手にだけ出せる",
+    "nonAggression": {
+      "name": "不可侵条約",
+      "days": 730,
+      "war": false,
+      "clauses": [
+        {
+          "kind": "nonAggression"
+        }
+      ]
+    },
+    "alliance": {
+      "name": "同盟",
+      "days": -1,
+      "war": false,
+      "clauses": [
+        {
+          "kind": "alliance"
+        },
+        {
+          "kind": "passage"
+        }
+      ]
+    },
+    "passage": {
+      "name": "通行権",
+      "days": 365,
+      "war": false,
+      "clauses": [
+        {
+          "kind": "passage"
+        }
+      ]
+    },
+    "trade": {
+      "name": "貿易",
+      "days": 365,
+      "war": false,
+      "clauses": []
+    },
+    "peace": {
+      "name": "講和",
+      "days": -1,
+      "war": true,
+      "clauses": [
+        {
+          "kind": "statusQuo"
+        }
+      ]
+    },
+    "tech": {
+      "name": "技術の譲り渡し",
+      "days": 0,
+      "war": false,
+      "clauses": []
+    },
+    "blueprint": {
+      "name": "図面の売り買い",
+      "days": -1,
+      "war": false,
+      "clauses": []
+    },
+    "council": {
+      "name": "協約連盟の決議",
+      "days": 365,
+      "war": false,
+      "clauses": []
+    }
+  },
+  "clauseNames": {
+    "statusQuo": "いまの支配のまま",
+    "nonAggression": "不可侵の期間",
+    "territory": "領土の受け渡し",
+    "reparation": "賠償",
+    "demilitarized": "非武装の帯",
+    "armyCap": "軍の数の上限",
+    "passage": "通行の許可",
+    "trade": "資源の取り決め",
+    "alliance": "同盟の約束",
+    "tech": "技術の譲り渡し",
+    "blueprint": "図面",
+    "payment": "1 回払い",
+    "royalty": "使用料",
+    "puppet": "傀儡にする"
+  },
+  "aiAnswer": {
+    "_": "コンピューターの国の答えの点 (S4-12 で広げるまでの仮。点 = 関係 + 得 − 損、0 より大きければ受ける)。重さは GAME_RULES 9 章の講和の重さ (1 マス 1・都市 20・首都 50・お金 1,000 = 1・帯 1 マス 0.5・軍の上限 30)",
+    "nonAggression": 10,
+    "nonAggressionStrongerBonus": 10,
+    "alliance": -5,
+    "alliancePerPersona": 4,
+    "allianceCommonEnemy": 15,
+    "passageGive": -10,
+    "passageGet": 5,
+    "tradeRange": 20,
+    "hex": 1,
+    "city": 20,
+    "capital": 50,
+    "moneyPerPoint": 1000000,
+    "demilitarizedPerHex": 500,
+    "armyCap": 30,
+    "tech": 10,
+    "peaceAllowed": 30,
+    "peaceNotAllowed": -30
+  },
+  "prices": {
+    "_": "資源の取り決めの目安の値打ち (お金 1 あたり。S4-11 の相場が入るまでの仮)",
+    "money": 1,
+    "manpower": 2,
+    "food": 2,
+    "iron": 3,
+    "coal": 2,
+    "oil": 5,
+    "rubber": 4,
+    "aluminium": 4,
+    "power": 1,
+    "ammo": 3,
+    "lumen": 10
+  },
+  "aiPropose": {
+    "_": "S4-12 コンピューターの国が自分から出す提案 (1 週に 1 回): 同盟好き 6 以上 → 関係 50 以上で共通の敵がいる国に同盟、経済好き 6 以上 → 足りない資源 (世界づくり部の lacks) を 30 日分持つ関係 0 以上の国に貿易 (1 日 10、お金は目安の値打ちで払う)、慎重さ 6 以上 → 総合の力が 1.5 倍以上のとなりの国に不可侵。人の国へは 1 週に 1 つまで",
+    "allianceMin": 6,
+    "allianceRelation": 50000,
+    "tradeMin": 6,
+    "tradeAmount": 10000,
+    "tradeStockDays": 30,
+    "cautionMin": 6,
+    "humanPerWeek": 1
+  }
+}

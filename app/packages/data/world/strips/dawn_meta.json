@@ -1,0 +1,241 @@
+{
+  "note": "足していく土地 (帯) — 暁の大陸 (世界づくり部、HISTORY.md 4-2)。帯 1 本 = 横 100 列 × 縦 500 行。層の並び・番号は本土の map_meta.json と同じ (flags は bit0 植民地なし / bit1 水力 / bit3-4 川の太さ / bit5 港に向く / bit6 良い港 / bit7 峠)。帯 1 本目を本土の東の嵐の岸 (列 950 の手前、ハルダの東) に差し込み、2・3 本目をその東に続ける。各帯の q は帯の中の列 0〜99。帯の西の端 10 列は浅い海、東の端 10 列は深い海 (3 本目の東の端だけ。1・2 本目の東の端は次の帯へ続く)",
+  "name": "暁の大陸",
+  "order": ["東の岸", 1, 2, 3],
+  "version": 1,
+  "seed": 19350202,
+  "layers": [
+    "terrain",
+    "elevation",
+    "owner",
+    "flags",
+    "zone",
+    "river",
+    "deposit",
+    "population",
+    "food",
+    "site"
+  ],
+  "strips": [
+    {
+      "n": 1,
+      "file": "dawn_1.bin.gz",
+      "width": 100,
+      "height": 500,
+      "sha256": "9982e16a575227ca210120638368f32a22c5f2636ef177850c73577d6bd3bbeb",
+      "landHexes": 5234,
+      "roadsFile": "dawn_1_roads.bin.gz",
+      "roadsSha256": "9192c25b734fcbadbe32dadc28089c60db0e39f90cc20ce2e5733f57261acc0c"
+    },
+    {
+      "n": 2,
+      "file": "dawn_2.bin.gz",
+      "width": 100,
+      "height": 500,
+      "sha256": "04b251596769498bde05c2288861f3a8f3b2db23cd2fa704effcae826f6fa131",
+      "landHexes": 19965,
+      "roadsFile": "dawn_2_roads.bin.gz",
+      "roadsSha256": "b77b46ebd5487668b0f08595941c50fc5933141c3017986f7268993ec44195ae"
+    },
+    {
+      "n": 3,
+      "file": "dawn_3.bin.gz",
+      "width": 100,
+      "height": 500,
+      "sha256": "b5dc922d8ec220b483fca79b6fd90bc226b2faaa2db120fe2acb8592a990439a",
+      "landHexes": 15378,
+      "roadsFile": "dawn_3_roads.bin.gz",
+      "roadsSha256": "db69dbfd732368cb43b6cd08be010d0e78904d59145b5addc7dc017e583cefde"
+    }
+  ],
+  "nations": [
+    {
+      "id": 25,
+      "key": "orsen",
+      "name": "オルセン古王国",
+      "capital": "ヴァーリ",
+      "gov": "constitutional",
+      "color": "#585aa0",
+      "persona": [1, 8, 5, 4, 2, 2],
+      "econ": {
+        "ind": 0.2,
+        "focus": {
+          "land": 4,
+          "armor": 1,
+          "naval": 2,
+          "air": 1,
+          "industry": 3,
+          "electronics": 1,
+          "fort": 4,
+          "doctrine": 2
+        },
+        "mix": [70, 0, 20, 10]
+      },
+      "hexes": 60
+    },
+    {
+      "id": 26,
+      "key": "tirana",
+      "name": "ティラナ首長国",
+      "capital": "サマル",
+      "gov": "constitutional",
+      "color": "#30b4ad",
+      "persona": [2, 7, 6, 5, 4, 3],
+      "econ": {
+        "ind": 0.1,
+        "focus": {
+          "land": 3,
+          "armor": 1,
+          "naval": 4,
+          "air": 1,
+          "industry": 3,
+          "electronics": 1,
+          "fort": 3,
+          "doctrine": 2
+        },
+        "mix": [70, 0, 15, 15]
+      },
+      "hexes": 60
+    }
+  ],
+  "zones": [
+    {
+      "id": 11,
+      "name": "暁の西岸",
+      "danger": "安全",
+      "dev": 0.5,
+      "hexes": 1972
+    },
+    {
+      "id": 12,
+      "name": "暁の中原",
+      "danger": "普通",
+      "dev": 0.5,
+      "hexes": 1534
+    },
+    {
+      "id": 13,
+      "name": "暁の東の谷",
+      "danger": "普通",
+      "dev": 0.45,
+      "hexes": 1545
+    },
+    {
+      "id": 14,
+      "name": "南の群島",
+      "danger": "安全",
+      "dev": 0.45,
+      "hexes": 2072
+    }
+  ],
+  "sites": [
+    {
+      "kind": "capital",
+      "nation": 25,
+      "name": "ヴァーリ",
+      "q": 97,
+      "r": 98,
+      "strip": 2
+    },
+    {
+      "kind": "town",
+      "nation": 25,
+      "q": 93,
+      "r": 104,
+      "name": "スカルヘイム",
+      "strip": 2
+    },
+    {
+      "kind": "town",
+      "nation": 25,
+      "q": 97,
+      "r": 104,
+      "name": "フロダール",
+      "strip": 2
+    },
+    {
+      "kind": "capital",
+      "nation": 26,
+      "name": "サマル",
+      "q": 22,
+      "r": 338,
+      "strip": 3
+    },
+    {
+      "kind": "town",
+      "nation": 26,
+      "q": 19,
+      "r": 334,
+      "name": "プルラン",
+      "strip": 3
+    },
+    {
+      "kind": "town",
+      "nation": 26,
+      "q": 24,
+      "r": 334,
+      "name": "ラナムン",
+      "strip": 3
+    }
+  ],
+  "passes": [
+    {
+      "name": "オルセン西の峠",
+      "range": "オルセン山地",
+      "q": 65,
+      "r": 83,
+      "opened": 12,
+      "kind": "range",
+      "strip": 2
+    },
+    {
+      "name": "オルセン東の峠",
+      "range": "オルセン山地",
+      "q": 96,
+      "r": 92,
+      "opened": 36,
+      "kind": "range",
+      "strip": 2
+    },
+    {
+      "name": "オルセン第3の峠",
+      "range": "オルセン山地",
+      "q": 24,
+      "r": 110,
+      "opened": 29,
+      "kind": "range",
+      "strip": 3
+    },
+    {
+      "name": "群島峠",
+      "range": "群島の火山",
+      "q": 10,
+      "r": 325,
+      "opened": 4,
+      "kind": "range",
+      "strip": 3
+    }
+  ],
+  "terrain": {
+    "0": 92715,
+    "1": 8134,
+    "2": 8653,
+    "3": 16458,
+    "4": 1732,
+    "5": 1765,
+    "6": 36,
+    "7": 1433,
+    "8": 5725,
+    "9": 3991,
+    "10": 8574,
+    "12": 784
+  },
+  "deposits": {
+    "1": 325,
+    "2": 284,
+    "3": 162,
+    "4": 162,
+    "5": 122,
+    "6": 1
+  }
+}

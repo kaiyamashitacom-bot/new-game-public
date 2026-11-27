@@ -1,0 +1,13 @@
+{
+  "_src": "GAME_RULES 7 章・STAGE1 S1-10 (段階 1 は距離で弱る形)。小数は 1000 倍の整数にして読む",
+  "sources": {
+    "capital": 100,
+    "city": 80,
+    "town": 50
+  },
+  "fullUntil": 10,
+  "fadeUntil": 50,
+  "farPercent": 40,
+  "cutPercent": 25,
+  "seaCostPerHex": 0.05
+}

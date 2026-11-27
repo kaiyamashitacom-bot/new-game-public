@@ -1,0 +1,93 @@
+{
+  "_src": "GAME_RULES 8 章「灰燼弾」(21:43・21:44 改訂)、STAGE2 S2-29。架空の兵器のゲームの決まりの数だけ (実在のしくみ・数値に触れない)。ringStrengthLoss = ‰",
+  "maxPerCountry": 2,
+  "cost": {
+    "production": 30000,
+    "lumen": 150,
+    "money": 20000
+  },
+  "minDays": 360,
+  "useEveryYears": 0,
+  "_useEveryYears": "11/19 ユーザー「二年に核爆弾一発の制限解除」で 2 → 0 (0 = 続けて使える)",
+  "missileRange": 40,
+  "coreRadius": 1,
+  "ringRadius": 3,
+  "shockRadius": 6,
+  "ringStrengthLoss": 700,
+  "shockOrg": 50,
+  "corePopLoss": 900,
+  "ringPopLoss": 600,
+  "wasteYears": 10,
+  "tension": 50,
+  "userStability": -40,
+  "userStabilityDemocracy": -60,
+  "userWeariness": 60,
+  "victimStability": -30,
+  "capitalStability": -40,
+  "hostilityYears": 3,
+  "heavy": {
+    "_src": "11/20 ユーザー「水爆を追加する。(近未来の1番最後」「もっと強くして」。画面の名前は架空の「天焼弾」(11/20 名前は B。design/GOUKA_SPEC.md)。運ぶのは灰燼弾と同じ 3 つ (11/20 運ぶ手段は B)。使った国の安定度は下げない (11/20「安定度の低下は無し」)。灰燼弾 1 発を材料に作る。ゲームの決まりの数だけ (実在のしくみ・数値に触れない)",
+    "cost": {
+      "production": 60000,
+      "lumen": 300,
+      "money": 40000
+    },
+    "minDays": 540,
+    "coreRadius": 5,
+    "ringRadius": 10,
+    "shockRadius": 20,
+    "ringStrengthLoss": 950,
+    "shockStrengthLoss": 300,
+    "shockOrg": 100,
+    "shockBuildingDamage": 50,
+    "corePopLoss": 1000,
+    "ringPopLoss": 900,
+    "shockPopLoss": 300,
+    "wasteYears": 30,
+    "recoverYears": 10,
+    "tension": 100,
+    "userStability": 0,
+    "userStabilityDemocracy": 0,
+    "userWeariness": 80,
+    "victimStability": -60,
+    "hostilityYears": 5,
+    "samPerIcbm": 6
+  },
+  "missile": {
+    "_src": "GAME_RULES 6 章「誘導弾で建物を撃つ」(23:0x)",
+    "building": 40,
+    "nuclear": 20,
+    "fortHp": 500,
+    "progressLoss": 800,
+    "range": 40,
+    "rangeWithSat": 60
+  },
+  "satellite": {
+    "_src": "GAME_RULES 6 章「軍事衛星」(S2-39)。生産の数は units.json の satellite。在庫 2・軌道 4・着くまで 24 刻み・維持 お金 15/日",
+    "stockMax": 2,
+    "orbitMax": 4,
+    "readyTicks": 24,
+    "upkeepMoney": 15
+  },
+  "icbm": {
+    "_src": "GAME_RULES 6 章「大陸間弾道ミサイル」(S2-39、Q30・Q32 = A)。生産の数は units.json の icbmAmmo。壊れ方はふつうの誘導弾の 2 倍 (工事はなくなる)",
+    "stockMax": 8,
+    "flightTicks": 12,
+    "rangeNoSat": 40,
+    "building": 80,
+    "nuclear": 40,
+    "fortHp": 1000,
+    "progressLoss": 1000,
+    "canCarryWmd": true,
+    "samPerIcbm": 2,
+    "needSatToIntercept": true
+  },
+  "asat": {
+    "_src": "GAME_RULES 6 章「衛星落とし」(S2-39)。生産の数は units.json の asatAmmo",
+    "stockMax": 4
+  },
+  "launchSite": {
+    "_src": "GAME_RULES 6 章「ミサイル発射炉」: 1 基地 1 日 1 回、働き 50% 未満は打ち上げ不可",
+    "minWork": 50
+  }
+}

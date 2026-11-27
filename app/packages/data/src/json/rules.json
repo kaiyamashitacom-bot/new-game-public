@@ -1,0 +1,92 @@
+{
+  "_note": "ルールの数値 (GAME_RULES・STAGE1)。小数はそのまま書き、読み込むときに 1000 倍の整数にする。出どころを _src に書く",
+  "time": {
+    "_src": "GAME_RULES 1 章",
+    "ticksPerDay": 24,
+    "ticksPerRealHour": 720,
+    "daysPerWeek": 7,
+    "_ticksPerRealHour": "22:29: 1 刻み = 現実 5 秒 (現実 1 時間 = 720 刻み = ゲーム 1 か月)"
+  },
+  "calendar": {
+    "_src": "STAGE1 S1-07 (W5 = A、協約暦 18 年から)",
+    "era": "協約暦",
+    "startYear": 18,
+    "monthDays": [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  },
+  "stacking": {
+    "_src": "GAME_RULES 5 章",
+    "maxWidthPerHex": 12
+  },
+  "movement": {
+    "moveSpeedMul": 6,
+    "_moveSpeedMul": "21:54 ユーザーの決定 (設計部): 陸の部隊の速さ・鉄道移動・輸送船を 3 倍に。11/19 ユーザー「二倍速に変えたので移動速度を二倍にして」で 6 倍に。units.json の速さ・railHexesPerDay・seaHexesPerDay は基準の値のまま",
+    "_src": "STAGE1 S1-08",
+    "railHexesPerDay": 20
+  },
+  "recovery": {
+    "_src": "GAME_RULES 5 章・STAGE1 S1-09 (結束の戻りは data/combat.json)",
+    "strengthPerDay": 0.02,
+    "encircledOrgPerDay": -2
+  },
+  "reinforce": {
+    "_src": "STAGE1 1.5 章 (間隔・上限は data/found.json の reinforce)",
+    "daysPerCityDivision": 30,
+    "unitType": "infantry"
+  },
+  "tension": {
+    "_src": "STAGE1 S1-11",
+    "start": 5,
+    "perDayAtPeace": 0.03,
+    "perWarDeclared": 3,
+    "perCountryDestroyed": 8,
+    "max": 100,
+    "perPeace": -4
+  },
+  "ai": {
+    "_src": "STAGE1 S1-11",
+    "attackBrain": {
+      "_src": "11/25 ユーザー「本番に入れる」。軍師 (別のリポジトリ game-ai) が本物の世界で学んだ攻める先の選び方 (brains/stormring.json、今の式に 60%・知らない世界でも 61%)。点 = 重み × 材料の足し算。log の材料は 2 を底にした対数 (学んだ値そのまま)、ふつうの材料の重みは学んだ値 ÷ ln 2 (底を 2 に直したため)。need は攻める線 (比がこれ未満なら攻めない。今までは 1.5、慎重な国は 2.0)",
+      "need": 2.664,
+      "logRatio": 1.51,
+      "logValue": 2.024,
+      "logDirs": 0.326,
+      "logUnits": -0.217,
+      "enemyUnits": -0.655,
+      "nearHome": 1.975,
+      "nearEnemyCap": -2.124
+    },
+    "warTensionBase": 40,
+    "warTensionPerAggression": 2,
+    "warPowerRatio": 0.7,
+    "maxWars": 2,
+    "attackRatio": 1.5,
+    "attackRatioCautious": 2.0,
+    "cautiousFrom": 6,
+    "capitalGuard": 2,
+    "retreatOrg": 20,
+    "peaceAfterDays": 365,
+    "peaceFrontChange": 0.05,
+    "peaceCitiesLost": 0.3,
+    "reassignGain": 0.2,
+    "maxHumanTargets": 2,
+    "peaceNoWarDays": 364,
+    "nearWarRange": 20,
+    "_nearWarRange": "DQ14: 自国の領土から無主地を通る陸の道でこのマス数以内に領土がある国も宣戦の候補。0 にすると「接する国だけ」(Q26 = B)",
+    "maxWarsDefender": 2,
+    "maxNewWarsPerWeek": 2,
+    "_maxNewWarsPerWeek": "DQ16 (21:10 設計部): 世界で 1 週に始まる戦争はこの数まで。遊ぶ人の宣戦も数え、超える週は理由つきで断る"
+  },
+  "transport": {
+    "_src": "STAGE1 S1-12",
+    "seaHexesPerDay": 30
+  },
+  "worldJitter": {
+    "_src": "検証部 N1 → 設計部 19:56。世界の種で、性格 ±2・はじめの緊張度 3〜6 (DQ16、21:10)・宣戦の線 ±3。攻めっ気 7 以上が 3 国に足りなければ高い国から 7 に上げる (DQ17)",
+    "aggressiveMin": 7,
+    "aggressiveCount": 3,
+    "persona": 2,
+    "tensionMin": 3,
+    "tensionMax": 6,
+    "warLine": 3
+  }
+}

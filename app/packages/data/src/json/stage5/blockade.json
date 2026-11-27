@@ -1,0 +1,26 @@
+{
+  "_note": "運河・海峡の封鎖 (STAGE5 7 章)。ユーザーの答え 11/16「閉じられるが重い」(平和な国にも閉じられる。関係 −0.2/日・緊張 +2・会議の議案)",
+  "switchDays": 3,
+  "tollPerLane": 2,
+  "shipToll": 50,
+  "tollRelationDaily": -0.05,
+  "closedRelationDaily": -0.2,
+  "closedTension": 2,
+  "upkeep": 20,
+  "batteryRange": 2,
+  "batteryKeys": [
+    "coastal",
+    "artillery"
+  ],
+  "maxTargets": 3,
+  "detourFloor": 0.25,
+  "aiReviewDays": 7,
+  "shipKeys": [
+    "destroyer",
+    "lightCruiser",
+    "heavyCruiser",
+    "battleship",
+    "carrier",
+    "missileDestroyer"
+  ]
+}

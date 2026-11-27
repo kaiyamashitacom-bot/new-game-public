@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>横向きの配置 案</title>
+<!-- 見た目部の見本 (2026-11-11)。スマホの横向き (iPhone 16、852×393 CSS px) を基本にした画面の配置の案。
+     地図の絵は art/tools/render.mjs が本物の地図データから描いた PNG (img/land_new.png など)。札・字・パネルはこのページが重ねる。
+     外の素材は使っていない (字は端末の字、アイコンは art/icons/icons.js)。
+     安全な余白は CSS 変数 --sa-t / --sa-r / --sa-b / --sa-l で書いた。本物では env(safe-area-inset-*) に置きかえる。 -->
+<style>
+:root { --bg:#0e131a; --panel:#151c25; --panel-a:#151c25ee; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; --danger:#c4483e; --edge:#0c1117; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; letter-spacing: .02em; }
+h2 { font-size: 17px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+h3 { font-size: 14px; margin: 14px 0 6px; }
+p, li { color: var(--muted); }
+p.lead { margin: 2px 0 12px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin: 10px 0 0; align-items:center; }
+nav a { color: var(--text); text-decoration:none; border:1px solid var(--line); background:var(--panel); padding:4px 12px; border-radius:999px; font-size:13px; }
+.tgl { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--text); border:1px solid var(--accent); padding:4px 12px; border-radius:999px; cursor:pointer; }
+.tgl input { accent-color: var(--accent); margin:0; }
+ul.notes { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; max-width: 980px; }
+ul.notes li { margin: 3px 0; }
+ul.notes b { color: var(--text); font-weight: 600; }
+.note { font-size: 12.5px; color: var(--muted); }
+.wrap { overflow-x: auto; padding-bottom: 4px; }
+.row { display:flex; flex-wrap:wrap; gap: 20px; align-items:flex-start; }
+.row > .col { flex: 1 1 360px; min-width: 300px; }
+pre { background: var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:12.5px; line-height:1.55; overflow-x:auto; color: var(--text); }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+table.rules { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 1100px; }
+table.rules th, table.rules td { border-top: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+table.rules th { color: var(--muted); font-weight: 400; }
+table.rules td:first-child { color: var(--text); white-space: nowrap; }
+
+/* ---------- 端末の枠 (見本の飾り。本物の画面には入れない) ---------- */
+.dev { display:inline-block; padding: 9px; background: var(--edge); border: 1px solid var(--line); border-radius: 64px; }
+.scr { position: relative; width: 852px; height: 393px; border-radius: 55px; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 13px/1.4 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --sa-t: 0px; --sa-r: 59px; --sa-b: 21px; --sa-l: 59px; }
+.scr.port { width: 393px; height: 852px; --sa-t: 59px; --sa-r: 0px; --sa-b: 34px; --sa-l: 0px; }
+.scr .mapimg { position: absolute; left: 0; top: 0; width: 852px; height: 393px; display: block; }
+.scr svg.ov { position: absolute; left: 0; top: 0; width: 852px; height: 393px; overflow: visible; pointer-events: none; }
+.scr.port svg.ov { width: 393px; height: 852px; }
+.island { position: absolute; background: #0b0f14; border-radius: 20px; z-index: 50; }
+.scr.land .island { left: 11px; top: 133px; width: 37px; height: 126px; }
+.scr.port .island { top: 11px; left: 133px; width: 126px; height: 37px; }
+.homebar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 180px; height: 5px; border-radius: 3px; background: var(--text); opacity: .7; z-index: 50; }
+.scr.port .homebar { width: 134px; }
+
+/* ---------- ここから画面の部品 (app.css に入れる形) ---------- */
+.scr button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0; cursor: pointer; position: relative; }
+.scr button:disabled { opacity: .45; cursor: default; }
+.scr .num { font-variant-numeric: tabular-nums; }
+.scr .mut { color: var(--muted); font-weight: 400; }
+/* 見た目は小さく、押す所だけ 44 にのばす */
+.scr .hit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+/* 上の帯: 1 行・高さ 44。中身は左右の安全な余白の内側 */
+.tb { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sa-t) + 44px); padding: var(--sa-t) max(8px, var(--sa-r)) 0 max(8px, var(--sa-l));
+  display: flex; align-items: center; gap: 10px; background: var(--panel-a); border-bottom: 1px solid var(--line); z-index: 10; white-space: nowrap; }
+.tb .flagchip { width: 18px; height: 12px; border-radius: 2px; border: 1px solid var(--edge); flex: none; }
+.tb .date { font-size: 13px; font-weight: 600; }
+.tb .sp { flex: 1; }
+.speed { display: inline-flex; height: 32px; border: 1px solid var(--line); border-radius: 8px; overflow: visible; background: var(--panel); flex: none; }
+.speed button { width: 44px; height: 30px; border: 0; border-radius: 0; background: transparent; font-size: 12px; display: grid; place-items: center; }
+.speed button + button { border-left: 1px solid var(--line); }
+.speed button:first-child { border-radius: 7px 0 0 7px; }
+.speed button:last-child { border-radius: 0 7px 7px 0; }
+.speed button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.res { display: inline-flex; align-items: center; gap: 12px; height: 32px; padding: 0 10px; background: transparent !important; font-size: 12px; flex: none; }
+.ri { display: inline-flex; align-items: center; gap: 4px; }
+.ri b { font-weight: 600; }
+.ri .d { color: var(--muted); font-size: 11px; }
+.ri .d.neg, .ri.short b { color: #e2603f; }
+.ten { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; flex: none; }
+.ten .mut { font-size: 11px; }
+.meter { display: inline-block; width: 48px; height: 6px; background: #0b0f14; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.meter > i { display: block; height: 100%; }
+
+/* 右のパネル (横向き): 上の帯の下から画面の下まで、右の端につける。中身は安全な余白の内側 */
+.side { position: absolute; top: calc(var(--sa-t) + 44px); right: 0; bottom: 0; width: calc(261px + var(--sa-r)); padding: 0 var(--sa-r) var(--sa-b) 0;
+  display: flex; flex-direction: column; background: var(--panel-a); border-left: 1px solid var(--line); z-index: 9; }
+.side.found { width: calc(301px + var(--sa-r)); }
+.ph { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding-left: 12px; border-bottom: 1px solid var(--line); }
+.ph h4 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph .mut { font-size: 12px; }
+.ph .x { margin-left: auto; width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; line-height: 1; flex: none; }
+.pb { flex: 1; overflow: auto; padding: 4px 12px 8px; min-height: 0; }
+.pf { flex: none; display: flex; gap: 8px; padding: 8px 12px 8px; border-top: 1px solid var(--line); }
+.pf button { flex: 1; height: 44px; font-weight: 600; }
+.scr button.primary { background: var(--accent); color: var(--edge); border-color: var(--accent); font-weight: 700; }
+.scr button.atk { border-color: var(--danger); }
+
+/* 部隊の 1 行: 札 / 名前と兵力・結束 / 命令と補給 */
+.urow { display: grid; grid-template-columns: 48px 1fr auto; gap: 0 8px; align-items: center; min-height: 54px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.urow svg { display: block; }
+.un { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.un .mut { font-size: 11px; margin-left: 4px; }
+.ubars { display: grid; grid-template-columns: auto 1fr auto; gap: 1px 6px; align-items: center; font-size: 11px; margin-top: 2px; }
+.ubars .mut { font-size: 11px; }
+.ubar { height: 4px; background: #0b0f14; border-radius: 2px; overflow: hidden; }
+.ubar > i { display: block; height: 100%; }
+.uo { text-align: right; font-size: 12px; font-weight: 600; line-height: 1.3; }
+.uo .mut { display: block; font-size: 10.5px; font-weight: 400; }
+.tog { width: 100%; height: 44px; margin-top: 8px; font-size: 12px !important; color: var(--muted) !important; }
+
+/* 左下の丸いボタン (44)。切り欠きの側でも安全な余白の内側 */
+.rbtns { position: absolute; left: calc(var(--sa-l) + 8px); bottom: calc(var(--sa-b) + 8px); display: flex; gap: 8px; z-index: 8; }
+.rb { width: 44px; height: 44px; border-radius: 50% !important; background: var(--panel-a) !important; font-size: 12px !important; font-weight: 700; }
+.rb.on { background: var(--accent) !important; color: var(--edge) !important; border-color: var(--accent) !important; }
+.badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--edge); font-size: 10px; font-weight: 700; line-height: 18px; text-align: center; }
+.peek { position: absolute; left: calc(var(--sa-l) + 8px); bottom: calc(var(--sa-b) + 60px); max-width: 380px; font-size: 11px; z-index: 7; pointer-events: none; }
+.peek p { margin: 2px 0 0; padding: 1px 6px; background: #0e131acc; border-radius: 4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peek p:first-child { color: var(--text); }
+
+/* 命令の輪 (長押しした所のまわり) */
+.ring { position: absolute; width: 0; height: 0; z-index: 12; }
+.ring .dot { position: absolute; width: 10px; height: 10px; left: -5px; top: -5px; border-radius: 50%; background: var(--accent); border: 1.5px solid var(--edge); }
+.ring button { position: absolute; min-width: 64px; height: 44px; border-radius: 22px !important; background: var(--panel-a) !important; font-weight: 700; font-size: 13px !important; }
+.ring button.atk { border-color: var(--danger) !important; }
+
+/* 建国 */
+.hint { position: absolute; top: calc(var(--sa-t) + 52px); left: calc((var(--sa-l) + 100% - 301px - var(--sa-r)) / 2); transform: translateX(-50%);
+  background: var(--accent); color: var(--edge); font-weight: 700; font-size: 12px; padding: 4px 12px; border-radius: 999px; white-space: nowrap; z-index: 8; }
+.steps7 { display: flex; align-items: center; flex: none; }
+.steps7 .sd { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--line); color: var(--muted); }
+.steps7 .sd.cur { background: var(--accent); color: var(--edge); }
+.steps7 .sl { width: 6px; height: 1px; background: var(--line); }
+.seg2 { display: flex; height: 30px; margin: 8px 0 6px; border: 1px solid var(--line); border-radius: 8px; position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.seg2 button { flex: 1; height: 28px; border: 0; border-radius: 0; background: transparent; font-size: 12px; }
+.seg2 button:first-child { border-radius: 7px 0 0 7px; }
+.seg2 button:last-child { border-radius: 0 7px 7px 0; border-left: 1px solid var(--line); }
+.seg2 button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.kv { display: grid; grid-template-columns: 76px 1fr; gap: 3px 8px; margin: 0; font-size: 12px; align-items: center; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.dmeter { display: inline-flex; gap: 2px; }
+.dmeter i { width: 22px; height: 6px; border-radius: 2px; background: var(--line); }
+.auto { margin: 8px 0 0; font-size: 12px; line-height: 1.75; }
+.auto .lab { display: block; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.auto .bi { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; margin-right: 6px; }
+.auto .bi svg { flex: none; }
+.auto .no { display: block; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.found [data-tab] { display: none; }
+.found[data-show="spot"] [data-tab="spot"], .found[data-show="sites"] [data-tab="sites"] { display: block; }
+.srow { display: grid; grid-template-columns: 14px 1fr auto 74px; gap: 6px; align-items: center; width: 100%; min-height: 44px; padding: 0 2px; text-align: left; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: transparent !important; font-size: 12.5px !important; }
+.srow .st { color: var(--accent); }
+.srow .dv { display: inline-flex; gap: 2px; }
+.srow .dv i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.srow .dv i.f { background: var(--text); }
+.srow .dg { font-size: 11px; font-weight: 700; text-align: right; }
+.shead { display: grid; grid-template-columns: 14px 1fr auto 74px; gap: 6px; font-size: 10.5px; color: var(--muted); padding: 4px 2px 0; }
+.shead span:nth-child(4) { text-align: right; }
+.legend { position: absolute; left: calc(var(--sa-l) + 8px); bottom: calc(var(--sa-b) + 8px); display: flex; gap: 10px; align-items: center; height: 28px; padding: 0 10px;
+  font-size: 11px; color: var(--muted); background: var(--panel-a); border: 1px solid var(--line); border-radius: 8px; z-index: 8; white-space: nowrap; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend .sq { width: 10px; height: 10px; border-radius: 2px; }
+
+/* 縦向き: パネルは下から引き上げる */
+.scr.port .tb .date { font-size: 12px; }
+.under { position: absolute; top: calc(var(--sa-t) + 52px); left: 8px; right: 8px; display: flex; gap: 8px; z-index: 8; }
+.under .res, .under .ten { height: 36px; padding: 0 10px; background: var(--panel-a) !important; border: 1px solid var(--line); border-radius: 8px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; padding-bottom: var(--sa-b); display: flex; flex-direction: column;
+  background: var(--panel-a); border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; z-index: 9; }
+.grab { flex: none; height: 16px; display: grid; place-items: center; }
+.grab i { width: 36px; height: 5px; border-radius: 3px; background: var(--line); }
+.sheet .ph { height: 40px; }
+.scr.port .rbtns { bottom: calc(40% + 8px); }
+.scr.port .peek { bottom: calc(40% + 60px); max-width: 300px; }
+
+/* ---------- 寸法の重ね (見本だけ) ---------- */
+.guides { position: absolute; inset: 0; pointer-events: none; z-index: 40; display: none; font-size: 10px; }
+body.g .guides { display: block; }
+.gband { position: absolute; background: #d9b25a1f; border: 1px dashed #d9b25a; }
+.gband span, .gbox span { position: absolute; padding: 0 4px; border-radius: 3px; font-weight: 700; line-height: 15px; white-space: nowrap; }
+.gband span { background: var(--accent); color: var(--edge); }
+.gbox { position: absolute; border: 1px dashed #6fb4ff; }
+.gbox span { background: #6fb4ff; color: var(--edge); left: 2px; top: 2px; }
+body.g .scr .hit::after, body.g .scr .rb, body.g .scr .ring button, body.g .scr .pf button, body.g .scr .x, body.g .scr .srow, body.g .scr .tog { outline: 1px dashed #6fb4ff; outline-offset: -1px; }
+</style>
+</head>
+<body>
+<main>
+<h1>横向きの画面の配置: 案</h1>
+<p class="lead">見た目部 (2026-11-11)。<b>スマホは横向きが基本</b> (ユーザーの決定。縦でも使える)。枠は iPhone 16 の横向き 852×393 (CSS px) を等倍で描いた。左の黒い形が切り欠き (ダイナミックアイランド)、下の白い線がホームの横線。地図の絵は本物の地図データから描いた PNG、札・字・パネルはこのページが重ねている。</p>
+<nav>
+  <a href="#play">1. 遊ぶ (寄った)</a><a href="#world">2. 遊ぶ (引いた)</a><a href="#found">3. 建国</a><a href="#port">4. 縦向き</a><a href="#rules">5. まとめ</a><a href="index.html">地図の見た目</a>
+  <label class="tgl"><input type="checkbox" id="gtoggle"> 寸法と安全な余白を重ねる</label>
+</nav>
+
+<h2 id="play">1. 遊ぶ画面 — 寄った地図 (1 マス 18 px)・部隊を選んだとき</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-play"></div></div></div>
+<ul class="notes">
+  <li><b>上の帯</b>: 1 行・高さ 44。帯の色は画面の端まで、中身は左右の安全な余白 59 の内側 (x 59〜793)。左に 自国の色・日付 (年号を省いた短い形)・速さ 5 つ (見た目 44×32、押す所 44×44)。右に 資源 3 つ (お金・石油・電力。押すと国の帳簿) と 緊張度。「記録」「保存」は帯から外す。</li>
+  <li><b>右のパネル</b>: 中身の幅 260。上の帯のすぐ下から画面の下まで、画面の右の端につける (色は端まで、中身は右の余白 59 と下の余白 21 の内側。中身の高さ 328)。不透明 <code>#151c25ee</code>、backdrop-filter なし。見出し 44 (× は 44×44)、部隊 1 行 54、命令 3 つ (高さ 44) は下に固定し、間だけすべらせる。</li>
+  <li><b>部隊の一覧は 3 列</b>: 札 (地図と同じ形) / 名前・段・兵力と結束のバー / 命令と補給。いまの 6 列の表は 260 に入らないので、はやさと種類ごとの数値は「種類ごとの数値」を開いた所へ。</li>
+  <li><b>左下の丸いボタン</b> 44: 範囲・記録 (読んでいない数)・補給・メニュー (保存など)。左は余白 59 + 8、下は余白 21 + 8。その上に最新の記録 2 行 (押せない)。</li>
+  <li><b>命令の輪</b>: 長押しした所に金の点、まわりに 移動 (上 62)・攻撃 (右下)・守る (左下)、各 64×44。輪がパネルや上の帯にかかるときは、輪の中心を地図の見えている側へずらす (案)。</li>
+  <li><b>切り欠きの側は地図だけ</b>。端末をどちらへ回しても <code>env(safe-area-inset-left/right)</code> は両方 59 なので、押せる物は両側とも余白の内側に置く。</li>
+</ul>
+
+<h2 id="world">2. 遊ぶ画面 — 引いた地図 (1 マス 1.7 px)・パネルを閉じたとき</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-world"></div></div></div>
+<ul class="notes">
+  <li><b>パネルを閉じたら地図だけ</b>。上の帯と左下のボタンは同じ場所のまま (寄っても引いても動かさない)。</li>
+  <li><b>引いた絵の字</b>: 国名 (10〜22 px) と首都の星だけ。首都の名前は自国の首都だけ (STYLE 4 章)。国名は上の帯・左下のボタンにかかる所には置かない (1 行上・下を試し、だめなら出さない)。</li>
+  <li>この寄り具合では札は出さない (区画ごとの数の札は 1 マス 2.5 px から)。</li>
+</ul>
+
+<h2 id="found">3. 建国画面 — 横向き・手順 1「首都の場所」</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-found"></div></div></div>
+<ul class="notes">
+  <li><b>右のパネル</b>: 中身の幅 300 (遊ぶ画面のパネルと同じ付け方。右の端につけ、中身は余白の内側)。見出しに いまの手順の名前・7 つの段の印 (首都の場所 → 国名 → 色 → 政治 → 旗 → 指導者 → 首都名)・×。下に「戻る」「次へ」を固定。</li>
+  <li><b>手順 1 は 2 つに分ける</b>: 「この場所」(押した所の下見) と「おすすめ」(★ 10 か所)。横向きは高さ 328 しかないので、両方を 1 枚に並べない。上のパネルの「おすすめ」を押すと切りかわる。</li>
+  <li><b>この場所</b>: 危なさ (4 段のバー + 言葉 + 色。安全 緑・普通 灰・危ない 琥珀・とても危ない 赤。色だけにしない)・もらえる部隊・付く領土のマス数・近くの資源・自動で建つ物の一覧。建たない物は理由を 1 行 (例: 港)。</li>
+  <li><b>地図</b>: 押した所を「見えている地図の真ん中」(左の余白 59 からパネルの左の端 493 までの真ん中、x 276) へ動かす。付く領土は金の薄い色 (sim の <code>foundTerritory</code>)、首都の星、近くの資源は暗い丸に白い形、自動で建つ物は暗いタイル 20 px を 80% で薄く (sim の <code>foundStartBuildings</code>。この見本の置き場所は作り)。</li>
+  <li><b>一言</b>「明るい所ならどこでも首都にできます」は、見えている地図の真ん中の上 (上の帯の 8 下)。左下に凡例。</li>
+  <li>この見本の場所は内陸なので、自動で建つ物は頼まれた例 (…鉄鉱山 1・港 1) と少し変えた: 近くの資源が石炭なので「炭鉱 1」、海がないので「港は建たない」。</li>
+</ul>
+<h3>手順 1 の「おすすめ」 (パネルだけ、等倍)</h3>
+<div class="wrap"><div class="dev" style="border-radius:14px"><div class="scr land" id="s-sites" style="width:301px;height:328px;border-radius:8px;--sa-r:0px;--sa-b:0px"></div></div></div>
+<ul class="notes">
+  <li>1 行 44。★・名前・豊かさ (5 つの点)・危なさ (色 + 言葉)。押すとその場所へ飛び、「この場所」に戻る。名前と豊かさ・危なさは世界づくり部の <code>zones.json</code>。</li>
+</ul>
+
+<h2 id="port">4. 縦向き (393×852) — 部隊を選んだとき</h2>
+<div class="row">
+  <div class="wrap" style="flex:none"><div class="dev"><div class="scr port" id="s-port"></div></div></div>
+  <div class="col">
+    <ul class="notes">
+      <li><b>縦は「使える」形</b>。上の帯は 1 行 (日付・速さ)。資源と緊張度は帯の下に浮かせる (S2-11「幅 375 で帯が 2 行にならない」)。帯の中身は上の余白 59 の下。</li>
+      <li><b>パネルは下から引き上げる</b>: 画面の幅いっぱい、高さ 40% (つまみを引くと 90%、下へ払うと閉じる)。上の角だけ丸く 14。下の余白 34 の内側に命令のボタン。中身は横向きのパネルと同じ部品。</li>
+      <li><b>左下の丸いボタン</b>はパネルの上の端の 8 上へ動く (いまの <code>.range-btn</code> と同じ考え)。記録 2 行はその上。</li>
+      <li>地図は寄った絵 (1 マス 39 px)。札は 40×28 のまま。</li>
+      <li>建国画面の縦向きは、いまの形 (下のパネルで 1 手順ずつ) のまま、手順 1 の「この場所 / おすすめ」の切りかえだけ同じにする。</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="rules">5. まとめ — 開発部 (画面) へ</h2>
+<table class="rules">
+  <tr><th>物</th><th>横向き (852×393)</th><th>縦向き (393×852)</th></tr>
+  <tr><td>上の帯 <code>TopBar</code></td><td>上 0・左右の端まで・高さ 44・1 行。中身は <code>env(safe-area-inset-left/right)</code> の内側。日付・速さ (左) / <code>ResStrip</code> 3 つ・緊張度 (右)。記録・保存は帯から外す</td><td>高さ 上の余白 + 44。日付・速さだけ。<code>ResStrip</code>・緊張度は帯の 8 下に浮かせる</td></tr>
+  <tr><td>パネル <code>UnitPanel</code> <code>CellPanel</code> <code>BattlePanel</code> <code>LogPanel</code> <code>LedgerPanel</code></td><td>上 44・右 0・下 0。幅 260 + 右の余白。<code>padding-right</code> 右の余白、<code>padding-bottom</code> 下の余白。見出し 44・下のボタン 44 を固定、間だけすべらせる</td><td>下から。左右 0・下 0・高さ 40dvh (引くと 90dvh)。上の角 14。<code>padding-bottom</code> 下の余白</td></tr>
+  <tr><td>建国 <code>FoundScreen</code></td><td>パネルと同じ付け方で幅 300 + 右の余白。手順 1 は「この場所 / おすすめ」の切りかえ</td><td>いまのまま (1 手順ずつ)</td></tr>
+  <tr><td>丸いボタン (新しい <code>.map-btns</code>)</td><td>左 = 左の余白 + 8、下 = 下の余白 + 8。44×44 を 8 あけて横に: 範囲・記録・補給・メニュー</td><td>下 = 40dvh + 8 (パネルが開いているとき)</td></tr>
+  <tr><td>記録の 2 行 <code>.log-peek</code></td><td>丸いボタンの 8 上。幅 380 まで</td><td>同じ</td></tr>
+  <tr><td>命令の輪 <code>OrderRing</code></td><td>いまと同じ形 (64×44 を 3 つ)。輪がパネル・帯にかかるときは中心をずらす</td><td>同じ</td></tr>
+  <tr><td>一言 <code>.order-hint</code></td><td>帯の 8 下。見えている地図 (左の余白 〜 パネルの左) の真ん中</td><td>帯・資源の下</td></tr>
+  <tr><td>地図の中心</td><td>パネルが開いているときは、見えている地図の真ん中を中心にして飛ぶ (<code>focusCell</code> にパネルの幅を渡す)</td><td>パネルの上の部分の真ん中</td></tr>
+</table>
+<pre><code>/* 横向きのスマホ (iPhone 16 は 852×393)。index.html の viewport-fit=cover はもうある */
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar { height: 44px; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); flex-wrap: nowrap; background: var(--panel); }
+  .panel { top: 44px; right: 0; bottom: 0; left: auto; width: calc(261px + env(safe-area-inset-right)); max-height: none;
+           border-radius: 0; border-width: 0 0 0 1px; padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+           display: flex; flex-direction: column; }
+  .panel.found { width: calc(301px + env(safe-area-inset-right)); } /* 1px は左の線 */
+  .map-btns { position: absolute; left: calc(env(safe-area-inset-left) + 8px); bottom: calc(env(safe-area-inset-bottom) + 8px); display: flex; gap: 8px; }
+  .map-btns button { width: 44px; height: 44px; border-radius: 50%; padding: 0; }
+  .log-peek { left: calc(env(safe-area-inset-left) + 8px); bottom: calc(env(safe-area-inset-bottom) + 60px); }
+}
+/* 縦向きのスマホ: パネルは下から */
+@media (orientation: portrait) and (max-width: 500px) {
+  .panel { left: 0; right: 0; bottom: 0; height: 40dvh; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .app:has(.panel) .map-btns { bottom: calc(40dvh + 8px); }
+}</code></pre>
+<p class="note">色は STYLE 2 章の値だけ (危なさの「安全」は 32 色の <code>#77b779</code>、資源のアイコンは お金 金・石油 川の青 <code>#5b8fb4</code>・電力 琥珀 <code>#e9b44c</code>)。影・ぼかし・グラデーションは使っていない (いまの上の帯のグラデーションはやめ、平らな色にする)。</p>
+</main>
+
+<script src="img/overlay2.js"></script>
+<script src="../icons/icons.js"></script>
+<script>
+const O = window.OVERLAY2, I = window.ICONS;
+const NS = 'http://www.w3.org/2000/svg';
+const NAT = {};
+for (const n of O.nations) NAT[n.id] = n.new;
+const FONT = 'system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const text = (x, y, s, { size = 12, weight = 600, fill = '#f2f4f6', stroke = '#0b0f14', sw = 3, ls = 0, anchor = 'middle', opacity = 1 } = {}) =>
+  `<text x="${x}" y="${y}" font-family='${FONT}' font-size="${size}" font-weight="${weight}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" letter-spacing="${ls}" text-anchor="${anchor}" dominant-baseline="middle" opacity="${opacity}">${esc(s)}</text>`;
+const starPath = (cx, cy, ro, ri) => {
+  let s = '';
+  for (let i = 0; i < 10; i++) {
+    const a = (Math.PI / 5) * i - Math.PI / 2, r = i % 2 ? ri : ro;
+    s += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+  }
+  return s + 'Z';
+};
+const icon = (key, x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 32})" fill="${color}" color="${color}">${I[key]}</g>`;
+const iconSvg = (key, size, color) => `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="${color}" color="${color}" aria-hidden="true">${I[key]}</svg>`;
+const textW = (s, size, ls) => [...s].length * (size + ls) * 0.98;
+
+// ---------- 部隊の札 (STYLE.md 5 章。index.html と同じ。重なりの数だけ 10 px にした: 字は 10 px 未満にしない) ----------
+const NEW_KIND = ['units/01_infantry', 'units/02_mountain', 'units/04_motorized', 'units/07_medium_tank', 'units/09_artillery', 'units/10_anti_tank', 'units/20_transport'];
+const UNAME = ['歩兵師団', '山岳師団', '自動車化歩兵師団', '中戦車師団', '砲兵旅団', '対戦車旅団', '輸送船'];
+const RANK = ['新兵', '正規', '古参', '精鋭'];
+function counterNew(u, color, rel, { sel = false } = {}) {
+  const W = 40, H = 28;
+  const ring = rel === 'self' ? '#e2b85a' : rel === 'enemy' ? '#e2603f' : '#0c1117';
+  const rw = rel === 'neutral' ? 1.5 : 2;
+  let s = '';
+  if (sel) s += `<rect x="-4" y="-4" width="${W + 8}" height="${H + 8}" rx="7" fill="none" stroke="#ffffff" stroke-width="2"/>`;
+  s += `<rect x="0" y="0" width="${W}" height="${H}" rx="4" fill="#0c1117"/>`;
+  s += `<rect x="${rw / 2}" y="${rw / 2}" width="${W - rw}" height="${H - rw}" rx="${4 - rw / 2}" fill="${color}" stroke="${ring}" stroke-width="${rw}"/>`;
+  s += icon(NEW_KIND[u.kind], 10, 0.5, 20, '#f4f1ea');
+  if (u.rank > 0) s += icon(`rank/${['', 'rank_1_regular', 'rank_2_veteran', 'rank_3_elite'][u.rank]}`, 2.5, 2, 9, '#f4f1ea');
+  const bar = (y, v, c) => `<rect x="4" y="${y}" width="32" height="2.2" rx="1.1" fill="#0c1117" opacity=".55"/><rect x="4" y="${y}" width="${Math.max(1.5, 32 * v)}" height="2.2" rx="1.1" fill="${v < 0.3 ? '#e2603f' : c}"/>`;
+  s += bar(20.8, u.str, '#f4f1ea') + bar(24, u.org, '#e9b44c');
+  if (u.count > 1) s += `<circle cx="${W}" cy="0" r="7" fill="#0c1117" stroke="#f4f1ea" stroke-width="1.2"/>` + text(W, 0.6, String(u.count), { size: 10, weight: 700, fill: '#f4f1ea', stroke: 'none', sw: 0 });
+  return s;
+}
+const relOf = (v, c) => (c === v.self ? 'self' : c === v.enemy ? 'enemy' : 'neutral');
+
+// ---------- 上の帯 ----------
+const PAUSE = '<svg width="12" height="12" viewBox="0 0 12 12" aria-label="止める"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg>';
+const RES_ICON = {
+  money: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#d9b25a"/></svg>',
+  oil: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1c2.5 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1.5-4 4-8z" fill="#5b8fb4"/></svg>',
+  power: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8 1L3 8h3.5L5.5 13 11 6H7.5z" fill="#e9b44c"/></svg>',
+};
+const speedHTML = (on) => `<div class="speed" role="group" aria-label="時間の速さ" data-dim="速さ">${[0, 1, 10, 60, 360]
+  .map((s) => `<button class="hit ${s === on ? 'on' : ''}" aria-pressed="${s === on}">${s === 0 ? PAUSE : '×' + s}</button>`).join('')}</div>`;
+const resHTML = () => `<button class="res hit" aria-label="国の帳簿を開く" data-dim="資源">
+  <span class="ri" title="お金">${RES_ICON.money}<b class="num">3,000</b><span class="d num">+140</span></span>
+  <span class="ri" title="石油">${RES_ICON.oil}<b class="num">300</b><span class="d neg num">−6</span></span>
+  <span class="ri" title="電力">${RES_ICON.power}<b class="num">92%</b></span></button>`;
+const tenHTML = (t = 34) => `<span class="ten" title="世界の緊張度"><span class="mut">緊張</span><span class="meter"><i style="width:${t}%;background:${t >= 60 ? '#e2603f' : t >= 30 ? '#e9b44c' : '#8d99a6'}"></i></span><b class="num">${t}</b></span>`;
+function topbar({ speed = 10, res = true, flag = NAT[O.land.self], date = '18年3月14日 06:00', portrait = false } = {}) {
+  if (portrait) return `<header class="tb" data-dim="上の帯">${flag ? `<span class="flagchip" style="background:${flag}"></span>` : ''}<span class="date num">${date}</span><span class="sp"></span>${speedHTML(speed)}</header>`;
+  return `<header class="tb" data-dim="上の帯">${flag ? `<span class="flagchip" style="background:${flag}"></span>` : ''}<span class="date num">${date}</span>${speedHTML(speed)}<span class="sp"></span>${res ? resHTML() : ''}${tenHTML()}</header>`;
+}
+const roundBtns = () => `<div class="rbtns" data-dim="丸いボタン"><button class="rb" aria-label="範囲で選ぶ">範囲</button><button class="rb" aria-label="世界の記録">記録<span class="badge">3</span></button><button class="rb" aria-label="補給を重ねる">補給</button><button class="rb" aria-label="メニュー">≡</button></div>`;
+const peek = () => `<div class="peek"><p>ズィラ首長国連合の部隊、マシンガ南西で攻撃を開始</p><p>タヴァシ帝国、第 4 歩兵師団を編成</p></div>`;
+const chrome = () => `<div class="island"></div><div class="homebar"></div><div class="guides"></div>`;
+
+// ---------- 部隊のパネル ----------
+const PCT = (v) => Math.round(v * 100);
+function unitRows(units, v) {
+  return units.map((u) => {
+    const bar = (val, c) => `<span class="ubar"><i style="width:${PCT(val)}%;background:${val < 0.3 ? '#e2603f' : c}"></i></span>`;
+    return `<div class="urow">
+      <svg width="48" height="36" viewBox="-4 -4 48 36" aria-hidden="true">${counterNew({ ...u, count: 1 }, NAT[u.country], relOf(v, u.country))}</svg>
+      <div><div class="un">${UNAME[u.kind]}<span class="mut">${RANK[u.rank]}</span></div>
+        <div class="ubars"><span class="mut">兵力</span>${bar(u.str, '#f4f1ea')}<span class="num">${PCT(u.str)}%</span><span class="mut">結束</span>${bar(u.org, '#e9b44c')}<span class="num">${PCT(u.org)}%</span></div></div>
+      <div class="uo">${u.order}<span class="mut">補給 ${u.supply}%</span></div></div>`;
+  }).join('');
+}
+function unitPanelInner(units, v, { compact = false } = {}) {
+  const c = O.nations.find((n) => n.id === units[0].country);
+  return `<header class="ph"><h4>${c.name}</h4><span class="mut">部隊 ${units.length}</span><button class="x" aria-label="閉じる">×</button></header>
+    <div class="pb">${unitRows(units, v)}<button class="tog">種類ごとの数値 (速さ・攻め・守り・装甲)</button></div>
+    <footer class="pf"><button>移動</button><button class="atk">攻撃</button><button>守る</button></footer>`;
+}
+
+// ---------- 場面 1: 遊ぶ (寄った) ----------
+function scenePlay() {
+  const v = O.land;
+  const sel = v.units[1]; // ズィラ首長国連合 (自国) の中戦車 2 つ
+  const ring = [426, 196.5]; // 長押しした所 (列 478・行 228 のマスの真ん中)
+  let s = '';
+  for (const b of v.battles) {
+    const x = b.xy[0] + v.hexPx * 0.42, y = b.xy[1] - v.hexPx * 0.5;
+    s += `<circle cx="${x}" cy="${y}" r="11" fill="#141a22"/>` + icon('map/battle', x - 11, y - 11, 22, '#f2e6c8') + `<circle cx="${x}" cy="${y}" r="10.4" fill="none" stroke="${NAT[b.attacker]}" stroke-width="2"/>`;
+  }
+  for (const u of v.units)
+    s += `<g transform="translate(${Math.round(u.xy[0] - 20)} ${Math.round(u.xy[1] - 14)})">${counterNew(u, NAT[u.country], relOf(v, u.country), { sel: u === sel })}</g>`;
+  const units = [
+    { ...sel, count: 1, order: '攻撃', supply: 82 },
+    { ...sel, count: 1, rank: 1, str: 0.78, org: 0.52, order: '攻撃', supply: 82 },
+  ];
+  const [rx, ry] = ring.map(Math.round);
+  const rbtn = (label, dx, dy, cls = '') => `<button class="${cls}" style="left:${dx - 32}px;top:${dy - 22}px">${label}</button>`;
+  document.getElementById('s-play').innerHTML =
+    `<img class="mapimg" src="img/land_new.png" alt=""><svg class="ov" viewBox="0 0 852 393" xmlns="${NS}">${s}</svg>` +
+    topbar({ speed: 10 }) + peek() + roundBtns() +
+    `<div class="ring" style="left:${rx}px;top:${ry}px" role="menu" aria-label="命令" data-dim="命令の輪"><span class="dot"></span>${rbtn('移動', 0, -62)}${rbtn('攻撃', 56, 30, 'atk')}${rbtn('守る', -56, 30)}</div>` +
+    `<section class="side" aria-label="選んだ部隊" data-dim="パネル">${unitPanelInner(units, v)}</section>` + chrome();
+}
+
+// ---------- 場面 2: 遊ぶ (引いた) ----------
+function sceneWorld() {
+  const v = O.land_world, hp = v.hexPx;
+  let s = '';
+  const placed = [[0, 0, 852, 44], [59, 393 - 29 - 44 - 4, 59 + 8 + 200 + 4, 393]];
+  const free = (b) => b[0] > 4 && b[2] < 848 && b[1] > 0 && b[3] < 389 && !placed.some((p) => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
+  const inView = (xy) => xy[0] > 0 && xy[0] < 852 && xy[1] > 0 && xy[1] < 393;
+  for (const c of v.caps) if (inView(c.xy)) placed.push([c.xy[0] - 6, c.xy[1] - 6, c.xy[0] + 6, c.xy[1] + 6]);
+  for (const c of [...v.countries].sort((a, b) => b.size - a.size)) {
+    if (!inView(c.xy)) continue;
+    const fs = Math.max(10, Math.min(22, Math.sqrt(c.size) * hp * 0.07));
+    const ls = fs * 0.16;
+    const w = textW(c.name, fs, ls) / 2 + 6, h = fs * 0.75;
+    const y = [0, -1.2, 1.2, -2.2, 2.2].map((k) => c.xy[1] + k * fs).find((yy) => free([c.xy[0] - w, yy - h, c.xy[0] + w, yy + h]));
+    if (y === undefined) continue;
+    placed.push([c.xy[0] - w, y - h, c.xy[0] + w, y + h]);
+    s += text(c.xy[0], y, c.name, { size: fs, weight: 700, ls, sw: 3, fill: '#eef1f4', stroke: '#0b0f14cc', opacity: 0.95 });
+  }
+  for (const c of v.caps) {
+    if (!inView(c.xy)) continue;
+    const r = 5;
+    s += `<circle cx="${c.xy[0]}" cy="${c.xy[1]}" r="${r + 1.5}" fill="#0c1117" opacity=".85"/><path d="${starPath(c.xy[0], c.xy[1] + 0.4, r, r * 0.42)}" fill="#f2e6c8"/>`;
+    if (c.nation === O.land.self) s += text(c.xy[0] + r + 5, c.xy[1] + 0.5, c.name, { size: 12, weight: 600, anchor: 'start', ls: 0.5 });
+  }
+  document.getElementById('s-world').innerHTML =
+    `<img class="mapimg" src="img/land_world_new.png" alt=""><svg class="ov" viewBox="0 0 852 393" xmlns="${NS}">${s}</svg>` +
+    topbar({ speed: 60 }) + peek() + roundBtns() + chrome();
+}
+
+// ---------- 場面 3: 建国 ----------
+const DANGER = ['安全', '普通', '危ない', 'とても危ない'];
+const DCOL = { 安全: '#77b779', 普通: '#8d99a6', 危ない: '#e9b44c', とても危ない: '#e2603f' };
+// 世界づくり部の zones.json (おすすめの場所 10 か所)
+const ZONES = [
+  ['ヴェスナ盆地', 'とても危ない', 0.8], ['北東のタイガ', '普通', 0.35], ['鉄の背骨の谷', '普通', 0.45], ['天柱の麓', '危ない', 0.9], ['メレス内海の島々', '危ない', 0.7],
+  ['ウルンガ中央高原', '普通', 0.5], ['ウルンガ東岸', '安全', 0.55], ['ヴァスカ中原', '普通', 0.5], ['灰の島', '安全', 0.5], ['東の外れ島', '危ない', 0.5],
+];
+const RES_KEY = { 1: 'map/res_iron', 2: 'map/res_coal', 3: 'map/res_oil', 4: 'map/res_rubber', 5: 'map/res_aluminium' };
+function foundPanel(show = 'spot') {
+  const steps = ['首都の場所', '国名', '色', '政治', '旗', '指導者', '首都名'];
+  const dots = steps.map((n, i) => `<span class="sd ${i === 0 ? 'cur' : ''}" title="${n}">${i + 1}</span>`).join('<span class="sl"></span>');
+  const d = '危ない', di = DANGER.indexOf(d);
+  const meter = DANGER.map((k, i) => `<i style="${i <= di ? `background:${DCOL[d]}` : ''}"></i>`).join('');
+  const bi = (key, name) => `<span class="bi">${iconSvg(key, 14, '#e6ebf0')}${name}</span>`;
+  const sites = ZONES.map(([n, dg, dev]) => {
+    const k = Math.max(1, Math.min(5, Math.round(dev * 5)));
+    return `<button class="srow"><span class="st">★</span><span>${n}</span><span class="dv" title="豊かさ ${k}/5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= k ? 'f' : ''}"></i>`).join('')}</span><span class="dg" style="color:${DCOL[dg]}">${dg}</span></button>`;
+  }).join('');
+  return `<section class="side found" data-show="${show}" aria-label="建国" data-dim="建国のパネル">
+    <header class="ph"><h4>首都の場所</h4><span class="steps7" aria-label="手順 1 / 7">${dots}</span><button class="x" aria-label="やめる">×</button></header>
+    <div class="pb">
+      <div class="seg2" role="tablist"><button class="hit ${show === 'spot' ? 'on' : ''}" data-go="spot">この場所</button><button class="hit ${show === 'sites' ? 'on' : ''}" data-go="sites">おすすめ ★ 10</button></div>
+      <div data-tab="spot">
+        <dl class="kv">
+          <dt>危なさ</dt><dd><span class="dmeter">${meter}</span><span style="color:${DCOL[d]}">${d}</span></dd>
+          <dt>もらえる部隊</dt><dd><span class="num">12</span> 師団 + 塹壕</dd>
+          <dt>付く領土</dt><dd><span class="num">60</span> マス</dd>
+          <dt>近くの資源</dt><dd>${iconSvg('map/res_coal', 14, '#e6ebf0')}石炭 <span class="num">5</span> か所</dd>
+        </dl>
+        <p class="auto"><span class="lab">自動で建つ物</span>${bi('buildings/munitions_factory', '軍需工場 1')}${bi('buildings/civilian_factory', '民需工場 1')}${bi('buildings/power_hydro', '水力発電所 1')}${bi('buildings/mine', '炭鉱 1')}<span class="no">港は建たない (海に面していない)</span></p>
+      </div>
+      <div data-tab="sites"><div class="shead"><span></span><span>押すとそこへ飛ぶ</span><span>豊かさ</span><span>危なさ</span></div>${sites}</div>
+    </div>
+    <footer class="pf"><button disabled>戻る</button><button class="primary">次へ</button></footer>
+  </section>`;
+}
+function sceneFound() {
+  const v = O.found, dx = -150; // 押した所を見えている地図の真ん中 (x 276) へ
+  const T = (p) => [p[0] + dx, p[1]];
+  let s = '';
+  const tile = (key, p) => {
+    const [x, y] = T(p);
+    return `<g opacity=".8"><rect x="${x - 10}" y="${y - 10}" width="20" height="20" rx="4" fill="#141a22" stroke="#2a3542"/>${icon(key, x - 8, y - 8, 16, '#f4f1ea')}</g>`;
+  };
+  const MINE_AT = 2; // この産地に炭鉱が建つ
+  v.deposits.forEach((dp, i) => {
+    if (i === MINE_AT) return;
+    const [x, y] = T(dp.xy);
+    s += `<circle cx="${x}" cy="${y}" r="7.5" fill="#0c1117" opacity=".85"/>` + icon(RES_KEY[dp.kind], x - 6, y - 6, 12, '#e6ebf0');
+  });
+  // 自動で建つ物 (置き場所は作り。本物は sim の foundStartBuildings)
+  s += tile('buildings/mine', v.deposits[MINE_AT].xy);
+  s += tile('buildings/munitions_factory', [384, 196]);
+  s += tile('buildings/power_hydro', [458, 188]);
+  s += tile('buildings/civilian_factory', [448, 214]);
+  const [cx, cy] = T(v.capital);
+  s += `<circle cx="${cx}" cy="${cy}" r="9" fill="#0c1117" opacity=".85"/><path d="${starPath(cx, cy + 0.4, 7.5, 3.1)}" fill="#f2e6c8"/>`;
+  document.getElementById('s-found').innerHTML =
+    `<img class="mapimg" src="img/found_new.png" alt="" style="left:${dx}px"><svg class="ov" viewBox="0 0 852 393" xmlns="${NS}">${s}</svg>` +
+    topbar({ speed: 0, res: false, flag: null }) +
+    `<div class="hint" data-dim="一言">明るい所ならどこでも首都にできます</div>` +
+    `<div class="legend"><span><i class="sq" style="background:#d9b25a"></i>付く領土</span><span>${iconSvg('map/capital', 14, '#f2e6c8')}首都</span><span>${iconSvg('map/res_coal', 14, '#e6ebf0')}資源</span><span>${iconSvg('buildings/munitions_factory', 14, '#e6ebf0')}自動で建つ物</span></div>` +
+    foundPanel('spot') + chrome();
+  document.getElementById('s-sites').innerHTML = foundPanel('sites').replace('class="side found"', 'class="side found" style="width:301px;top:0;border-left:0"');
+}
+
+// ---------- 場面 4: 縦向き ----------
+function scenePort() {
+  const v = O.land, sc = 852 / 393, ox = Math.round(196.5 - 470 * sc);
+  const T = (p) => [p[0] * sc + ox, p[1] * sc];
+  const sel = v.units[1];
+  let s = '';
+  for (const b of v.battles) {
+    const [bx, by] = T(b.xy), x = bx + 39 * 0.42, y = by - 39 * 0.5;
+    s += `<circle cx="${x}" cy="${y}" r="11" fill="#141a22"/>` + icon('map/battle', x - 11, y - 11, 22, '#f2e6c8') + `<circle cx="${x}" cy="${y}" r="10.4" fill="none" stroke="${NAT[b.attacker]}" stroke-width="2"/>`;
+  }
+  for (const u of v.units) {
+    const [x, y] = T(u.xy);
+    if (x < -30 || x > 423) continue;
+    s += `<g transform="translate(${Math.round(x - 20)} ${Math.round(y - 14)})">${counterNew(u, NAT[u.country], relOf(v, u.country), { sel: u === sel })}</g>`;
+  }
+  const units = [
+    { ...sel, count: 1, order: '攻撃', supply: 82 },
+    { ...sel, count: 1, rank: 1, str: 0.78, org: 0.52, order: '攻撃', supply: 82 },
+  ];
+  document.getElementById('s-port').innerHTML =
+    `<img class="mapimg" src="img/land_new.png" alt="" style="left:${ox}px;width:${Math.round(852 * sc)}px;height:852px"><svg class="ov" viewBox="0 0 393 852" xmlns="${NS}">${s}</svg>` +
+    topbar({ speed: 10, portrait: true, date: '18年3月14日' }) +
+    `<div class="under">${resHTML()}${tenHTML()}</div>` + peek() + roundBtns() +
+    `<section class="sheet" aria-label="選んだ部隊" data-dim="下のパネル"><div class="grab" aria-label="引き上げる"><i></i></div>${unitPanelInner(units, v)}</section>` + chrome();
+}
+
+// ---------- 寸法の重ね ----------
+function drawGuides() {
+  document.querySelectorAll('.scr').forEach((scr) => {
+    const g = scr.querySelector('.guides');
+    if (!g) return;
+    const k = scr.getBoundingClientRect().width / scr.offsetWidth || 1;
+    const cs = getComputedStyle(scr), sa = (n) => parseFloat(cs.getPropertyValue('--sa-' + n)) || 0;
+    const W = scr.offsetWidth, H = scr.offsetHeight;
+    let h = '';
+    const band = (x, y, w, hh, label, lx = 2, ly = 2) => w > 0 && hh > 0 && (h += `<div class="gband" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px"><span style="left:${lx}px;top:${ly}px">${label}</span></div>`);
+    const port = scr.classList.contains('port');
+    band(0, 0, sa('l'), H, `${sa('l')}`, 2, H / 2 + 70);
+    band(W - sa('r'), 0, sa('r'), H, `${sa('r')}`, 2, H / 2 + 70);
+    band(0, H - sa('b'), W, sa('b'), `下 ${sa('b')} (横線)`, W / 2 + 100, 2);
+    if (port) band(0, 0, W, sa('t'), `上 ${sa('t')}`, 8, 40);
+    if (!port && sa('l')) h += `<div class="gband" style="left:${sa('l') + 2}px;top:${H / 2 - 30}px;border:0;background:none"><span>← 切り欠きの側: 地図だけ</span></div>`;
+    const sr = scr.getBoundingClientRect();
+    scr.querySelectorAll('[data-dim]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const x = (r.left - sr.left) / k, y = (r.top - sr.top) / k, w = r.width / k, hh = r.height / k;
+      if (w < 1) return;
+      // 札は箱の右下の内側 (高い箱) か、箱のすぐ下 (低い箱)
+      const side = x + w > W - 70 ? 'left:2px;right:auto' : 'left:auto;right:2px';
+      const pos = hh > 60 ? `${side};top:auto;bottom:${H - (y + hh) < 30 ? 26 : 2}px` : `${side};top:100%`;
+      // 余白 (padding) のある物は中身の大きさも
+      const ps = getComputedStyle(el), pw = parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight), phh = parseFloat(ps.paddingTop) + parseFloat(ps.paddingBottom);
+      const inner = el.matches('.side, .sheet, .tb') && (pw > 16 || phh > 16) ? ` (中身 ${Math.round(el.clientWidth - pw)}×${Math.round(el.clientHeight - phh)})` : '';
+      h += `<div class="gbox" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px"><span style="${pos}">${el.dataset.dim} ${Math.round(w)}×${Math.round(hh)}${inner}</span></div>`;
+    });
+    g.innerHTML = h;
+  });
+}
+
+scenePlay();
+sceneWorld();
+sceneFound();
+scenePort();
+
+// 建国のパネルの「この場所 / おすすめ」
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go]');
+  if (!b) return;
+  const p = b.closest('.found');
+  p.dataset.show = b.dataset.go;
+  p.querySelectorAll('[data-go]').forEach((x) => x.classList.toggle('on', x === b));
+});
+const gt = document.getElementById('gtoggle');
+gt.addEventListener('change', () => {
+  document.body.classList.toggle('g', gt.checked);
+  if (gt.checked) drawGuides();
+});
+if (location.hash === '#guides') { gt.checked = true; document.body.classList.add('g'); }
+window.addEventListener('load', () => { if (gt.checked) drawGuides(); });
+</script>
+</body>
+</html>

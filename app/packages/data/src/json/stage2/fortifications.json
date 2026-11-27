@@ -1,0 +1,180 @@
+{
+  "_src": "GAME_RULES 6 章「要塞・防衛線」(21:06 Q2: 1 マスに 1 つだけ、建物の枠とは別)。段階 2 の下ごしらえ (21:20 開発部 (中身) 2 代目が写した)。小数は 1000 倍の整数にして読む。21:52 DQ22: 攻められている刻みごとに 耐久 − 攻める側の打撃 S × 0.02 (防壁 × 0.05)、工兵がいれば × 3。守る側に当たる打撃は減らさない (防壁だけ、耐久のある間 守る側は減らない)。22:48 大要塞はひし形の 4 マスで 1 つ (費用 10,000・鉄 4,000・240 日は 4 マス分。耐久 3,000・受け止め・撃ち返しはマスごと)",
+  "perHex": 1,
+  "occupiedDamage": 50,
+  "forts": [
+    {
+      "key": "trench",
+      "name": "塹壕",
+      "hp": 100,
+      "days": 3,
+      "cost": {
+        "money": 20
+      },
+      "defenseBonus": 0.15,
+      "shape": "single"
+    },
+    {
+      "key": "wire",
+      "name": "鉄条網",
+      "hp": 80,
+      "days": 2,
+      "cost": {
+        "money": 15,
+        "iron": 5
+      },
+      "attackSoftMul": -0.15,
+      "enterCost": 1,
+      "shape": "single"
+    },
+    {
+      "key": "antiTank",
+      "name": "対戦車障害物",
+      "hp": 200,
+      "days": 10,
+      "cost": {
+        "money": 60,
+        "iron": 30
+      },
+      "attackHardMul": -0.3,
+      "hardFrom": 0.5,
+      "vehicleEnterCost": 2,
+      "shape": "single"
+    },
+    {
+      "key": "mines",
+      "name": "地雷原",
+      "hp": 150,
+      "days": 5,
+      "cost": {
+        "money": 40,
+        "iron": 10
+      },
+      "strengthLossPerTick": 0.002,
+      "engineerShare": 0.25,
+      "shape": "single"
+    },
+    {
+      "key": "pillbox",
+      "name": "トーチカ",
+      "hp": 400,
+      "days": 30,
+      "cost": {
+        "money": 200,
+        "iron": 80
+      },
+      "defenseBonus": 0.3,
+      "fire": {
+        "soft": 8,
+        "hard": 4,
+        "range": 0
+      },
+      "shape": "single"
+    },
+    {
+      "key": "wall",
+      "name": "防壁",
+      "hp": 1500,
+      "days": 60,
+      "cost": {
+        "money": 400,
+        "iron": 200
+      },
+      "blocksEntry": true,
+      "blocksSupply": true,
+      "blocksLanding": true,
+      "aiDefenseView": 3,
+      "shape": "single"
+    },
+    {
+      "key": "artillery",
+      "name": "砲台 (陸)",
+      "hp": 300,
+      "days": 20,
+      "cost": {
+        "money": 250,
+        "iron": 100
+      },
+      "fire": {
+        "soft": 12,
+        "hard": 0,
+        "range": 2
+      },
+      "shape": "single"
+    },
+    {
+      "key": "coastal",
+      "name": "沿岸砲台",
+      "hp": 500,
+      "days": 40,
+      "cost": {
+        "money": 500,
+        "iron": 200
+      },
+      "fire": {
+        "antiShip": 20,
+        "range": 3
+      },
+      "landingAttackMul": -0.3,
+      "shape": "single"
+    },
+    {
+      "key": "flak",
+      "name": "高射砲陣地",
+      "hp": 250,
+      "days": 20,
+      "cost": {
+        "money": 200,
+        "iron": 60
+      },
+      "airDamageMul": -0.3,
+      "airDamageRange": 1,
+      "fire": {
+        "antiAir": 10,
+        "range": 0
+      },
+      "shape": "single"
+    },
+    {
+      "key": "fortress",
+      "name": "大要塞",
+      "hp": 3000,
+      "days": 240,
+      "cost": {
+        "money": 10000,
+        "iron": 4000
+      },
+      "defenseBonus": 0.8,
+      "fire": {
+        "soft": 15,
+        "hard": 10,
+        "range": 0
+      },
+      "shape": "diamond4"
+    },
+    {
+      "key": "gate",
+      "name": "城門",
+      "_note": "23:1x GAME_RULES 6 章「城門」: 防壁のマスを作りかえて作る (convertGate)。days・cost は作りかえの工事 (建設中の壁なら 60 + 10 日・差の費用)。持ち主の部隊と補給だけ通る。敵には壁と同じ。壁に戻す convertWall は toWallDays 日・費用なし。表の最後に足した (ほかの防御物の番号を変えないため)",
+      "hp": 1500,
+      "days": 10,
+      "cost": {
+        "money": 150,
+        "iron": 50
+      },
+      "blocksEntry": true,
+      "blocksSupply": true,
+      "blocksLanding": true,
+      "aiDefenseView": 3,
+      "gate": true,
+      "convertFrom": "wall",
+      "toWallDays": 5,
+      "shape": "single"
+    }
+  ],
+  "erosion": 0.02,
+  "erosionWall": 0.05,
+  "erosionEngineerMul": 3,
+  "hpScale": 10,
+  "_hpScale": "マスの fortHp は耐久 × 10 で持つ (0.1 まで数える。Uint16 に大要塞 3,000 × 10 が入る)"
+}

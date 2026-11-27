@@ -1,0 +1,212 @@
+[
+ {
+  "id": 1,
+  "kind": "ancientCity",
+  "name": "メリディアの背骨古都",
+  "q": 257,
+  "r": 165
+ },
+ {
+  "id": 2,
+  "kind": "ancientCity",
+  "name": "ホウ川の都の跡",
+  "q": 801,
+  "r": 192
+ },
+ {
+  "id": 3,
+  "kind": "ancientCity",
+  "name": "ヨーシャン東の丘古都",
+  "q": 806,
+  "r": 153
+ },
+ {
+  "id": 4,
+  "kind": "ancientCity",
+  "name": "オルチャンの都の跡",
+  "q": 855,
+  "r": 165
+ },
+ {
+  "id": 5,
+  "kind": "ancientCity",
+  "name": "ロン川古都",
+  "q": 775,
+  "r": 137
+ },
+ {
+  "id": 6,
+  "kind": "ancientCity",
+  "name": "グラウ山脈の都の跡",
+  "q": 169,
+  "r": 169
+ },
+ {
+  "id": 7,
+  "kind": "stonePillars",
+  "name": "ムバの源の丘の石柱群",
+  "q": 408,
+  "r": 322
+ },
+ {
+  "id": 8,
+  "kind": "stonePillars",
+  "name": "タイガの丘の石柱群",
+  "q": 826,
+  "r": 55
+ },
+ {
+  "id": 9,
+  "kind": "stonePillars",
+  "name": "ケシュの川の石柱群",
+  "q": 550,
+  "r": 163
+ },
+ {
+  "id": 10,
+  "kind": "greatFalls",
+  "name": "アルカシの火山大滝",
+  "q": 741,
+  "r": 253
+ },
+ {
+  "id": 11,
+  "kind": "greatFalls",
+  "name": "ホウ川大滝",
+  "q": 760,
+  "r": 175
+ },
+ {
+  "id": 12,
+  "kind": "greatFalls",
+  "name": "ロン川大滝",
+  "q": 802,
+  "r": 121
+ },
+ {
+  "id": 13,
+  "kind": "greatFalls",
+  "name": "タヴァ高原の峰大滝",
+  "q": 491,
+  "r": 244
+ },
+ {
+  "id": 14,
+  "kind": "whitePeak",
+  "name": "グラウ山脈の白峰",
+  "q": 228,
+  "r": 137
+ },
+ {
+  "id": 15,
+  "kind": "whitePeak",
+  "name": "東天柱山脈の白峰",
+  "q": 713,
+  "r": 166
+ },
+ {
+  "id": 16,
+  "kind": "whitePeak",
+  "name": "西天柱山脈の白峰",
+  "q": 667,
+  "r": 181
+ },
+ {
+  "id": 17,
+  "kind": "whitePeak",
+  "name": "白銀山脈の白峰",
+  "q": 56,
+  "r": 271
+ },
+ {
+  "id": 18,
+  "kind": "mirrorLake",
+  "name": "ケシュ湖の鏡",
+  "q": 523,
+  "r": 126
+ },
+ {
+  "id": 19,
+  "kind": "ancientForest",
+  "name": "ヴェスナの大湿地の千年林",
+  "q": 371,
+  "r": 103
+ },
+ {
+  "id": 20,
+  "kind": "ancientForest",
+  "name": "東の北流の千年林",
+  "q": 765,
+  "r": 93
+ },
+ {
+  "id": 21,
+  "kind": "ancientForest",
+  "name": "ムバ川の千年林",
+  "q": 368,
+  "r": 256
+ },
+ {
+  "id": 22,
+  "kind": "rockGate",
+  "name": "ヘルヴィク山地の岩門",
+  "q": 171,
+  "r": 44
+ },
+ {
+  "id": 23,
+  "kind": "rockGate",
+  "name": "タヴァ高原の峰の岩門",
+  "q": 504,
+  "r": 283
+ },
+ {
+  "id": 24,
+  "kind": "rockGate",
+  "name": "白銀山脈の岩門",
+  "q": 67,
+  "r": 388
+ },
+ {
+  "id": 25,
+  "kind": "farIsland",
+  "name": "灰の島の火山の浮島",
+  "q": 65,
+  "r": 181
+ },
+ {
+  "id": 26,
+  "kind": "farIsland",
+  "name": "グラウ山脈の浮島",
+  "q": 293,
+  "r": 190
+ },
+ {
+  "id": 27,
+  "kind": "iceCorridor",
+  "name": "北の大河の氷廊",
+  "q": 639,
+  "r": 38
+ },
+ {
+  "id": 28,
+  "kind": "iceCorridor",
+  "name": "ティエンヤオの氷廊",
+  "q": 904,
+  "r": 41
+ },
+ {
+  "id": 29,
+  "kind": "ancientCity",
+  "name": "ハルダの背骨古都",
+  "q": 933,
+  "r": 165
+ },
+ {
+  "id": 30,
+  "kind": "ancientCity",
+  "name": "ロン川の都の跡",
+  "q": 856,
+  "r": 102
+ }
+]

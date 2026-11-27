@@ -1,0 +1,3394 @@
+{
+  "_src": "GAME_RULES 8 章「研究」(21:36 兵器の木・21:46 産業の木・21:47 電力の道・22:46 研究所)、STAGE2 S2-20・S2-28・S2-29。日数は「研究点 45/日・研究所 5 つ (×2.487) の国」の目安で、節の費用 = 日数 × refPoints × refLabMul ÷ 1000 (研究点)。fork = 分かれ道の名前、branch = その枝 (最初に始めた枝が国の道、ほかの枝は日数 × forkPenalty)。start = 初めから使える節 (★)。unit = 作れるようになる部隊 (units.json の key)、variant = 同じ種類の改良 (前の型からの差ではなく、もとの種類からの差の合計)、building = 建てられるようになる建物、fort = 置けるようになる防御物、effect = 国の倍率 (0.1 = +10%)。hidden = 隠しの時代の木 (全部を研究し終えるまで画面へ返さない)",
+  "_ref1113": "11/13 設計部 6ba18fa の 3: 節の費用 = 日数 × 24 (前は 日数 × 45 × 2487 ÷ 1000)。基本の研究点の下限 15 → 20。建国したての国 (研究点 20・研究所 1) で表の日数どおり",
+  "refPoints": 24,
+  "refLabMul": 1000,
+  "monthDays": 30,
+  "forkPenalty": 2,
+  "tierMonths": {
+    "weapon": [3, 4.5, 6, 8],
+    "industry": [2, 3, 4, 8],
+    "nation": [3, 4.5, 6, 8],
+    "newEra": [12, 12, 12, 15, 18],
+    "nearFuture": [18, 20, 24, 30]
+  },
+  "slots": {
+    "base": 3,
+    "max": 5,
+    "labsForSlot": [0, 0, 0, 5, 10]
+  },
+  "budget": {
+    "moneyPerPoint": 50,
+    "maxShareOfBase": 2
+  },
+  "newEraCatchUp": 0.2,
+  "trees": {
+    "infantry": "weapon",
+    "armor": "weapon",
+    "artillery": "weapon",
+    "surface": "weapon",
+    "submarine": "weapon",
+    "air": "weapon",
+    "industry": "industry",
+    "defense": "weapon",
+    "electronics": "nation",
+    "doctrine": "nation",
+    "newEra": "newEra",
+    "nearFuture": "nearFuture"
+  },
+  "nodes": [
+    {
+      "key": "inf1",
+      "name": "歩兵 1 型",
+      "tree": "infantry",
+      "tier": 1,
+      "start": true,
+      "unit": "infantry"
+    },
+    {
+      "key": "inf2",
+      "name": "歩兵 2 型",
+      "tree": "infantry",
+      "tier": 2,
+      "req": ["inf1"],
+      "variant": {
+        "base": "infantry",
+        "soft": 1,
+        "defense": 2
+      }
+    },
+    {
+      "key": "inf3",
+      "name": "歩兵 3 型",
+      "tree": "infantry",
+      "tier": 3,
+      "req": ["inf2"],
+      "variant": {
+        "base": "infantry",
+        "soft": 2,
+        "defense": 4
+      }
+    },
+    {
+      "key": "motor1",
+      "name": "自動車化歩兵 1 型",
+      "tree": "infantry",
+      "tier": 1,
+      "start": true,
+      "fork": "infantry",
+      "branch": "motor",
+      "req": ["inf1"],
+      "unit": "motorized"
+    },
+    {
+      "key": "mech1",
+      "name": "機械化歩兵 1 型",
+      "tree": "infantry",
+      "tier": 2,
+      "fork": "infantry",
+      "branch": "motor",
+      "req": ["motor1"],
+      "unit": "mechanized"
+    },
+    {
+      "key": "mech2",
+      "name": "機械化歩兵 2 型",
+      "tree": "infantry",
+      "tier": 3,
+      "fork": "infantry",
+      "branch": "motor",
+      "req": ["mech1"],
+      "variant": {
+        "base": "mechanized",
+        "soft": 1,
+        "defense": 2,
+        "armor": 1
+      }
+    },
+    {
+      "key": "mtn1",
+      "name": "山岳 1 型",
+      "tree": "infantry",
+      "tier": 1,
+      "start": true,
+      "fork": "infantry",
+      "branch": "mountain",
+      "req": ["inf1"],
+      "unit": "mountain"
+    },
+    {
+      "key": "mtn2",
+      "name": "山岳 2 型",
+      "tree": "infantry",
+      "tier": 2,
+      "fork": "infantry",
+      "branch": "mountain",
+      "req": ["mtn1"],
+      "variant": {
+        "base": "mountain",
+        "mountainBonus": 0.1
+      }
+    },
+    {
+      "key": "para1",
+      "name": "空挺 1 型",
+      "tree": "infantry",
+      "tier": 2,
+      "fork": "infantry",
+      "branch": "airborne",
+      "req": ["inf1", "trp1"],
+      "unit": "airborne"
+    },
+    {
+      "key": "para2",
+      "name": "空挺 2 型",
+      "tree": "infantry",
+      "tier": 3,
+      "fork": "infantry",
+      "branch": "airborne",
+      "req": ["para1"],
+      "variant": {
+        "base": "airborne",
+        "soft": 1,
+        "defense": 2
+      }
+    },
+    {
+      "key": "cav1",
+      "name": "騎兵 1 型",
+      "tree": "infantry",
+      "tier": 1,
+      "start": true,
+      "unit": "cavalry"
+    },
+    {
+      "key": "cav2",
+      "name": "騎兵 2 型",
+      "tree": "infantry",
+      "tier": 2,
+      "req": ["cav1"],
+      "variant": {
+        "base": "cavalry",
+        "soft": 1,
+        "defense": 2
+      }
+    },
+    {
+      "key": "lt1",
+      "name": "軽戦車 1 型",
+      "tree": "armor",
+      "tier": 1,
+      "start": true,
+      "unit": "lightTank"
+    },
+    {
+      "key": "ac1",
+      "name": "装甲車 1 型",
+      "tree": "armor",
+      "tier": 2,
+      "req": ["lt1"],
+      "unit": "armoredCar"
+    },
+    {
+      "key": "mt1",
+      "name": "中戦車 1 型",
+      "tree": "armor",
+      "tier": 1,
+      "start": true,
+      "req": ["lt1"],
+      "unit": "mediumTank"
+    },
+    {
+      "key": "mt2",
+      "name": "中戦車 2 型",
+      "tree": "armor",
+      "tier": 2,
+      "req": ["mt1"],
+      "variant": {
+        "base": "mediumTank",
+        "soft": 2,
+        "hard": 2,
+        "breakthrough": 2,
+        "armor": 1,
+        "piercing": 1
+      }
+    },
+    {
+      "key": "mt3",
+      "name": "中戦車 3 型",
+      "tree": "armor",
+      "tier": 3,
+      "req": ["mt2"],
+      "variant": {
+        "base": "mediumTank",
+        "soft": 4,
+        "hard": 4,
+        "breakthrough": 4,
+        "armor": 2,
+        "piercing": 2
+      }
+    },
+    {
+      "key": "ht1",
+      "name": "重戦車 1 型",
+      "tree": "armor",
+      "tier": 2,
+      "fork": "armor",
+      "branch": "heavy",
+      "req": ["mt1"],
+      "unit": "heavyTank"
+    },
+    {
+      "key": "ht2",
+      "name": "重戦車 2 型",
+      "tree": "armor",
+      "tier": 3,
+      "fork": "armor",
+      "branch": "heavy",
+      "req": ["ht1"],
+      "variant": {
+        "base": "heavyTank",
+        "soft": 2,
+        "hard": 2,
+        "defense": 2,
+        "breakthrough": 2,
+        "armor": 2,
+        "piercing": 2
+      }
+    },
+    {
+      "key": "sg1",
+      "name": "突撃砲 1 型",
+      "tree": "armor",
+      "tier": 2,
+      "fork": "armor",
+      "branch": "assault",
+      "req": ["mt1"],
+      "unit": "assaultGun"
+    },
+    {
+      "key": "sg2",
+      "name": "突撃砲 2 型",
+      "tree": "armor",
+      "tier": 3,
+      "fork": "armor",
+      "branch": "assault",
+      "req": ["sg1"],
+      "variant": {
+        "base": "assaultGun",
+        "soft": 2,
+        "defense": 2,
+        "armor": 1
+      }
+    },
+    {
+      "key": "td1",
+      "name": "駆逐戦車 1 型",
+      "tree": "armor",
+      "tier": 2,
+      "fork": "armor",
+      "branch": "destroyer",
+      "req": ["mt1"],
+      "unit": "tankDestroyer"
+    },
+    {
+      "key": "td2",
+      "name": "駆逐戦車 2 型",
+      "tree": "armor",
+      "tier": 3,
+      "fork": "armor",
+      "branch": "destroyer",
+      "req": ["td1"],
+      "variant": {
+        "base": "tankDestroyer",
+        "hard": 3,
+        "piercing": 2,
+        "armor": 1
+      }
+    },
+    {
+      "key": "art1",
+      "name": "砲兵 1 型",
+      "tree": "artillery",
+      "tier": 1,
+      "start": true,
+      "unit": "artillery"
+    },
+    {
+      "key": "art2",
+      "name": "砲兵 2 型",
+      "tree": "artillery",
+      "tier": 2,
+      "req": ["art1"],
+      "variant": {
+        "base": "artillery",
+        "soft": 2
+      }
+    },
+    {
+      "key": "hart",
+      "name": "重砲",
+      "tree": "artillery",
+      "tier": 3,
+      "fork": "artillery",
+      "branch": "heavy",
+      "req": ["art2"],
+      "variant": {
+        "base": "artillery",
+        "soft": 12,
+        "width": 1,
+        "speed": -0.2
+      }
+    },
+    {
+      "key": "spg",
+      "name": "自走砲 1 型",
+      "tree": "artillery",
+      "tier": 3,
+      "fork": "artillery",
+      "branch": "selfPropelled",
+      "req": ["art2", "mt1"],
+      "unit": "spArtillery"
+    },
+    {
+      "key": "rkt",
+      "name": "ロケット砲",
+      "tree": "artillery",
+      "tier": 3,
+      "fork": "artillery",
+      "branch": "rocket",
+      "req": ["art2"],
+      "variant": {
+        "base": "artillery",
+        "soft": 2,
+        "orgHit": 0.3,
+        "strHit": -0.3
+      }
+    },
+    {
+      "key": "at1",
+      "name": "対戦車 1 型",
+      "tree": "artillery",
+      "tier": 1,
+      "start": true,
+      "unit": "antiTank"
+    },
+    {
+      "key": "at2",
+      "name": "対戦車 2 型",
+      "tree": "artillery",
+      "tier": 2,
+      "req": ["at1"],
+      "variant": {
+        "base": "antiTank",
+        "hard": 3,
+        "piercing": 2
+      }
+    },
+    {
+      "key": "at3",
+      "name": "対戦車 3 型",
+      "tree": "artillery",
+      "tier": 3,
+      "req": ["at2"],
+      "variant": {
+        "base": "antiTank",
+        "hard": 6,
+        "piercing": 4
+      }
+    },
+    {
+      "key": "aa1",
+      "name": "高射砲 1 型",
+      "tree": "artillery",
+      "tier": 1,
+      "start": true,
+      "unit": "antiAir"
+    },
+    {
+      "key": "aa2",
+      "name": "高射砲 2 型",
+      "tree": "artillery",
+      "tier": 2,
+      "req": ["aa1"],
+      "variant": {
+        "base": "antiAir",
+        "antiAir": 4
+      }
+    },
+    {
+      "key": "eng1",
+      "name": "工兵 1 型",
+      "tree": "artillery",
+      "tier": 1,
+      "start": true,
+      "unit": "engineer"
+    },
+    {
+      "key": "eng2",
+      "name": "工兵 2 型",
+      "tree": "artillery",
+      "tier": 2,
+      "req": ["eng1"],
+      "variant": {
+        "base": "engineer",
+        "defense": 2,
+        "soft": 1
+      }
+    },
+    {
+      "key": "dd1",
+      "name": "駆逐艦 1 型",
+      "tree": "surface",
+      "tier": 1,
+      "start": true,
+      "unit": "destroyer"
+    },
+    {
+      "key": "dd2",
+      "name": "駆逐艦 2 型",
+      "tree": "surface",
+      "tier": 2,
+      "req": ["dd1"],
+      "variant": {
+        "base": "destroyer",
+        "antiShip": 2,
+        "antiSub": 3,
+        "detection": 2
+      }
+    },
+    {
+      "key": "cl1",
+      "name": "軽巡洋艦 1 型",
+      "tree": "surface",
+      "tier": 1,
+      "start": true,
+      "unit": "lightCruiser"
+    },
+    {
+      "key": "ca1",
+      "name": "重巡洋艦 1 型",
+      "tree": "surface",
+      "tier": 2,
+      "req": ["cl1"],
+      "unit": "heavyCruiser"
+    },
+    {
+      "key": "bb1",
+      "name": "戦艦 1 型",
+      "tree": "surface",
+      "tier": 3,
+      "fork": "surface",
+      "branch": "bigGun",
+      "req": ["ca1"],
+      "unit": "battleship"
+    },
+    {
+      "key": "bb2",
+      "name": "戦艦 2 型",
+      "tree": "surface",
+      "tier": 3,
+      "fork": "surface",
+      "branch": "bigGun",
+      "req": ["bb1"],
+      "variant": {
+        "base": "battleship",
+        "antiShip": 5,
+        "defense": 20,
+        "armor": 2
+      }
+    },
+    {
+      "key": "cv1",
+      "name": "空母 1 型",
+      "tree": "surface",
+      "tier": 3,
+      "fork": "surface",
+      "branch": "carrier",
+      "req": ["ca1"],
+      "unit": "carrier"
+    },
+    {
+      "key": "cv2",
+      "name": "空母 2 型",
+      "tree": "surface",
+      "tier": 3,
+      "fork": "surface",
+      "branch": "carrier",
+      "req": ["cv1"],
+      "variant": {
+        "base": "carrier",
+        "deck": 2,
+        "antiAir": 4
+      }
+    },
+    {
+      "key": "convoy",
+      "name": "輸送船団",
+      "tree": "surface",
+      "tier": 1,
+      "start": true,
+      "unit": "convoy"
+    },
+    {
+      "key": "msw",
+      "name": "掃海艇",
+      "tree": "surface",
+      "tier": 2,
+      "req": ["mines"],
+      "unit": "minesweeper"
+    },
+    {
+      "key": "ss1",
+      "name": "潜水艦 1 型",
+      "tree": "submarine",
+      "tier": 1,
+      "start": true,
+      "unit": "submarine"
+    },
+    {
+      "key": "ss2",
+      "name": "潜水艦 2 型",
+      "tree": "submarine",
+      "tier": 2,
+      "req": ["ss1"],
+      "variant": {
+        "base": "submarine",
+        "antiShip": 2,
+        "stealth": 2
+      }
+    },
+    {
+      "key": "ss3r",
+      "name": "潜水艦 3 型",
+      "tree": "submarine",
+      "tier": 3,
+      "fork": "submarine",
+      "branch": "raider",
+      "req": ["ss2"],
+      "variant": {
+        "base": "submarine",
+        "antiShip": 2,
+        "stealth": 8,
+        "range": 200
+      }
+    },
+    {
+      "key": "ss3f",
+      "name": "潜水艦 3 型改",
+      "tree": "submarine",
+      "tier": 3,
+      "fork": "submarine",
+      "branch": "fleet",
+      "req": ["ss2"],
+      "variant": {
+        "base": "submarine",
+        "antiShip": 8,
+        "stealth": 2,
+        "speed": 5
+      }
+    },
+    {
+      "key": "fi1",
+      "name": "戦闘機 1 型",
+      "tree": "air",
+      "tier": 1,
+      "start": true,
+      "unit": "fighter"
+    },
+    {
+      "key": "fi2",
+      "name": "戦闘機 2 型",
+      "tree": "air",
+      "tier": 2,
+      "req": ["fi1"],
+      "variant": {
+        "base": "fighter",
+        "airAttack": 4,
+        "defense": 2
+      }
+    },
+    {
+      "key": "int1",
+      "name": "迎撃機",
+      "tree": "air",
+      "tier": 3,
+      "fork": "fighter",
+      "branch": "interceptor",
+      "req": ["fi2"],
+      "variant": {
+        "base": "fighter",
+        "airAttack": 12,
+        "defense": 2,
+        "range": -10
+      }
+    },
+    {
+      "key": "lrf1",
+      "name": "長距離戦闘機",
+      "tree": "air",
+      "tier": 3,
+      "fork": "fighter",
+      "branch": "longRange",
+      "req": ["fi2"],
+      "variant": {
+        "base": "fighter",
+        "airAttack": 4,
+        "defense": 2,
+        "range": 20,
+        "escort": 0.3
+      }
+    },
+    {
+      "key": "tac1",
+      "name": "戦術爆撃機 1 型",
+      "tree": "air",
+      "tier": 1,
+      "start": true,
+      "unit": "tacBomber"
+    },
+    {
+      "key": "dive1",
+      "name": "急降下爆撃機",
+      "tree": "air",
+      "tier": 2,
+      "fork": "bomber",
+      "branch": "dive",
+      "req": ["tac1"],
+      "variant": {
+        "base": "tacBomber",
+        "ground": 6,
+        "naval": 6
+      }
+    },
+    {
+      "key": "twin1",
+      "name": "双発爆撃機",
+      "tree": "air",
+      "tier": 2,
+      "fork": "bomber",
+      "branch": "twin",
+      "req": ["tac1"],
+      "variant": {
+        "base": "tacBomber",
+        "range": 20
+      }
+    },
+    {
+      "key": "hb1",
+      "name": "重爆撃機 1 型",
+      "tree": "air",
+      "tier": 3,
+      "fork": "bomber",
+      "branch": "twin",
+      "req": ["twin1"],
+      "unit": "heavyBomber"
+    },
+    {
+      "key": "hb2",
+      "name": "重爆撃機 2 型",
+      "tree": "air",
+      "tier": 3,
+      "fork": "bomber",
+      "branch": "twin",
+      "req": ["hb1"],
+      "variant": {
+        "base": "heavyBomber",
+        "ground": 4,
+        "defense": 4
+      }
+    },
+    {
+      "key": "nav1",
+      "name": "艦上機 1 型",
+      "tree": "air",
+      "tier": 2,
+      "req": ["cl1"],
+      "unit": "carrierAir"
+    },
+    {
+      "key": "trp1",
+      "name": "輸送機 1 型",
+      "tree": "air",
+      "tier": 1,
+      "start": true,
+      "unit": "transportAir"
+    },
+    {
+      "key": "rec1",
+      "name": "偵察機 1 型",
+      "tree": "air",
+      "tier": 1,
+      "start": true,
+      "unit": "reconAir"
+    },
+    {
+      "key": "indBase",
+      "name": "工業の基礎",
+      "tree": "industry",
+      "tier": 1,
+      "start": true
+    },
+    {
+      "key": "factory1",
+      "name": "工場の効率 1",
+      "tree": "industry",
+      "tier": 1,
+      "req": ["indBase"],
+      "effect": {
+        "arms": 0.1,
+        "civ": 0.1
+      }
+    },
+    {
+      "key": "mining1",
+      "name": "採掘の改良",
+      "tree": "industry",
+      "tier": 2,
+      "req": ["factory1"],
+      "effect": {
+        "mining": 0.15
+      }
+    },
+    {
+      "key": "construct1",
+      "name": "建設の改良",
+      "tree": "industry",
+      "tier": 3,
+      "req": ["mining1"],
+      "effect": {
+        "buildSpeed": 0.15,
+        "buildPower": 1
+      }
+    },
+    {
+      "key": "training1",
+      "name": "訓練場の効率",
+      "tree": "industry",
+      "tier": 3,
+      "req": ["construct1"],
+      "effect": {
+        "training": 0.25
+      }
+    },
+    {
+      "key": "heavy1",
+      "name": "重工業 1",
+      "tree": "industry",
+      "tier": 1,
+      "fork": "industry",
+      "branch": "heavy",
+      "req": ["factory1"],
+      "effect": {
+        "arms": 0.15,
+        "civ": -0.1
+      }
+    },
+    {
+      "key": "bigArms",
+      "name": "大型軍需工場",
+      "tree": "industry",
+      "tier": 2,
+      "fork": "industry",
+      "branch": "heavy",
+      "req": ["heavy1"],
+      "building": "bigArmsFactory"
+    },
+    {
+      "key": "heavy2",
+      "name": "重工業 2",
+      "tree": "industry",
+      "tier": 3,
+      "fork": "industry",
+      "branch": "heavy",
+      "req": ["bigArms"],
+      "effect": {
+        "shipyard": 0.2,
+        "arms": 0.1
+      }
+    },
+    {
+      "key": "light1",
+      "name": "軽工業 1",
+      "tree": "industry",
+      "tier": 1,
+      "fork": "industry",
+      "branch": "light",
+      "req": ["factory1"],
+      "effect": {
+        "civ": 0.2,
+        "arms": -0.05
+      }
+    },
+    {
+      "key": "consumer",
+      "name": "消費財の生産",
+      "tree": "industry",
+      "tier": 2,
+      "fork": "industry",
+      "branch": "light",
+      "req": ["light1"],
+      "effect": {
+        "stability": 5,
+        "weariness": -0.2
+      }
+    },
+    {
+      "key": "logistics",
+      "name": "流通の改良",
+      "tree": "industry",
+      "tier": 3,
+      "fork": "industry",
+      "branch": "light",
+      "req": ["consumer"],
+      "effect": {
+        "buildCost": -0.15,
+        "budget": 0.25
+      }
+    },
+    {
+      "key": "synthFuel",
+      "name": "合成燃料",
+      "tree": "industry",
+      "tier": 1,
+      "fork": "industry",
+      "branch": "chemical",
+      "req": ["factory1"],
+      "building": "synthFuelPlant"
+    },
+    {
+      "key": "synthRubber",
+      "name": "合成ゴム",
+      "tree": "industry",
+      "tier": 2,
+      "fork": "industry",
+      "branch": "chemical",
+      "req": ["synthFuel"],
+      "building": "synthRubberPlant"
+    },
+    {
+      "key": "chem1",
+      "name": "化学の改良",
+      "tree": "industry",
+      "tier": 3,
+      "fork": "industry",
+      "branch": "chemical",
+      "req": ["synthRubber"],
+      "effect": {
+        "ammo": 0.25,
+        "synth": 0.25
+      }
+    },
+    {
+      "key": "power1",
+      "name": "発電の改良",
+      "tree": "industry",
+      "tier": 1,
+      "fork": "industry",
+      "branch": "power",
+      "req": ["factory1"],
+      "effect": {
+        "power": 0.25
+      }
+    },
+    {
+      "key": "power2",
+      "name": "大型水力・風力",
+      "tree": "industry",
+      "tier": 2,
+      "fork": "industry",
+      "branch": "power",
+      "req": ["power1"],
+      "building": ["bigHydro", "powerWind"]
+    },
+    {
+      "key": "power3",
+      "name": "太陽・送電網",
+      "tree": "industry",
+      "tier": 3,
+      "fork": "industry",
+      "branch": "power",
+      "req": ["power2"],
+      "building": "powerSolar",
+      "effect": {
+        "powerFloor": 0.5,
+        "specialLabPower": -0.3
+      }
+    },
+    {
+      "key": "power4",
+      "name": "原子力発電",
+      "tree": "industry",
+      "tier": 4,
+      "fork": "industry",
+      "branch": "power",
+      "req": ["power3", "atomic"],
+      "building": "powerNuclear"
+    },
+    {
+      "key": "radio",
+      "name": "無線",
+      "tree": "electronics",
+      "tier": 1,
+      "effect": {
+        "orgRecovery": 0.1
+      }
+    },
+    {
+      "key": "radar",
+      "name": "レーダー",
+      "tree": "electronics",
+      "tier": 2,
+      "req": ["radio"],
+      "effect": {
+        "detection": 2
+      }
+    },
+    {
+      "key": "crypto",
+      "name": "暗号",
+      "tree": "electronics",
+      "tier": 2,
+      "req": ["radio"],
+      "effect": {
+        "landDefense": 0.05
+      }
+    },
+    {
+      "key": "labExp1",
+      "name": "研究所の拡張 1",
+      "tree": "electronics",
+      "tier": 2,
+      "req": ["radio"],
+      "effect": {
+        "slots": 1
+      }
+    },
+    {
+      "key": "labExp2",
+      "name": "研究所の拡張 2",
+      "tree": "electronics",
+      "tier": 3,
+      "req": ["labExp1"],
+      "effect": {
+        "slots": 1
+      }
+    },
+    {
+      "key": "atomic",
+      "name": "原子の研究",
+      "tree": "electronics",
+      "tier": 3,
+      "req": ["radar"]
+    },
+    {
+      "key": "fieldworks",
+      "name": "野戦築城",
+      "tree": "defense",
+      "tier": 1,
+      "start": true,
+      "months": 3,
+      "_note": "★ 初めから。今ある防御物 11 種は研究なしで建てられる (Q33 = A)。効き目なし、木の根"
+    },
+    {
+      "key": "pillbox",
+      "name": "堅い守り",
+      "tree": "defense",
+      "tier": 1,
+      "effect": {
+        "fortHp": 0.1
+      },
+      "req": ["fieldworks"]
+    },
+    {
+      "key": "wall",
+      "name": "防壁の改良",
+      "tree": "defense",
+      "tier": 2,
+      "req": ["pillbox"],
+      "effect": {
+        "wallHp": 0.25,
+        "gateDays": -5
+      },
+      "fork": "defense",
+      "branch": "wall"
+    },
+    {
+      "key": "fortress",
+      "name": "大要塞の改良",
+      "tree": "defense",
+      "tier": 3,
+      "req": ["wall"],
+      "effect": {
+        "fortressHp": 0.25,
+        "fortressCost": -0.2
+      },
+      "fork": "defense",
+      "branch": "wall"
+    },
+    {
+      "key": "coastal",
+      "name": "沿岸の守り",
+      "tree": "defense",
+      "tier": 2,
+      "req": ["pillbox"],
+      "effect": {
+        "coastal": 0.2,
+        "landingAttack": -0.1
+      }
+    },
+    {
+      "key": "flak",
+      "name": "防空網",
+      "tree": "defense",
+      "tier": 2,
+      "req": ["pillbox"],
+      "effect": {
+        "flak": 0.2,
+        "flakAirDamage": -0.1
+      },
+      "fork": "defense",
+      "branch": "air"
+    },
+    {
+      "key": "mines",
+      "name": "機雷",
+      "tree": "defense",
+      "tier": 2,
+      "req": ["pillbox"],
+      "effect": {
+        "seaMines": 1
+      }
+    },
+    {
+      "key": "fortWorks",
+      "name": "工事の段取り",
+      "tree": "defense",
+      "tier": 2,
+      "req": ["pillbox"],
+      "effect": {
+        "fortBuild": 0.25,
+        "fortRepairCost": -0.25
+      }
+    },
+    {
+      "key": "entrench",
+      "name": "縦深陣地",
+      "tree": "defense",
+      "tier": 2,
+      "req": ["pillbox"],
+      "fork": "defense",
+      "branch": "trench",
+      "effect": {
+        "trenchDef": 0.1,
+        "mineLoss": 0.5,
+        "lightFortBuild": 1.0
+      }
+    },
+    {
+      "key": "fortGuns",
+      "name": "要塞砲",
+      "tree": "defense",
+      "tier": 3,
+      "req": ["entrench"],
+      "fork": "defense",
+      "branch": "trench",
+      "effect": {
+        "artyRange": 1,
+        "fortFire": 0.3
+      }
+    },
+    {
+      "key": "airWatch",
+      "name": "空の見張り",
+      "tree": "defense",
+      "tier": 3,
+      "req": ["flak"],
+      "fork": "defense",
+      "branch": "air",
+      "effect": {
+        "enemyAirEffect": -0.2,
+        "aaFire": 0.2
+      }
+    },
+    {
+      "key": "maneuver",
+      "name": "機動戦",
+      "tree": "doctrine",
+      "tier": 1,
+      "effect": {
+        "armorAttack": 0.1
+      }
+    },
+    {
+      "key": "deepDef",
+      "name": "縦深防御",
+      "tree": "doctrine",
+      "tier": 2,
+      "req": ["maneuver"],
+      "effect": {
+        "entrenchCap": 0.05
+      }
+    },
+    {
+      "key": "airLand",
+      "name": "空地協同",
+      "tree": "doctrine",
+      "tier": 2,
+      "req": ["maneuver"],
+      "effect": {
+        "airSupport": 0.05
+      }
+    },
+    {
+      "key": "fleetDoc",
+      "name": "艦隊決戦",
+      "tree": "doctrine",
+      "tier": 3,
+      "fork": "naval",
+      "branch": "fleet",
+      "req": ["airLand"],
+      "effect": {
+        "surfaceAttack": 0.1
+      }
+    },
+    {
+      "key": "raidDoc",
+      "name": "通商破壊",
+      "tree": "doctrine",
+      "tier": 3,
+      "fork": "naval",
+      "branch": "raid",
+      "req": ["airLand"],
+      "effect": {
+        "subAttack": 0.1
+      }
+    },
+    {
+      "key": "jet1",
+      "name": "噴進機 1",
+      "tree": "newEra",
+      "tier": 1,
+      "hidden": true
+    },
+    {
+      "key": "jetFi",
+      "name": "噴進戦闘機",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["jet1"],
+      "unit": "jetFighter"
+    },
+    {
+      "key": "jetBo",
+      "name": "噴進爆撃機",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["jetFi"],
+      "unit": "jetBomber"
+    },
+    {
+      "key": "rotor",
+      "name": "回転翼機",
+      "tree": "newEra",
+      "tier": 1,
+      "hidden": true
+    },
+    {
+      "key": "rotorAtk",
+      "name": "回転翼攻撃機",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["rotor"],
+      "unit": "rotorAttack"
+    },
+    {
+      "key": "rotorTrp",
+      "name": "回転翼輸送機",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["rotor"],
+      "unit": "rotorTransport"
+    },
+    {
+      "key": "mbt1",
+      "name": "主力戦車 1",
+      "tree": "newEra",
+      "tier": 1,
+      "hidden": true,
+      "unit": "mbt"
+    },
+    {
+      "key": "mbt2",
+      "name": "主力戦車 2",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["mbt1"],
+      "variant": {
+        "base": "mbt",
+        "soft": 2,
+        "hard": 2,
+        "armor": 1,
+        "piercing": 1
+      }
+    },
+    {
+      "key": "armInf",
+      "name": "装甲歩兵",
+      "tree": "newEra",
+      "tier": 1,
+      "hidden": true,
+      "unit": "armoredInfantry"
+    },
+    {
+      "key": "missile1",
+      "name": "誘導弾 1",
+      "tree": "newEra",
+      "tier": 1,
+      "hidden": true
+    },
+    {
+      "key": "ssm",
+      "name": "地対地誘導弾",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["missile1"],
+      "unit": "missileBrigade"
+    },
+    {
+      "key": "sam",
+      "name": "防空誘導弾",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["missile1"],
+      "unit": "samBrigade"
+    },
+    {
+      "key": "missileShip",
+      "name": "誘導弾艦",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["missile1"],
+      "unit": "missileDestroyer"
+    },
+    {
+      "key": "ewar",
+      "name": "電子戦",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["jet1"],
+      "effect": {
+        "enemyDetection": -0.2
+      }
+    },
+    {
+      "key": "wmdTheory",
+      "name": "灰燼弾の原理",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "months": 24,
+      "req": ["missile1", "jetBo", "atomic"],
+      "wmd": "theory"
+    },
+    {
+      "key": "wmd",
+      "name": "灰燼弾",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "months": 30,
+      "req": ["wmdTheory"],
+      "wmd": "weapon"
+    },
+    {
+      "key": "orbit",
+      "name": "軌道への打ち上げ",
+      "_note": "S2-39: ミサイル発射炉と軍事衛星を開く",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "months": 12,
+      "req": ["missile1", "jet1"],
+      "building": "launchSite",
+      "unit": "satellite"
+    },
+    {
+      "key": "icbm",
+      "name": "大陸間弾道ミサイル",
+      "_note": "S2-39: 灰燼弾を積むのは「灰燼弾」の節も要る (Q30 = A)",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "months": 12,
+      "req": ["orbit", "ssm"],
+      "unit": "icbmAmmo"
+    },
+    {
+      "key": "wmdStockpile",
+      "name": "灰燼弾の貯蔵庫",
+      "_note": "11/19 ユーザーの頼み: 灰燼弾の持てる数 (wmd.json maxPerCountry) を 2 倍に。effect wmdMax 1 = +100%",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "months": 18,
+      "req": ["wmd"],
+      "effect": {
+        "wmdMax": 1
+      }
+    },
+    {
+      "key": "icbmSilo",
+      "name": "発射炉の格納庫",
+      "_note": "11/19 ユーザーの頼み: 大陸間弾道ミサイルの在庫の上限 (wmd.json icbm.stockMax) を 2 倍に。effect icbmStock 1 = +100%",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "months": 12,
+      "req": ["icbm"],
+      "effect": {
+        "icbmStock": 1
+      }
+    },
+    {
+      "key": "mbt3",
+      "name": "主力戦車 3",
+      "_note": "11/19 ユーザー「新時代の研究を 4 倍ぐらい」",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["mbt2"],
+      "variant": {
+        "base": "mbt",
+        "soft": 4,
+        "hard": 4,
+        "armor": 2,
+        "piercing": 2,
+        "breakthrough": 2
+      }
+    },
+    {
+      "key": "mbt4",
+      "name": "主力戦車 4",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["mbt3"],
+      "variant": {
+        "base": "mbt",
+        "soft": 6,
+        "hard": 6,
+        "armor": 3,
+        "piercing": 3,
+        "breakthrough": 3
+      }
+    },
+    {
+      "key": "mbt5",
+      "name": "主力戦車 5",
+      "tree": "newEra",
+      "tier": 5,
+      "hidden": true,
+      "req": ["mbt4"],
+      "variant": {
+        "base": "mbt",
+        "soft": 8,
+        "hard": 9,
+        "armor": 4,
+        "piercing": 4,
+        "breakthrough": 5
+      }
+    },
+    {
+      "key": "armInf2",
+      "name": "装甲歩兵 2",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["armInf"],
+      "variant": {
+        "base": "armoredInfantry",
+        "defense": 3,
+        "soft": 2
+      }
+    },
+    {
+      "key": "armInf3",
+      "name": "装甲歩兵 3",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["armInf2"],
+      "variant": {
+        "base": "armoredInfantry",
+        "defense": 5,
+        "soft": 3,
+        "armor": 1
+      }
+    },
+    {
+      "key": "armInf4",
+      "name": "装甲歩兵 4",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["armInf3"],
+      "variant": {
+        "base": "armoredInfantry",
+        "defense": 8,
+        "soft": 4,
+        "armor": 2
+      }
+    },
+    {
+      "key": "ssm2",
+      "name": "地対地誘導弾 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["ssm"],
+      "variant": {
+        "base": "missileBrigade",
+        "soft": 4,
+        "hard": 2
+      }
+    },
+    {
+      "key": "ssm3",
+      "name": "地対地誘導弾 3",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["ssm2"],
+      "variant": {
+        "base": "missileBrigade",
+        "soft": 8,
+        "hard": 3,
+        "piercing": 2
+      }
+    },
+    {
+      "key": "sam2",
+      "name": "防空誘導弾 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["sam"],
+      "variant": {
+        "base": "samBrigade",
+        "antiAir": 6
+      }
+    },
+    {
+      "key": "sam3",
+      "name": "防空誘導弾 3",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["sam2"],
+      "variant": {
+        "base": "samBrigade",
+        "antiAir": 12,
+        "defense": 2
+      }
+    },
+    {
+      "key": "netWar",
+      "name": "網の目の戦い",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["ewar", "armInf"],
+      "effect": {
+        "infAttack": 0.1,
+        "landDefense": 0.05
+      }
+    },
+    {
+      "key": "activeArmor",
+      "name": "反応する装甲",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["mbt3"],
+      "effect": {
+        "armorAttack": 0.1,
+        "landDefense": 0.05
+      }
+    },
+    {
+      "key": "nightSight",
+      "name": "夜を見る照準",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["mbt1"],
+      "effect": {
+        "armorAttack": 0.05,
+        "infAttack": 0.05
+      }
+    },
+    {
+      "key": "jetFi2",
+      "name": "噴進戦闘機 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["jetFi"],
+      "variant": {
+        "base": "jetFighter",
+        "airAttack": 6,
+        "defense": 3
+      }
+    },
+    {
+      "key": "jetFi3",
+      "name": "噴進戦闘機 3",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["jetFi2"],
+      "variant": {
+        "base": "jetFighter",
+        "airAttack": 12,
+        "defense": 5,
+        "range": 10
+      }
+    },
+    {
+      "key": "jetFi4",
+      "name": "噴進戦闘機 4",
+      "tree": "newEra",
+      "tier": 5,
+      "hidden": true,
+      "req": ["jetFi3"],
+      "variant": {
+        "base": "jetFighter",
+        "airAttack": 18,
+        "defense": 8,
+        "range": 20
+      }
+    },
+    {
+      "key": "jetBo2",
+      "name": "噴進爆撃機 2",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["jetBo"],
+      "variant": {
+        "base": "jetBomber",
+        "ground": 4,
+        "defense": 3
+      }
+    },
+    {
+      "key": "jetBo3",
+      "name": "噴進爆撃機 3",
+      "tree": "newEra",
+      "tier": 5,
+      "hidden": true,
+      "req": ["jetBo2"],
+      "variant": {
+        "base": "jetBomber",
+        "ground": 8,
+        "defense": 5,
+        "range": 20
+      }
+    },
+    {
+      "key": "rotorAtk2",
+      "name": "回転翼攻撃機 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["rotorAtk"],
+      "variant": {
+        "base": "rotorAttack",
+        "ground": 4,
+        "defense": 2
+      }
+    },
+    {
+      "key": "rotorAtk3",
+      "name": "回転翼攻撃機 3",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["rotorAtk2"],
+      "variant": {
+        "base": "rotorAttack",
+        "ground": 8,
+        "defense": 4,
+        "naval": 4
+      }
+    },
+    {
+      "key": "rotorTrp2",
+      "name": "回転翼輸送機 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["rotorTrp"],
+      "variant": {
+        "base": "rotorTransport",
+        "defense": 4
+      }
+    },
+    {
+      "key": "airRefuel",
+      "name": "空中の給油",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["jetBo"],
+      "effect": {
+        "airSupport": 0.05
+      }
+    },
+    {
+      "key": "earlyWarn",
+      "name": "空の見張り機",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["ewar"],
+      "effect": {
+        "detection": 1,
+        "aaFire": 0.1
+      }
+    },
+    {
+      "key": "missileShip2",
+      "name": "誘導弾艦 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["missileShip"],
+      "variant": {
+        "base": "missileDestroyer",
+        "antiShip": 4,
+        "antiAir": 4
+      }
+    },
+    {
+      "key": "missileShip3",
+      "name": "誘導弾艦 3",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["missileShip2"],
+      "variant": {
+        "base": "missileDestroyer",
+        "antiShip": 8,
+        "antiAir": 8,
+        "stealth": 2
+      }
+    },
+    {
+      "key": "missileShip4",
+      "name": "誘導弾艦 4",
+      "tree": "newEra",
+      "tier": 5,
+      "hidden": true,
+      "req": ["missileShip3"],
+      "variant": {
+        "base": "missileDestroyer",
+        "antiShip": 12,
+        "antiAir": 12,
+        "stealth": 4,
+        "detection": 4
+      }
+    },
+    {
+      "key": "seaNet",
+      "name": "海の網の目",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["missileShip", "ewar"],
+      "effect": {
+        "surfaceAttack": 0.1,
+        "subAttack": 0.1
+      }
+    },
+    {
+      "key": "quietHull",
+      "name": "静かな船体",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["seaNet"],
+      "effect": {
+        "subAttack": 0.15
+      }
+    },
+    {
+      "key": "ewar2",
+      "name": "電子戦 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["ewar"],
+      "effect": {
+        "enemyDetection": -0.1
+      }
+    },
+    {
+      "key": "ewar3",
+      "name": "電子戦 3",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["ewar2"],
+      "effect": {
+        "enemyDetection": -0.1,
+        "detection": 1
+      }
+    },
+    {
+      "key": "compute1",
+      "name": "電子計算機",
+      "tree": "newEra",
+      "tier": 1,
+      "hidden": true,
+      "req": [],
+      "effect": {
+        "budget": 0.1
+      }
+    },
+    {
+      "key": "compute2",
+      "name": "電子計算機 2",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["compute1"],
+      "effect": {
+        "slots": 1
+      }
+    },
+    {
+      "key": "compute3",
+      "name": "電子計算機 3",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["compute2"],
+      "effect": {
+        "budget": 0.25
+      }
+    },
+    {
+      "key": "compute4",
+      "name": "電子計算機 4",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["compute3"],
+      "effect": {
+        "slots": 1
+      }
+    },
+    {
+      "key": "dataLink",
+      "name": "データ通信",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["compute1"],
+      "effect": {
+        "orgRecovery": 0.1
+      }
+    },
+    {
+      "key": "commandNet",
+      "name": "指揮の網",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["dataLink"],
+      "effect": {
+        "orgRecovery": 0.1,
+        "training": 0.25
+      }
+    },
+    {
+      "key": "auto1",
+      "name": "工場の自動化",
+      "tree": "newEra",
+      "tier": 1,
+      "hidden": true,
+      "req": [],
+      "effect": {
+        "arms": 0.1,
+        "civ": 0.05
+      }
+    },
+    {
+      "key": "auto2",
+      "name": "工場の自動化 2",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["auto1"],
+      "effect": {
+        "arms": 0.1,
+        "civ": 0.1
+      }
+    },
+    {
+      "key": "auto3",
+      "name": "工場の自動化 3",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["auto2"],
+      "effect": {
+        "arms": 0.15,
+        "civ": 0.1
+      }
+    },
+    {
+      "key": "auto4",
+      "name": "工場の自動化 4",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["auto3", "compute3"],
+      "effect": {
+        "arms": 0.15,
+        "civ": 0.2
+      }
+    },
+    {
+      "key": "newMaterial",
+      "name": "新しい素材",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["auto1"],
+      "effect": {
+        "buildCost": -0.15,
+        "buildSpeed": 0.15
+      }
+    },
+    {
+      "key": "prefab",
+      "name": "組み立て式の建物",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["newMaterial"],
+      "effect": {
+        "buildPower": 1,
+        "fortBuild": 0.25
+      }
+    },
+    {
+      "key": "reactor",
+      "name": "原子炉の改良",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": [],
+      "effect": {
+        "power": 0.25
+      }
+    },
+    {
+      "key": "reactor2",
+      "name": "原子炉の改良 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["reactor"],
+      "effect": {
+        "power": 0.25,
+        "specialLabPower": -0.3
+      }
+    },
+    {
+      "key": "synthFuel2",
+      "name": "合成燃料 2",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["reactor"],
+      "effect": {
+        "synth": 0.25
+      }
+    },
+    {
+      "key": "deepMine",
+      "name": "深い鉱山",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["auto1"],
+      "effect": {
+        "mining": 0.15
+      }
+    },
+    {
+      "key": "deepMine2",
+      "name": "深い鉱山 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["deepMine"],
+      "effect": {
+        "mining": 0.15
+      }
+    },
+    {
+      "key": "container",
+      "name": "荷箱の物流",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["auto1"],
+      "effect": {
+        "supply": 0.15,
+        "ammo": 0.25
+      }
+    },
+    {
+      "key": "container2",
+      "name": "荷箱の物流 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["container"],
+      "effect": {
+        "supply": 0.15
+      }
+    },
+    {
+      "key": "greenRev",
+      "name": "緑の改良",
+      "tree": "newEra",
+      "tier": 1,
+      "hidden": true,
+      "req": [],
+      "effect": {
+        "food": 0.15
+      }
+    },
+    {
+      "key": "greenRev2",
+      "name": "緑の改良 2",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["greenRev"],
+      "effect": {
+        "food": 0.15,
+        "popGrowth": 0.3
+      }
+    },
+    {
+      "key": "newMedicine",
+      "name": "新しい薬",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["greenRev"],
+      "effect": {
+        "popGrowth": 0.3,
+        "manpower": 0.05
+      }
+    },
+    {
+      "key": "reserve2",
+      "name": "予備役 2",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["newMedicine"],
+      "effect": {
+        "manpower": 0.05
+      }
+    },
+    {
+      "key": "broadcast",
+      "name": "放送の網",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["compute1"],
+      "effect": {
+        "stability": 5,
+        "weariness": -0.2
+      }
+    },
+    {
+      "key": "taxNet",
+      "name": "税の電子化",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["compute2"],
+      "effect": {
+        "tax": 0.1
+      }
+    },
+    {
+      "key": "peaceKeep",
+      "name": "治安の部隊",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["broadcast"],
+      "effect": {
+        "stability": 5
+      }
+    },
+    {
+      "key": "fortNew",
+      "name": "新時代の陣地",
+      "tree": "newEra",
+      "tier": 2,
+      "hidden": true,
+      "req": ["newMaterial"],
+      "effect": {
+        "fortHp": 0.1,
+        "trenchDef": 0.1
+      }
+    },
+    {
+      "key": "coastNew",
+      "name": "沿岸の誘導弾陣地",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["ssm", "fortNew"],
+      "effect": {
+        "coastal": 0.2,
+        "landingAttack": -0.1
+      }
+    },
+    {
+      "key": "flakNew",
+      "name": "防空の網",
+      "tree": "newEra",
+      "tier": 3,
+      "hidden": true,
+      "req": ["sam", "fortNew"],
+      "effect": {
+        "flakAirDamage": -0.1,
+        "enemyAirEffect": -0.2
+      }
+    },
+    {
+      "key": "fortressNew",
+      "name": "新時代の大要塞",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["fortNew"],
+      "effect": {
+        "fortressHp": 0.25,
+        "fortressCost": -0.2
+      }
+    },
+    {
+      "key": "wmdStockpile2",
+      "name": "灰燼弾の貯蔵庫 2",
+      "tree": "newEra",
+      "tier": 5,
+      "hidden": true,
+      "months": 24,
+      "req": ["wmdStockpile"],
+      "effect": {
+        "wmdMax": 1
+      }
+    },
+    {
+      "key": "icbmSilo2",
+      "name": "発射炉の格納庫 2",
+      "tree": "newEra",
+      "tier": 5,
+      "hidden": true,
+      "months": 18,
+      "req": ["icbmSilo"],
+      "effect": {
+        "icbmStock": 1
+      }
+    },
+    {
+      "key": "orbit2",
+      "name": "軌道の見張り 2",
+      "tree": "newEra",
+      "tier": 4,
+      "hidden": true,
+      "req": ["orbit"],
+      "effect": {
+        "detection": 2
+      }
+    },
+    {
+      "key": "quantum",
+      "name": "量子の計算機",
+      "_note": "11/19 ユーザー「隠しで近未来、新時代を全クリしたら表示」: 新時代の木の節を全部済ませた国だけ見える (future)",
+      "tree": "nearFuture",
+      "tier": 1,
+      "hidden": true,
+      "future": true,
+      "req": [],
+      "effect": {
+        "slots": 1,
+        "budget": 0.25
+      }
+    },
+    {
+      "key": "aiStaff",
+      "name": "考える参謀",
+      "tree": "nearFuture",
+      "tier": 2,
+      "hidden": true,
+      "future": true,
+      "req": ["quantum"],
+      "effect": {
+        "orgRecovery": 0.1,
+        "training": 0.25,
+        "infAttack": 0.05
+      }
+    },
+    {
+      "key": "aiStaff2",
+      "name": "考える参謀 2",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["aiStaff"],
+      "effect": {
+        "armorAttack": 0.1,
+        "landDefense": 0.1
+      }
+    },
+    {
+      "key": "fusion",
+      "name": "融合の炉",
+      "tree": "nearFuture",
+      "tier": 1,
+      "hidden": true,
+      "future": true,
+      "req": [],
+      "effect": {
+        "power": 0.25,
+        "synth": 0.25
+      }
+    },
+    {
+      "key": "fusion2",
+      "name": "融合の炉 2",
+      "tree": "nearFuture",
+      "tier": 2,
+      "hidden": true,
+      "future": true,
+      "req": ["fusion"],
+      "effect": {
+        "arms": 0.15,
+        "civ": 0.2
+      }
+    },
+    {
+      "key": "nanoMat",
+      "name": "極小の素材",
+      "tree": "nearFuture",
+      "tier": 1,
+      "hidden": true,
+      "future": true,
+      "req": [],
+      "effect": {
+        "buildCost": -0.15,
+        "buildSpeed": 0.15,
+        "buildPower": 1
+      }
+    },
+    {
+      "key": "nanoMed",
+      "name": "極小の医療",
+      "tree": "nearFuture",
+      "tier": 2,
+      "hidden": true,
+      "future": true,
+      "req": ["nanoMat"],
+      "effect": {
+        "popGrowth": 0.3,
+        "manpower": 0.05,
+        "food": 0.15
+      }
+    },
+    {
+      "key": "robotFactory",
+      "name": "人のいらない工場",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["fusion2", "aiStaff"],
+      "effect": {
+        "arms": 0.15,
+        "civ": 0.2,
+        "mining": 0.15
+      }
+    },
+    {
+      "key": "exoInf",
+      "name": "外骨格の歩兵",
+      "tree": "nearFuture",
+      "tier": 2,
+      "hidden": true,
+      "future": true,
+      "req": ["nanoMat"],
+      "variant": {
+        "base": "armoredInfantry",
+        "defense": 14,
+        "soft": 7,
+        "armor": 3,
+        "breakthrough": 4
+      }
+    },
+    {
+      "key": "futureTank",
+      "name": "近未来の戦車",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["nanoMat", "aiStaff"],
+      "variant": {
+        "base": "mbt",
+        "soft": 12,
+        "hard": 14,
+        "armor": 6,
+        "piercing": 6,
+        "breakthrough": 8
+      }
+    },
+    {
+      "key": "railArty",
+      "name": "電磁の砲",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["fusion2"],
+      "variant": {
+        "base": "missileBrigade",
+        "soft": 14,
+        "hard": 6,
+        "piercing": 4
+      }
+    },
+    {
+      "key": "beamAA",
+      "name": "光の防空",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["fusion2"],
+      "variant": {
+        "base": "samBrigade",
+        "antiAir": 20,
+        "defense": 4
+      }
+    },
+    {
+      "key": "droneFi",
+      "name": "無人の戦闘機",
+      "tree": "nearFuture",
+      "tier": 2,
+      "hidden": true,
+      "future": true,
+      "req": ["quantum"],
+      "variant": {
+        "base": "jetFighter",
+        "airAttack": 26,
+        "defense": 12,
+        "range": 30
+      }
+    },
+    {
+      "key": "droneBo",
+      "name": "無人の爆撃機",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["droneFi"],
+      "variant": {
+        "base": "jetBomber",
+        "ground": 14,
+        "defense": 8,
+        "range": 30
+      }
+    },
+    {
+      "key": "stealthRotor",
+      "name": "見えない回転翼機",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["droneFi", "nanoMat"],
+      "variant": {
+        "base": "rotorAttack",
+        "ground": 12,
+        "defense": 8,
+        "naval": 6
+      }
+    },
+    {
+      "key": "railShip",
+      "name": "電磁の砲の艦",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["fusion2"],
+      "variant": {
+        "base": "missileDestroyer",
+        "antiShip": 20,
+        "antiAir": 16,
+        "stealth": 6,
+        "detection": 6
+      }
+    },
+    {
+      "key": "cloak",
+      "name": "光を曲げる覆い",
+      "tree": "nearFuture",
+      "tier": 3,
+      "hidden": true,
+      "future": true,
+      "req": ["nanoMat", "quantum"],
+      "effect": {
+        "enemyDetection": -0.2,
+        "detection": 2
+      }
+    },
+    {
+      "key": "swarm",
+      "name": "群れの無人機",
+      "tree": "nearFuture",
+      "tier": 4,
+      "hidden": true,
+      "future": true,
+      "req": ["droneBo", "aiStaff2"],
+      "effect": {
+        "airSupport": 0.05,
+        "aaFire": 0.2
+      }
+    },
+    {
+      "key": "shieldNet",
+      "name": "空の盾",
+      "tree": "nearFuture",
+      "tier": 4,
+      "hidden": true,
+      "future": true,
+      "req": ["beamAA"],
+      "effect": {
+        "flakAirDamage": -0.1,
+        "enemyAirEffect": -0.2,
+        "fortHp": 0.1
+      }
+    },
+    {
+      "key": "orbitNet",
+      "name": "軌道の網",
+      "tree": "nearFuture",
+      "tier": 4,
+      "hidden": true,
+      "future": true,
+      "req": ["cloak", "fusion2"],
+      "effect": {
+        "detection": 2,
+        "supply": 0.15
+      }
+    },
+    {
+      "key": "wmdFuture",
+      "name": "灰燼弾の大貯蔵庫",
+      "tree": "nearFuture",
+      "tier": 4,
+      "hidden": true,
+      "future": true,
+      "months": 24,
+      "req": ["orbitNet"],
+      "effect": {
+        "wmdMax": 2
+      }
+    },
+    {
+      "key": "icbmFuture",
+      "name": "発射炉の大格納庫",
+      "tree": "nearFuture",
+      "tier": 4,
+      "hidden": true,
+      "future": true,
+      "months": 24,
+      "req": ["orbitNet"],
+      "effect": {
+        "icbmStock": 2
+      }
+    },
+    {
+      "key": "wmdHeavy",
+      "name": "天焼弾",
+      "_note": "11/20 ユーザー「水爆を追加する。(近未来の1番最後」: 近未来の木のいちばん最後 (近未来の木の節を全部済ませてから。req は行き止まりの節 全部)。灰燼弾 1 発を材料に天焼弾を作れる (11/20 名前は B) (wmd.json heavy、design/GOUKA_SPEC.md)",
+      "tree": "nearFuture",
+      "tier": 5,
+      "hidden": true,
+      "future": true,
+      "months": 36,
+      "req": ["nanoMed", "exoInf", "railArty", "stealthRotor", "railShip", "shieldNet", "wmdFuture", "icbmFuture", "worldNet", "futureDoctrine"],
+      "wmd": "heavy"
+    },
+    {
+      "key": "worldNet",
+      "name": "世界の網",
+      "tree": "nearFuture",
+      "tier": 4,
+      "hidden": true,
+      "future": true,
+      "req": ["aiStaff2", "robotFactory"],
+      "effect": {
+        "stability": 5,
+        "tax": 0.1,
+        "weariness": -0.2
+      }
+    },
+    {
+      "key": "futureDoctrine",
+      "name": "近未来の戦い方",
+      "tree": "nearFuture",
+      "tier": 4,
+      "hidden": true,
+      "future": true,
+      "req": ["futureTank", "swarm"],
+      "effect": {
+        "armorAttack": 0.1,
+        "infAttack": 0.05,
+        "surfaceAttack": 0.1,
+        "subAttack": 0.15
+      }
+    },
+    {
+      "key": "orbitDefense",
+      "name": "軌道の守り",
+      "_note": "S2-39・S2-40 (11/13 16:3x): 防衛の木の隠しの段。衛星落としと上層の迎え撃ち。空の守りの道の国は 9 か月 (research.ts)",
+      "tree": "defense",
+      "tier": 4,
+      "hidden": true,
+      "months": 12,
+      "req": ["orbit", "sam"],
+      "unit": "asatAmmo"
+    },
+    {
+      "key": "inf4",
+      "name": "歩兵 4 型",
+      "tree": "infantry",
+      "tier": 4,
+      "req": ["inf3"],
+      "variant": {
+        "base": "infantry",
+        "soft": 3,
+        "defense": 6
+      },
+      "extra": true
+    },
+    {
+      "key": "mech3",
+      "name": "機械化歩兵 3 型",
+      "tree": "infantry",
+      "tier": 4,
+      "req": ["mech2"],
+      "fork": "infantry",
+      "branch": "motor",
+      "variant": {
+        "base": "mechanized",
+        "soft": 2,
+        "defense": 4,
+        "armor": 2
+      },
+      "extra": true
+    },
+    {
+      "key": "mtn3",
+      "name": "山岳 3 型",
+      "tree": "infantry",
+      "tier": 3,
+      "req": ["mtn2"],
+      "fork": "infantry",
+      "branch": "mountain",
+      "variant": {
+        "base": "mountain",
+        "mountainBonus": 0.2,
+        "defense": 1
+      },
+      "extra": true
+    },
+    {
+      "key": "para3",
+      "name": "空挺 3 型",
+      "tree": "infantry",
+      "tier": 4,
+      "req": ["para2"],
+      "fork": "infantry",
+      "branch": "airborne",
+      "variant": {
+        "base": "airborne",
+        "soft": 2,
+        "defense": 4
+      },
+      "extra": true
+    },
+    {
+      "key": "cav3",
+      "name": "騎兵 3 型",
+      "tree": "infantry",
+      "tier": 3,
+      "req": ["cav2"],
+      "variant": {
+        "base": "cavalry",
+        "soft": 2,
+        "defense": 3
+      },
+      "extra": true
+    },
+    {
+      "key": "lt2",
+      "name": "軽戦車 2 型",
+      "tree": "armor",
+      "tier": 2,
+      "req": ["lt1"],
+      "variant": {
+        "base": "lightTank",
+        "soft": 2,
+        "breakthrough": 1
+      },
+      "extra": true
+    },
+    {
+      "key": "ac2",
+      "name": "装甲車 2 型",
+      "tree": "armor",
+      "tier": 3,
+      "req": ["ac1"],
+      "variant": {
+        "base": "armoredCar",
+        "soft": 2,
+        "defense": 1
+      },
+      "extra": true
+    },
+    {
+      "key": "mt4",
+      "name": "中戦車 4 型",
+      "tree": "armor",
+      "tier": 4,
+      "req": ["mt3"],
+      "variant": {
+        "base": "mediumTank",
+        "soft": 6,
+        "hard": 6,
+        "breakthrough": 6,
+        "armor": 3,
+        "piercing": 3
+      },
+      "extra": true
+    },
+    {
+      "key": "ht3",
+      "name": "重戦車 3 型",
+      "tree": "armor",
+      "tier": 4,
+      "req": ["ht2"],
+      "fork": "armor",
+      "branch": "heavy",
+      "variant": {
+        "base": "heavyTank",
+        "soft": 3,
+        "hard": 3,
+        "defense": 3,
+        "breakthrough": 3,
+        "armor": 3,
+        "piercing": 3
+      },
+      "extra": true
+    },
+    {
+      "key": "sg3",
+      "name": "突撃砲 3 型",
+      "tree": "armor",
+      "tier": 4,
+      "req": ["sg2"],
+      "fork": "armor",
+      "branch": "assault",
+      "variant": {
+        "base": "assaultGun",
+        "soft": 3,
+        "defense": 3,
+        "armor": 2
+      },
+      "extra": true
+    },
+    {
+      "key": "td3",
+      "name": "駆逐戦車 3 型",
+      "tree": "armor",
+      "tier": 4,
+      "req": ["td2"],
+      "fork": "armor",
+      "branch": "destroyer",
+      "variant": {
+        "base": "tankDestroyer",
+        "hard": 5,
+        "piercing": 3,
+        "armor": 2
+      },
+      "extra": true
+    },
+    {
+      "key": "art3",
+      "name": "砲兵 3 型",
+      "tree": "artillery",
+      "tier": 3,
+      "req": ["art2"],
+      "variant": {
+        "base": "artillery",
+        "soft": 4
+      },
+      "extra": true
+    },
+    {
+      "key": "hart2",
+      "name": "重砲 2 型",
+      "tree": "artillery",
+      "tier": 4,
+      "req": ["hart"],
+      "fork": "artillery",
+      "branch": "heavy",
+      "variant": {
+        "base": "artillery",
+        "soft": 16,
+        "width": 1,
+        "speed": -0.2
+      },
+      "extra": true
+    },
+    {
+      "key": "spg2",
+      "name": "自走砲 2 型",
+      "tree": "artillery",
+      "tier": 4,
+      "req": ["spg"],
+      "fork": "artillery",
+      "branch": "selfPropelled",
+      "variant": {
+        "base": "spArtillery",
+        "soft": 3
+      },
+      "extra": true
+    },
+    {
+      "key": "rkt2",
+      "name": "ロケット砲 2 型",
+      "tree": "artillery",
+      "tier": 4,
+      "req": ["rkt"],
+      "fork": "artillery",
+      "branch": "rocket",
+      "variant": {
+        "base": "artillery",
+        "soft": 5,
+        "orgHit": 0.3,
+        "strHit": -0.3
+      },
+      "extra": true
+    },
+    {
+      "key": "at4",
+      "name": "対戦車 4 型",
+      "tree": "artillery",
+      "tier": 4,
+      "req": ["at3"],
+      "variant": {
+        "base": "antiTank",
+        "hard": 9,
+        "piercing": 6
+      },
+      "extra": true
+    },
+    {
+      "key": "aa3",
+      "name": "高射砲 3 型",
+      "tree": "artillery",
+      "tier": 3,
+      "req": ["aa2"],
+      "variant": {
+        "base": "antiAir",
+        "antiAir": 8
+      },
+      "extra": true
+    },
+    {
+      "key": "eng3",
+      "name": "工兵 3 型",
+      "tree": "artillery",
+      "tier": 3,
+      "req": ["eng2"],
+      "variant": {
+        "base": "engineer",
+        "defense": 4,
+        "soft": 2
+      },
+      "extra": true
+    },
+    {
+      "key": "dd3",
+      "name": "駆逐艦 3 型",
+      "tree": "surface",
+      "tier": 3,
+      "req": ["dd2"],
+      "variant": {
+        "base": "destroyer",
+        "antiShip": 4,
+        "antiSub": 6,
+        "detection": 4
+      },
+      "extra": true
+    },
+    {
+      "key": "cl2",
+      "name": "軽巡洋艦 2 型",
+      "tree": "surface",
+      "tier": 2,
+      "req": ["cl1"],
+      "variant": {
+        "base": "lightCruiser",
+        "antiShip": 3,
+        "antiAir": 3
+      },
+      "extra": true
+    },
+    {
+      "key": "ca2",
+      "name": "重巡洋艦 2 型",
+      "tree": "surface",
+      "tier": 3,
+      "req": ["ca1"],
+      "variant": {
+        "base": "heavyCruiser",
+        "antiShip": 4,
+        "defense": 10,
+        "armor": 1
+      },
+      "extra": true
+    },
+    {
+      "key": "bb3",
+      "name": "戦艦 3 型",
+      "tree": "surface",
+      "tier": 4,
+      "req": ["bb2"],
+      "fork": "surface",
+      "branch": "bigGun",
+      "variant": {
+        "base": "battleship",
+        "antiShip": 8,
+        "defense": 35,
+        "armor": 3
+      },
+      "extra": true
+    },
+    {
+      "key": "cv3",
+      "name": "空母 3 型",
+      "tree": "surface",
+      "tier": 4,
+      "req": ["cv2"],
+      "fork": "surface",
+      "branch": "carrier",
+      "variant": {
+        "base": "carrier",
+        "deck": 4,
+        "antiAir": 8
+      },
+      "extra": true
+    },
+    {
+      "key": "ss4r",
+      "name": "潜水艦 4 型",
+      "tree": "submarine",
+      "tier": 4,
+      "req": ["ss3r"],
+      "fork": "submarine",
+      "branch": "raider",
+      "variant": {
+        "base": "submarine",
+        "antiShip": 4,
+        "stealth": 12,
+        "range": 300
+      },
+      "extra": true
+    },
+    {
+      "key": "ss4f",
+      "name": "潜水艦 4 型改",
+      "tree": "submarine",
+      "tier": 4,
+      "req": ["ss3f"],
+      "fork": "submarine",
+      "branch": "fleet",
+      "variant": {
+        "base": "submarine",
+        "antiShip": 12,
+        "stealth": 4,
+        "speed": 8
+      },
+      "extra": true
+    },
+    {
+      "key": "fi3",
+      "name": "戦闘機 3 型",
+      "tree": "air",
+      "tier": 3,
+      "req": ["fi2"],
+      "variant": {
+        "base": "fighter",
+        "airAttack": 8,
+        "defense": 4
+      },
+      "extra": true
+    },
+    {
+      "key": "int2",
+      "name": "迎撃機 2 型",
+      "tree": "air",
+      "tier": 4,
+      "req": ["int1"],
+      "fork": "fighter",
+      "branch": "interceptor",
+      "variant": {
+        "base": "fighter",
+        "airAttack": 18,
+        "defense": 4,
+        "range": -10
+      },
+      "extra": true
+    },
+    {
+      "key": "lrf2",
+      "name": "長距離戦闘機 2 型",
+      "tree": "air",
+      "tier": 4,
+      "req": ["lrf1"],
+      "fork": "fighter",
+      "branch": "longRange",
+      "variant": {
+        "base": "fighter",
+        "airAttack": 8,
+        "defense": 4,
+        "range": 30,
+        "escort": 0.5
+      },
+      "extra": true
+    },
+    {
+      "key": "tac2",
+      "name": "戦術爆撃機 2 型",
+      "tree": "air",
+      "tier": 2,
+      "req": ["tac1"],
+      "variant": {
+        "base": "tacBomber",
+        "ground": 3,
+        "defense": 2
+      },
+      "extra": true
+    },
+    {
+      "key": "hb3",
+      "name": "重爆撃機 3 型",
+      "tree": "air",
+      "tier": 4,
+      "req": ["hb2"],
+      "fork": "bomber",
+      "branch": "twin",
+      "variant": {
+        "base": "heavyBomber",
+        "ground": 8,
+        "defense": 8
+      },
+      "extra": true
+    },
+    {
+      "key": "nav2",
+      "name": "艦上機 2 型",
+      "tree": "air",
+      "tier": 3,
+      "req": ["nav1"],
+      "variant": {
+        "base": "carrierAir",
+        "naval": 4,
+        "airAttack": 2
+      },
+      "extra": true
+    },
+    {
+      "key": "trp2",
+      "name": "輸送機 2 型",
+      "tree": "air",
+      "tier": 2,
+      "req": ["trp1"],
+      "variant": {
+        "base": "transportAir",
+        "defense": 4
+      },
+      "extra": true
+    },
+    {
+      "key": "rec2",
+      "name": "偵察機 2 型",
+      "tree": "air",
+      "tier": 2,
+      "req": ["rec1"],
+      "variant": {
+        "base": "reconAir",
+        "defense": 4,
+        "airAttack": 2
+      },
+      "extra": true
+    },
+    {
+      "key": "agri1",
+      "name": "農業の改良",
+      "tree": "industry",
+      "tier": 1,
+      "req": ["indBase"],
+      "effect": {
+        "food": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "agri2",
+      "name": "化学肥料",
+      "tree": "industry",
+      "tier": 2,
+      "req": ["agri1"],
+      "effect": {
+        "food": 0.15
+      },
+      "extra": true
+    },
+    {
+      "key": "agri3",
+      "name": "農業の機械化",
+      "tree": "industry",
+      "tier": 3,
+      "req": ["agri2"],
+      "effect": {
+        "food": 0.15,
+        "manpower": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "medicine",
+      "name": "医療の改良",
+      "tree": "industry",
+      "tier": 2,
+      "req": ["agri1"],
+      "effect": {
+        "popGrowth": 0.3
+      },
+      "extra": true
+    },
+    {
+      "key": "hygiene",
+      "name": "公衆衛生",
+      "tree": "industry",
+      "tier": 3,
+      "req": ["medicine"],
+      "effect": {
+        "popGrowth": 0.3,
+        "manpower": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "tax1",
+      "name": "税の制度",
+      "tree": "industry",
+      "tier": 1,
+      "req": ["indBase"],
+      "effect": {
+        "tax": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "bank",
+      "name": "銀行の制度",
+      "tree": "industry",
+      "tier": 2,
+      "req": ["tax1"],
+      "effect": {
+        "tax": 0.1,
+        "budget": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "railNet",
+      "name": "鉄道網の改良",
+      "tree": "industry",
+      "tier": 2,
+      "req": ["factory1"],
+      "effect": {
+        "supply": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "truckNet",
+      "name": "自動車の輸送",
+      "tree": "industry",
+      "tier": 3,
+      "req": ["railNet"],
+      "effect": {
+        "supply": 0.15
+      },
+      "extra": true
+    },
+    {
+      "key": "mining2",
+      "name": "採掘の改良 2",
+      "tree": "industry",
+      "tier": 3,
+      "req": ["mining1"],
+      "effect": {
+        "mining": 0.15
+      },
+      "extra": true
+    },
+    {
+      "key": "factory2",
+      "name": "工場の効率 2",
+      "tree": "industry",
+      "tier": 3,
+      "req": ["mining1"],
+      "effect": {
+        "arms": 0.05,
+        "civ": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "construct2",
+      "name": "建設の改良 2",
+      "tree": "industry",
+      "tier": 4,
+      "req": ["construct1"],
+      "effect": {
+        "buildSpeed": 0.15
+      },
+      "extra": true
+    },
+    {
+      "key": "automation",
+      "name": "工場の自動化",
+      "tree": "industry",
+      "tier": 4,
+      "req": ["factory2"],
+      "effect": {
+        "arms": 0.1,
+        "civ": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "radio2",
+      "name": "無線の改良",
+      "tree": "electronics",
+      "tier": 2,
+      "req": ["radio"],
+      "effect": {
+        "orgRecovery": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "sonar",
+      "name": "水中聴音",
+      "tree": "electronics",
+      "tier": 2,
+      "req": ["radio"],
+      "effect": {
+        "detection": 1
+      },
+      "extra": true
+    },
+    {
+      "key": "radar2",
+      "name": "レーダーの改良",
+      "tree": "electronics",
+      "tier": 3,
+      "req": ["radar"],
+      "effect": {
+        "detection": 2,
+        "aaFire": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "fireCtl",
+      "name": "射撃の管制",
+      "tree": "electronics",
+      "tier": 3,
+      "req": ["radar"],
+      "effect": {
+        "surfaceAttack": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "decrypt",
+      "name": "暗号の解読",
+      "tree": "electronics",
+      "tier": 3,
+      "req": ["crypto"],
+      "effect": {
+        "infAttack": 0.05,
+        "armorAttack": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "computer",
+      "name": "計算機",
+      "tree": "electronics",
+      "tier": 3,
+      "req": ["labExp1"],
+      "effect": {
+        "budget": 0.25
+      },
+      "extra": true
+    },
+    {
+      "key": "navAid",
+      "name": "航法の装置",
+      "tree": "electronics",
+      "tier": 3,
+      "req": ["radio2"],
+      "effect": {
+        "airSupport": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "commNet",
+      "name": "通信の網",
+      "tree": "electronics",
+      "tier": 3,
+      "req": ["radio2"],
+      "effect": {
+        "supply": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "simTrain",
+      "name": "模擬の訓練",
+      "tree": "electronics",
+      "tier": 4,
+      "req": ["computer"],
+      "effect": {
+        "training": 0.25
+      },
+      "extra": true
+    },
+    {
+      "key": "drill",
+      "name": "規律の訓練",
+      "tree": "doctrine",
+      "tier": 1,
+      "req": [],
+      "effect": {
+        "orgRecovery": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "reserves",
+      "name": "予備の兵",
+      "tree": "doctrine",
+      "tier": 2,
+      "req": ["drill"],
+      "effect": {
+        "manpower": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "infTactics",
+      "name": "歩兵の戦術",
+      "tree": "doctrine",
+      "tier": 1,
+      "req": [],
+      "effect": {
+        "infAttack": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "fireSupport",
+      "name": "火力の集中",
+      "tree": "doctrine",
+      "tier": 2,
+      "req": ["infTactics"],
+      "effect": {
+        "infAttack": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "blitz",
+      "name": "電撃の突破",
+      "tree": "doctrine",
+      "tier": 3,
+      "req": ["maneuver"],
+      "fork": "land",
+      "branch": "mobile",
+      "effect": {
+        "armorAttack": 0.1,
+        "infAttack": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "blitz2",
+      "name": "縦深の突進",
+      "tree": "doctrine",
+      "tier": 4,
+      "req": ["blitz"],
+      "fork": "land",
+      "branch": "mobile",
+      "effect": {
+        "armorAttack": 0.1,
+        "orgRecovery": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "hold",
+      "name": "不動の守り",
+      "tree": "doctrine",
+      "tier": 3,
+      "req": ["deepDef"],
+      "fork": "land",
+      "branch": "hold",
+      "effect": {
+        "landDefense": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "hold2",
+      "name": "粘り強い守り",
+      "tree": "doctrine",
+      "tier": 4,
+      "req": ["hold"],
+      "fork": "land",
+      "branch": "hold",
+      "effect": {
+        "entrenchCap": 0.05,
+        "landDefense": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "combined",
+      "name": "諸兵科連合",
+      "tree": "doctrine",
+      "tier": 4,
+      "req": ["fireSupport", "airLand"],
+      "effect": {
+        "infAttack": 0.05,
+        "armorAttack": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "airFirst",
+      "name": "空の優勢",
+      "tree": "doctrine",
+      "tier": 3,
+      "req": ["airLand"],
+      "effect": {
+        "airSupport": 0.05
+      },
+      "extra": true
+    },
+    {
+      "key": "escortDoc",
+      "name": "船団の護衛",
+      "tree": "doctrine",
+      "tier": 3,
+      "req": ["airLand"],
+      "effect": {
+        "detection": 1
+      },
+      "extra": true
+    },
+    {
+      "key": "carrierDoc",
+      "name": "空母の運用",
+      "tree": "doctrine",
+      "tier": 4,
+      "req": ["fleetDoc"],
+      "fork": "naval",
+      "branch": "fleet",
+      "effect": {
+        "surfaceAttack": 0.1
+      },
+      "extra": true
+    },
+    {
+      "key": "wolfpack",
+      "name": "群れの襲撃",
+      "tree": "doctrine",
+      "tier": 4,
+      "req": ["raidDoc"],
+      "fork": "naval",
+      "branch": "raid",
+      "effect": {
+        "subAttack": 0.15
+      },
+      "extra": true
+    }
+  ],
+  "pointsSoftCap": 60,
+  "pointsFloor": 20,
+  "_b2": "11/12 22:23 設計部 B2: 基本の研究点の下限 15 (建国したての国が研究できるように)。研究予算の上限 (基本の 2 倍) もこの値から",
+  "newEraFromDay": 2880,
+  "_dqb4": "DQB4 (11/12 20:04 設計部 2 代目): 有効な研究点 = 60 + (研究点 − 60) ÷ 2 (研究所の倍率はそのあと)。隠しの時代は 2,880 日目より前には開かない (全部を終えた国は待つ)",
+  "_defense1113": "11/13 16:3x 防衛の木 (GAME_RULES 8 章「防衛の木」、STAGE2 S2-40、Q33 = A): 国の技術の築城 6 節を key のまま木 defense へ。fork defense の枝 wall (城壁) / trench (陣地) / air (空の守り)。隠しの時代の開ける条件は defense の本線・海岸・自分の道 (research.ts)"
+}

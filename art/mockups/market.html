@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相場のパネル 案</title>
+<!-- 見た目部の見本 (2026-11-11)。GAME_RULES 18 章「株の市場」の「相場」パネル (段階 4) の見た目の案。
+     ゲームの中のお金だけの架空の仕組み。本物のお金・株・会社とは関係ない。銘柄の名前も架空 (国名 + 産業)。
+     値段の動きは 18 章の式をこのページの中で回した架空の数 (乱数は種つき mulberry32、開くたびに同じ数)。
+     外の素材は使っていない (字は端末の字、アイコンは art/icons/icons.js、グラフは手書きの SVG)。
+     枠と上の帯・安全な余白の付け方は landscape.html と同じ (--sa-t / --sa-r / --sa-b / --sa-l。本物では env(safe-area-inset-*))。 -->
+<style>
+:root {
+  /* STYLE 2-1 の画面の色 (landscape.html と同じ) */
+  --bg:#0e131a; --panel:#151c25; --panel-a:#151c25ee; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; --danger:#c4483e; --edge:#0c1117;
+  /* ここから相場のパネルで足した色 */
+  --up:#77b779;        /* 値上がり (▲ と一緒に)。32 色の落ち着いた緑。建国の「安全」と同じ値 */
+  --down:#e2603f;      /* 値下がり (▼ と一緒に)。STYLE 2-5 の赤 (戦争中の敵・前線と同じ値) */
+  --flat:#8d99a6;      /* 動きなし (±0)。弱い字と同じ */
+  --warn:#e9b44c;      /* 資本の封鎖の札 (印 + 「封鎖」の字と一緒に)。STYLE 2-5 の琥珀 */
+  --frozen:#6b6f73;    /* 凍結した銘柄の印・小札・グラフの凍結の帯。STYLE 9 の灰燼の灰 */
+  --frozen-band:#6b6f7326; /* グラフの凍結の期間の下地 (灰の 15%) */
+  --chart-line:#8fb3c9;/* 値段の折れ線 (1 本だけなので 1 色)。STYLE 9 の補給「余裕」の青灰 */
+  --chart-area:#8fb3c91a; /* 折れ線の下の薄い塗り (10%) */
+  --grid:#263140;      /* グラフの目盛り線 (細い実線)。パネルの線と同じ */
+  --event:#3a4656;     /* グラフの出来事の縦線 (開戦・陥落など) */
+  --sel-bg:#1f2935;    /* 選んだ行の下地 */
+  --dead:#3a4656;      /* 滅んだ国の小札 */
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; letter-spacing: .02em; }
+h2 { font-size: 17px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+h3 { font-size: 14px; margin: 14px 0 6px; }
+p, li { color: var(--muted); }
+p.lead { margin: 2px 0 12px; max-width: 1100px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin: 10px 0 0; align-items:center; }
+nav a { color: var(--text); text-decoration:none; border:1px solid var(--line); background:var(--panel); padding:4px 12px; border-radius:999px; font-size:13px; }
+ul.notes { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; max-width: 1100px; }
+ul.notes li { margin: 3px 0; }
+ul.notes b { color: var(--text); font-weight: 600; }
+.note { font-size: 12.5px; color: var(--muted); }
+.wrap { overflow-x: auto; padding-bottom: 4px; }
+.row { display:flex; flex-wrap:wrap; gap: 20px; align-items:flex-start; }
+.row > .col { flex: 1 1 360px; min-width: 300px; }
+pre { background: var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:12.5px; line-height:1.55; overflow-x:auto; color: var(--text); }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+table.rules { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 1100px; }
+table.rules th, table.rules td { border-top: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+table.rules th { color: var(--muted); font-weight: 400; }
+table.rules td:first-child { color: var(--text); white-space: nowrap; }
+.sw { display:inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--edge); }
+
+/* ---------- 端末の枠 (見本の飾り。本物の画面には入れない) ---------- */
+.dev { display:inline-block; padding: 9px; background: var(--edge); border: 1px solid var(--line); border-radius: 64px; }
+.dev.pcf { border-radius: 14px; }
+.scr { position: relative; width: 852px; height: 393px; border-radius: 55px; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 13px/1.4 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --sa-t: 0px; --sa-r: 59px; --sa-b: 21px; --sa-l: 59px; }
+.scr.pc { width: 1280px; height: 800px; border-radius: 8px; --sa-t: 0px; --sa-r: 0px; --sa-b: 0px; --sa-l: 0px; }
+.scr .mapimg { position: absolute; left: 0; top: 0; width: 852px; height: 393px; display: block; }
+.scr.pc .mapimg { width: 1280px; height: auto; }
+.island { position: absolute; background: #0b0f14; border-radius: 20px; z-index: 50; left: 11px; top: 133px; width: 37px; height: 126px; }
+.homebar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 180px; height: 5px; border-radius: 3px; background: var(--text); opacity: .7; z-index: 50; }
+
+/* ---------- 画面の部品 (landscape.html と同じ物) ---------- */
+.scr button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0; cursor: pointer; position: relative; }
+.scr button:disabled { opacity: .45; cursor: default; }
+.scr .num { font-variant-numeric: tabular-nums; }
+.scr .mut { color: var(--muted); font-weight: 400; }
+.scr .hit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.tb { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sa-t) + 44px); padding: var(--sa-t) max(8px, var(--sa-r)) 0 max(8px, var(--sa-l));
+  display: flex; align-items: center; gap: 10px; background: var(--panel-a); border-bottom: 1px solid var(--line); z-index: 10; white-space: nowrap; }
+.tb .flagchip { width: 18px; height: 12px; border-radius: 2px; border: 1px solid var(--edge); flex: none; }
+.tb .date { font-size: 13px; font-weight: 600; }
+.tb .sp { flex: 1; }
+.speed { display: inline-flex; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); flex: none; }
+.speed button { width: 44px; height: 30px; border: 0; border-radius: 0; background: transparent; font-size: 12px; display: grid; place-items: center; }
+.speed button + button { border-left: 1px solid var(--line); }
+.speed button:first-child { border-radius: 7px 0 0 7px; }
+.speed button:last-child { border-radius: 0 7px 7px 0; }
+.speed button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.res { display: inline-flex; align-items: center; gap: 12px; height: 32px; padding: 0 10px; background: transparent !important; font-size: 12px; flex: none; }
+.ri { display: inline-flex; align-items: center; gap: 4px; }
+.ri b { font-weight: 600; }
+.ri .d { color: var(--muted); font-size: 11px; }
+.ri .d.neg { color: #e2603f; }
+.ten { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; flex: none; }
+.ten .mut { font-size: 11px; }
+.meter { display: inline-block; width: 48px; height: 6px; background: #0b0f14; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.meter > i { display: block; height: 100%; }
+.ph { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding-left: 12px; border-bottom: 1px solid var(--line); }
+.ph h4 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.ph .x { margin-left: auto; width: 44px; height: 44px; border: 0 !important; background: transparent !important; font-size: 20px; line-height: 1; flex: none; }
+.scr button.primary { background: var(--accent); color: var(--edge); border-color: var(--accent); font-weight: 700; }
+
+/* ---------- 相場のパネル ---------- */
+/* 横向き: 上の帯の下から画面の下まで、左右の端まで。色は端まで、中身は左右の余白 59 と下の余白 21 の内側 (中身 734×284) */
+.mk { position: absolute; top: calc(var(--sa-t) + 44px); left: 0; right: 0; bottom: 0; padding: 0 var(--sa-r) var(--sa-b) var(--sa-l);
+  display: flex; flex-direction: column; background: var(--panel); z-index: 9; }
+.mk .ph { padding-left: 0; gap: 10px; }
+.scr.pc .mk .ph { padding-left: 16px; height: 48px; }
+.tabs { display: flex; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); flex: none; }
+.tabs button { height: 28px; min-width: 48px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; font-size: 12px; }
+.tabs button:first-child { border-radius: 7px 0 0 7px; }
+.tabs button:last-child { border-radius: 0 7px 7px 0; border-left: 1px solid var(--line); }
+.tabs button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.cash { font-size: 12px; white-space: nowrap; }
+.cash b { font-size: 13px; }
+.mbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 370px 1fr; }
+.scr.pc .mbody { grid-template-columns: 400px 1fr 340px; }
+
+/* 左: 一覧 */
+.lst { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.scr.pc .lst { padding-left: 16px; }
+.flt { flex: none; display: flex; gap: 8px; padding: 7px 8px 7px 0; align-items: center; }
+.seg { display: flex; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); flex: none; }
+.seg button { height: 28px; border: 0; border-radius: 0; background: transparent; font-size: 12px; display: grid; place-items: center; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:first-child { border-radius: 7px 0 0 7px; }
+.seg button:last-child { border-radius: 0 7px 7px 0; }
+.seg button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.seg.f3 button { width: 56px; }
+.seg.k4 button { width: 44px; }
+.flt .cnt { margin-left: auto; font-size: 10.5px; }
+.rows { flex: 1; overflow: auto; min-height: 0; padding-right: 8px; scrollbar-width: thin; }
+.lhead, .lrow { display: grid; grid-template-columns: 4px 20px minmax(0, 1fr) 48px 56px 44px; gap: 0 6px; align-items: center; }
+.lhead { position: sticky; top: 0; z-index: 1; background: var(--panel); height: 18px; font-size: 10px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.lhead span:nth-child(n+4) { text-align: right; }
+.lrow { width: 100%; min-height: 44px; padding: 3px 4px 3px 0; text-align: left; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: transparent !important; }
+.lrow.sel { background: var(--sel-bg) !important; }
+.lrow .chip { width: 4px; height: 30px; border-radius: 2px; }
+.lrow .ic { width: 20px; height: 20px; color: var(--text); }
+.lrow .nm { min-width: 0; line-height: 1.25; }
+.lrow .nn { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrow .tn { display: flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; gap: 2px; height: 15px; padding: 0 3px; border-radius: 3px; font-size: 10px; font-weight: 600; background: var(--line); color: var(--text); }
+.tag.self { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+.tag.blk { background: transparent; border: 1px solid var(--warn); color: var(--warn); }
+.tag.max { background: transparent; border: 1px solid var(--muted); color: var(--muted); }
+.lrow .pr, .lrow .ch, .lrow .dy { text-align: right; font-size: 12.5px; white-space: nowrap; }
+.lrow .pr { font-weight: 600; }
+.lrow .ch, .lrow .dy { font-size: 12px; }
+.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
+.st { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 11px; font-weight: 600; }
+.st.frz { color: var(--frozen); color: #9aa1a8; }
+/* 凍結: 字を弱く、小札を灰に */
+.lrow.frozen .tn, .lrow.frozen .pr { color: var(--muted); }
+.lrow.frozen .chip { opacity: .35; }
+.lrow.frozen .ic { color: var(--frozen); }
+/* 滅亡: 線で消す、値段 0 */
+.lrow.fallen .nm, .lrow.fallen .pr { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted); }
+.lrow.fallen .tn { color: var(--muted); }
+.lrow.fallen .ic { color: var(--dead); }
+/* まとめの行 (持ち株の絞り込みのいちばん上) */
+.sumrow { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; margin: 4px 0; text-align: left; font-size: 12px; border: 1px solid var(--line) !important; }
+.sumrow.sel { background: var(--sel-bg) !important; border-color: var(--muted) !important; }
+.sumrow b { font-size: 13px; }
+.sumrow .go { margin-left: auto; color: var(--muted); }
+
+/* 右: 選んだ銘柄 */
+.det { display: flex; flex-direction: column; min-height: 0; padding-left: 12px; }
+.scr.pc .det { padding: 0 16px; }
+.dsc { flex: 1; overflow: auto; min-height: 0; scrollbar-width: thin; }
+.dh { display: flex; align-items: center; gap: 8px; height: 42px; }
+.dh .chip { width: 4px; height: 28px; border-radius: 2px; flex: none; }
+.dh .ic { width: 24px; height: 24px; flex: none; }
+.dn { min-width: 0; line-height: 1.2; }
+.dn .nn { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dn b { font-size: 14px; }
+.dp { margin-left: auto; text-align: right; line-height: 1.15; flex: none; }
+.dp .big { display: block; font-size: 20px; font-weight: 700; }
+.dp .ch { font-size: 12px; font-weight: 600; }
+.scr.pc .dh { height: 56px; }
+.scr.pc .dp .big { font-size: 26px; }
+.scr.pc .dn b { font-size: 17px; }
+.ixl { font-size: 11px; color: var(--muted); line-height: 1.35; margin: 0 0 2px; }
+.ixl b { color: var(--text); font-weight: 600; }
+.cap { display: flex; align-items: center; gap: 8px; height: 22px; font-size: 10.5px; color: var(--muted); }
+.vt { margin-left: auto; display: flex; height: 22px; border: 1px solid var(--line); border-radius: 6px; }
+.vt button { height: 20px; width: 40px; border: 0; border-radius: 0; background: transparent; font-size: 10.5px; }
+.vt button:first-child { border-radius: 5px 0 0 5px; }
+.vt button:last-child { border-radius: 0 5px 5px 0; border-left: 1px solid var(--line); }
+.vt button.on { background: var(--line); font-weight: 700; }
+.chartbox { position: relative; }
+.chartbox svg { display: block; outline: none; touch-action: pan-y; }
+.chartbox svg:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
+.tip { position: absolute; top: 0; pointer-events: none; display: none; background: var(--edge); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; font-size: 10.5px; line-height: 1.35; white-space: nowrap; z-index: 3; }
+.tip b { display: block; font-size: 12.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+.tip span { color: var(--muted); }
+.tblv { overflow: auto; border-top: 1px solid var(--line); }
+.tblv table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.tblv th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 400; text-align: right; padding: 2px 6px; }
+.tblv th:first-child, .tblv td:first-child { text-align: left; }
+.tblv td { text-align: right; padding: 2px 6px; border-top: 1px solid var(--line); }
+.hl { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 5px 0 6px; font-size: 11.5px; color: var(--muted); }
+.hl b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.banner { display: flex; gap: 6px; align-items: flex-start; margin: 2px 0 4px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); font-size: 11px; line-height: 1.4; color: var(--text); }
+.banner svg { flex: none; margin-top: 1px; }
+.banner.frz { border-color: var(--frozen); }
+.banner.blk { border-color: var(--warn); }
+.banner.dead { border-color: var(--dead); color: var(--muted); }
+.kvs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
+.kvs div { border-top: 1px solid var(--line); padding-top: 4px; font-size: 11px; color: var(--muted); }
+.kvs b { display: block; font-size: 14px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* 下の売り買い (固定) */
+.dft { flex: none; border-top: 1px solid var(--line); padding: 5px 0 6px; }
+.scr.pc .dft { padding: 10px 0 14px; }
+.fee { font-size: 11px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fee b { font-weight: 600; }
+.fee.why { color: var(--muted); }
+.trade { display: flex; gap: 8px; margin-top: 4px; }
+.stp { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; height: 44px; flex: none; }
+.stp button { width: 44px; height: 42px; border: 0 !important; background: transparent !important; font-size: 18px; }
+.stp .q { width: 56px; text-align: center; font-size: 13px; font-weight: 700; }
+.trade > button { flex: 1; height: 44px; font-weight: 700; font-size: 13px; }
+
+/* PC の 3 列目: 持ち株のまとめ */
+.sumc { border-left: 1px solid var(--line); padding: 0 16px; overflow: auto; min-height: 0; scrollbar-width: thin; }
+.sumv { padding: 4px 0 0; }
+.sumv .lab { font-size: 11px; color: var(--muted); display: block; }
+.hero { font-size: 30px; font-weight: 700; line-height: 1.15; }
+.scr.pc .hero { font-size: 40px; }
+.hero + .ch { font-size: 12px; font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 8px; }
+.stats div { border-top: 1px solid var(--line); padding-top: 3px; font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+.stats b { display: flex; align-items: center; gap: 3px; font-size: 14px; color: var(--text); font-weight: 600; }
+.bars { position: relative; }
+.bars h5 { margin: 4px 0 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.brow { display: grid; grid-template-columns: 108px 1fr 64px; gap: 6px; align-items: center; height: 24px; font-size: 11px; cursor: default; }
+.scr.pc .brow { grid-template-columns: 120px 1fr 66px; height: 26px; }
+.brow .bn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.brow .bv { text-align: right; font-variant-numeric: tabular-nums; }
+.brow .bv .mut { font-size: 10px; }
+.brow svg { display: block; overflow: visible; }
+.brow:hover .bn, .brow:focus .bn { color: #fff; }
+.brow.dead { color: var(--muted); }
+.brow.dead .bn { text-decoration: line-through; }
+.htab { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.htab th { color: var(--muted); font-weight: 400; text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--line); }
+.htab th:first-child, .htab td:first-child { text-align: left; }
+.htab td { text-align: right; padding: 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.htab td:first-child { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.htab tr.frozen td { color: var(--muted); }
+.htab tr.fallen td { color: var(--muted); text-decoration: line-through; }
+
+/* 行の形 (等倍) */
+.anat { display: grid; grid-template-columns: 370px 1fr; gap: 0 20px; align-items: stretch; max-width: 1100px; }
+.anat .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0 0 0 10px; }
+.anat .scr { width: auto; height: auto; border-radius: 0; background: transparent; overflow: visible; }
+.anat ol { margin: 0; padding: 18px 0 0 0; list-style: none; font-size: 12.5px; }
+.anat ol li { height: 45px; display: flex; align-items: center; border-bottom: 1px dashed #26314080; }
+.anat ol li b { color: var(--text); font-weight: 600; margin-right: 6px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+<h1>相場のパネル (株の市場): 案</h1>
+<p class="lead">見た目部 (2026-11-11)。GAME_RULES 18 章「株の市場」を画面にした見本。<b>ゲームの中のお金だけの架空の仕組み</b> (本物のお金・株・会社とは関係ない)。段階 4 で資源の相場 (アイデア部 B1) と同じ「相場」パネルにまとめる前提で、見出しに「株 / 資源の値段」の切りかえを置いた (資源の側はまだ描いていない)。値段は 18 章の式をこのページの中で 1 日ずつ回した架空の数 (乱数は種つき、開くたびに同じ)。自国は ズィラ首長国連合、戦争の相手は タヴァシ帝国 (12 週前に開戦)。<b>押せる所は押せる</b> (行を選ぶ・絞り込み・口数・買う / 売る・グラフ / 表)。</p>
+<nav>
+  <a href="#land">1. 横向き</a><a href="#state">2. 状態</a><a href="#pc">3. PC</a><a href="#sum">4. 持ち株のまとめ</a><a href="#rules">5. 開発部 (画面) へ</a><a href="landscape.html">横向きの配置</a>
+</nav>
+
+<h2 id="land">1. スマホ横向き (852×393) — 相場のパネル・「すべて」・銘柄を選んだとき</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-land"></div></div></div>
+<ul class="notes">
+  <li><b>パネルは地図の上に重ねる大きな 1 枚</b>: 上の帯 (44) のすぐ下から画面の下まで、左右の端まで (色は端まで、中身は左右の余白 59・下の余白 21 の内側 = 中身 734×284)。大きく重ねるので <code>#151c25</code> の不透明 (地図が透けると数字が読みにくい)。地図は後ろで止まったまま隠れてよい。見出し 44: 「相場」・<b>株 / 資源の値段</b> の切りかえ・使えるお金・×。</li>
+  <li><b>左 370 = 一覧</b>: 絞り込み 1 行 (自国 / 持ち株 / すべて + 種類の 4 つのアイコン。種類は押すと絞り、もう一度押すと戻す) → 列の名前 (止まる) → 行。1 行 44。</li>
+  <li><b>右 351 = 選んだ銘柄</b>: 名前と値段 (42) → 指標の説明 1 行 → 「値段 52 週」と グラフ / 表 → 折れ線 (高さ 84) → 持っている口・配当。<b>売り買いは下に固定</b>: 金額の行 2 つ + 口数のつまみ (− / 口 / +、各 44) + 買う (金) + 売る。間だけすべらせる。</li>
+  <li><b>折れ線</b>: 1 本だけなので 1 色 (<code>--chart-line</code>)、太さ 2、下に 10% の塗り。目盛りは右に細い実線 3〜4 本、下に 3 か月ごとの月。今の値段の点 (半径 4 + パネルの色の輪 2)。開戦などの出来事は細い縦線と短い字。指でなぞる (マウスなら重ねる) と、いちばん近い週に縦線と値段の札。矢印キーでも動く。</li>
+  <li><b>数字は桁をそろえる</b> (<code>tabular-nums</code>)。上げ下げは <b>▲ 緑 / ▼ 赤 / ±0 灰</b> (色だけに頼らない)。配当の割合は「1 口の 52 週分の配当 ÷ 値段」(年あたりの見せ方の案)。</li>
+</ul>
+
+<h2 id="state">2. 状態 — 「持ち株」で凍結・封鎖・滅亡の行と、凍結した銘柄を選んだとき</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-state"></div></div></div>
+<h3>一覧の 1 行の形 (等倍)</h3>
+<div class="anat">
+  <div class="box"><div class="scr" id="s-anat"></div></div>
+  <ol id="anat-notes"></ol>
+</div>
+<ul class="notes">
+  <li><b>凍結</b> (戦争中の相手の銘柄): 行の字を弱く、国の小札を 35% に、種類のアイコンを灰。1 週の欄は <b>錠の印 + 「凍結」</b>、配当の欄は「止」。右では灰の帯と「凍結中: 売れない・配当なし (講和で戻る)」。売るは押せない。グラフは開戦の日から灰の下地 (値段は動き続ける)。</li>
+  <li><b>資本の封鎖</b>: 行は普通の色のまま、種類の名前の横に <b>琥珀の枠の札「⊘ 封鎖」</b>。持っている口は売れるし配当も出る。買うだけ押せない (理由を金額の行に)。</li>
+  <li><b>滅亡</b>: 名前と値段を線で消し、値段 0、1 週の欄は「× 滅亡」、小札は暗い灰。持っていた口は消えるので「持ち株」には「消えた 90 口」を記録として残す (しばらくしたら消してよい)。グラフは 0 に落ちてそこで終わる。</li>
+  <li>ほかの印: <b>自国</b> = 金の枠の札 (国の持ち分 600 口は配当なし)、<b>上限</b> = 灰の枠の札 (1 国 250 口に届いた)。持っている口は灰の下地の札 (「120 口」)。</li>
+  <li>凍結した相手の銘柄を<b>買えるか</b>は 18 章に書いていない。この見本では買うも止めた (開発部・ルール係に確かめる)。</li>
+</ul>
+
+<h2 id="pc">3. PC (1280×800) — 一覧・選んだ銘柄・持ち株の 3 列</h2>
+<div class="wrap"><div class="dev pcf"><div class="scr pc" id="s-pc"></div></div></div>
+<ul class="notes">
+  <li><b>同じ部品を 3 列に</b>: 一覧 400 / 選んだ銘柄 (残り、この枠で 540) / 持ち株のまとめ 340。見出し 48。一覧の行の形・絞り込みは横向きと同じ。</li>
+  <li><b>選んだ銘柄</b>は広くなった分、折れ線を高さ 300 にし、その下に数を 6 つ (52 週の高値・安値 / 指標のいま / 配当の割合 / 市場に残る口 / 国の持ち分)。売り買いは下に固定のまま。</li>
+  <li><b>持ち株のまとめ</b>は横向きでは「持ち株」のいちばん上の「まとめ」の行を押すと右に出る (4 章)。PC ではいつも 3 列目に出しておく。</li>
+</ul>
+
+<h2 id="sum">4. 持ち株のまとめ — 横向き・「持ち株」の「まとめ」を選んだとき</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-sum"></div></div></div>
+<ul class="notes">
+  <li><b>いちばん大きい数は 1 つだけ</b>: 持ち株の値打ちの合計 (今の値段 × 口)。下に 1 週の変化 (▲▼)。凍結中の口も値打ちに入れる (売れないので、横に「凍結中」の額を別に出す)。</li>
+  <li><b>数を 3 つ</b>: 今週の配当 (凍結・滅亡の分は入らない) / もらった配当 (52 週) / 凍結中の値打ち (錠の印)。</li>
+  <li><b>どの国にどれだけ</b>: 国ごとの横棒。棒の色は<b>国の色</b> (色は国に付く。絞り込みで並びが変わっても色は変えない)。太さ 12、左は四角・右の端だけ丸み 4。値と割合は棒の右に字で (色だけに頼らない)。凍結の国は名前の前に錠の印。滅んだ国は棒なしで名前を線で消す。重ねる (指を置く) と札に国名・値打ち・割合・口。</li>
+  <li>横向きは高さが 284 しかないので、棒は<b>上の 4 か国 + 「ほか N か国」(灰)</b>。PC は全部と、銘柄ごとの表。</li>
+  <li>行を押すとその国の持ち株だけを一覧に出す (案)。</li>
+</ul>
+
+<h2 id="rules">5. 開発部 (画面) へ — 段階 4 で入れるときの要点</h2>
+<table class="rules">
+  <tr><th>物</th><th>決まり</th></tr>
+  <tr><td>パネル <code>MarketPanel</code></td><td>横向き: 上 44・左右 0・下 0。<code>padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)</code>。見出し 44 (相場・株 / 資源の値段・使えるお金・×)。中は 2 列 <code>370px 1fr</code>。PC (幅 1100 以上): 3 列 <code>400px 1fr 340px</code>、見出し 48。縦向き (幅 500 以下): 1 列の一覧、行を押すと選んだ銘柄が下から引き上がる (landscape.html の縦向きの形)</td></tr>
+  <tr><td>一覧の 1 行 <code>.lrow</code></td><td>高さ 44 以上、押す所は行全体。列 <code>4px 20px 1fr 48px 56px 44px</code> (国の色の小札 4×30・種類のアイコン 20・[国名 10.5 弱い字 / 種類 12.5 太字 + 札]・値段・1 週・配当)。数字は右寄せ <code>tabular-nums</code>。並びは 自国 → 国の番号 → 種類 (持ち株は値打ちの大きい順)</td></tr>
+  <tr><td>絞り込み</td><td>1 行・一覧の上だけ。自国 / 持ち株 / すべて (56×30、押す所 44) + 種類 4 つ (44×30、押すと絞る・もう一度で外す)。件数は列の名前の「銘柄」の横。「持ち株」ではいちばん上に「まとめ」の行</td></tr>
+  <tr><td>折れ線 (手書きの SVG)</td><td>52 週 (週の終わりの値段) を 1 本。線 2 px <code>--chart-line</code>、下に 10% の塗り、今の点 半径 4 + 輪 2。y の目盛りはきりのいい数 3〜4 本 (1・2・5 × 10ⁿ)、右に 10 px の字、線は 1 px 実線 <code>--grid</code>。x は 3 か月ごとの月。出来事 (開戦・首都陥落・滅亡・封鎖) は 1 px の縦線 <code>--event</code> + 10 px の字。凍結の期間は <code>--frozen-band</code> の下地。なぞると最も近い週に縦線・点・札 (値段が太字、日付が弱い字)。「表」で同じ 52 週を表で (札がなくても値が読める)</td></tr>
+  <tr><td>状態</td><td>凍結 = 灰 + 錠 + 「凍結」/ 封鎖 = 琥珀の枠 + ⊘ + 「封鎖」/ 滅亡 = 線で消す + 0 + 「× 滅亡」/ 上限 = 灰の枠「上限」/ 自国 = 金の枠「自国」。どれも<b>印 + 字</b>で、色だけにしない。押せないボタンは理由を金額の行に出す</td></tr>
+  <tr><td>売り買い</td><td>下に固定。1 行目「N 口 · 買う 値段×N · 売る 値段×N×0.98 (手数料 2%)」、2 行目「あと X 口 (1 国 250 まで) · 市場に Y 口 · 明日の値段 ±N÷1000×0.5」。つまみ 44 × 3 + 買う (金) + 売る。買える口 = min(250 − 持ち, 市場の残り, お金 ÷ 値段)</td></tr>
+  <tr><td>横向き ↔ PC</td><td>同じ部品で列の数だけ変える。下の CSS。まとめは PC では 3 列目にいつも、横向きでは「まとめ」の行を選んだときだけ右の列に</td></tr>
+</table>
+<pre><code>.market { position: absolute; top: 44px; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; background: var(--panel);
+          padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.market .body { flex: 1; min-height: 0; display: grid; grid-template-columns: 370px 1fr; }          /* 横向きのスマホ */
+.market .summary { display: none; }                                                            /* 横向きでは「まとめ」の行を選んだときだけ右の列に */
+@media (min-width: 1100px) { .market .body { grid-template-columns: 400px 1fr 340px; } .market .summary { display: block; } }
+@media (orientation: portrait) and (max-width: 500px) { .market .body { grid-template-columns: 1fr; } .market .detail { /* 下から引き上げる */ } }
+.market .num, .market .lrow .pr, .market .lrow .ch, .market .lrow .dy { font-variant-numeric: tabular-nums; }</code></pre>
+<h3>足した色 (ページの頭の CSS 変数)</h3>
+<table class="rules" id="colors"></table>
+<p class="note">上げ / 下げの緑と赤は、色の見え方の試し (dataviz の validate_palette.js、暗い背景 #151c25) で 2 型色覚のとき差 ΔE 8.0 (下限ぎりぎり)。なので必ず ▲ / ▼ と一緒に使う。どちらも背景との明るさの比は 3 以上。影・ぼかし・グラデーションは使っていない。</p>
+<p class="note">値段の作り方 (このページの中): 銘柄ごとに指標を 1 日ずつ動かし (国の伸び + 小さなゆらぎ + 研究で +2% + 出来事)、18 章どおり「目標 = 基準 × 指標 ÷ はじめの指標 × 国の様子 (安定度 ÷ 100 を 0.5〜1.2 × 占領されていない割合 × 首都陥落で 0.5)」「値段 = 切り捨て (前の日 × 0.9 + 目標 × 0.1)」、ときどきコンピューターの国の売り買い (口 ÷ 1000 × 0.5、1 日 ±5% まで)。配当 = 切り捨て (指標 × 0.01 × 口 ÷ 1000)。指標は配当が見える大きさ (数千) にしてある。</p>
+</main>
+
+<script src="img/overlay2.js"></script>
+<script src="../icons/icons.js"></script>
+<script>
+'use strict';
+const O = window.OVERLAY2, I = window.ICONS;
+const NAT = {}, NNAME = {};
+for (const n of O.nations) { NAT[n.id] = n.new; NNAME[n.id] = n.name; }
+const SELF = 16, ENEMY = 15, BLOCK = 14, FALLEN = 24;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = (v) => Math.round(v).toLocaleString('en-US');
+const iconSvg = (key, size, color = 'currentColor', cls = '') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 32 32" fill="${color}" color="${color}" aria-hidden="true">${I[key]}</svg>`;
+const LOCK = (s = 12) => `<svg width="${s}" height="${s}" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 5.6V4.1a2.4 2.4 0 0 1 4.8 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="5.4" width="8" height="5.6" rx="1.2" fill="currentColor"/></svg>`;
+const NOENTRY = (s = 10) => `<svg width="${s}" height="${s}" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.9 9.1 9.1 2.9" stroke="currentColor" stroke-width="1.5"/></svg>`;
+const CROSS = (s = 10) => `<svg width="${s}" height="${s}" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+// ---------- 銘柄の種類 (18 章) ----------
+const TYPES = [
+  { name: '重工業', icon: 'buildings/munitions_factory', idx: '軍需工場と造船所の生産点 × 電力の足り具合', baseIdx: 9000, basePrice: 190 },
+  { name: '石油・資源', icon: 'buildings/oil_well', idx: '鉱山・油井などの 1 日の産出 (石油と光鉱は ×2)', baseIdx: 7200, basePrice: 160 },
+  { name: '造船・海運', icon: 'buildings/shipyard', idx: '造船所の生産点 + 港の数 × 10 + 海の道で運んだ量 ÷ 10', baseIdx: 5600, basePrice: 140 },
+  { name: '民需・商い', icon: 'buildings/civilian_factory', idx: '民需工場のお金 + 税', baseIdx: 6400, basePrice: 120 },
+];
+
+// ---------- 種つきの乱数 ----------
+function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ---------- 日付 (今日 = 18年3月14日) ----------
+const NOW = new Date(2018, 2, 14);
+const dateAt = (d) => new Date(2018, 2, 14 + d);
+const dstr = (dt) => `${dt.getFullYear() - 2000}年${dt.getMonth() + 1}月${dt.getDate()}日`;
+const WEEKS = 52, SPAN = (WEEKS - 1) * 7; // 週の点は 日 −357, −350, …, 0
+const weekDay = (k) => -(WEEKS - 1 - k) * 7;
+const WAR_AT = -84, CAPFALL_AT = -45, DEAD_AT = -30, BLOCK_AT = -20, FALLEN_WAR_AT = -150;
+
+// 出来事 (国 n・種類 t・日 d) → 指標の倍率・占領されていない割合・安定度・首都陥落・滅亡
+function effects(n, t, d, stab0) {
+  const e = { idx: 1, unocc: 1, stab: stab0, cap: false, dead: false };
+  if (n === ENEMY && d >= WAR_AT) {
+    const r = Math.min(1, (d - WAR_AT) / 60);
+    e.idx = 1 - [0.22, 0.12, 0.38, 0.16][t] * r; e.unocc = 1 - 0.17 * r; e.stab = stab0 - 16 * r;
+  }
+  if (n === SELF && d >= WAR_AT) {
+    const r = Math.min(1, (d - WAR_AT) / 60);
+    e.idx = 1 + [0.2, 0.05, 0.04, -0.07][t] * r; e.unocc = 1 - 0.04 * r; e.stab = stab0 - 6 * r;
+  }
+  if (n === FALLEN && d >= FALLEN_WAR_AT) {
+    const r = Math.min(1, (d - FALLEN_WAR_AT) / 105);
+    e.idx = 1 - 0.55 * r; e.unocc = 1 - 0.7 * r; e.stab = stab0 - 25 * r; e.cap = d >= CAPFALL_AT; e.dead = d >= DEAD_AT;
+  }
+  return e;
+}
+
+// ---------- 銘柄を作る (国 24 × 種類 4) ----------
+const STOCKS = [];
+const BYID = {};
+const WARM = 60; // 52 週の前から回しておく日数
+for (const nat of O.nations) {
+  const n = nat.id, nr = mulberry32(n * 7919 + 13);
+  const size = 0.62 + nr() * 0.8, growth = -0.04 + nr() * 0.22, stab0 = 58 + Math.floor(nr() * 28);
+  for (let t = 0; t < 4; t++) {
+    const T = TYPES[t], rng = mulberry32(n * 101 + t * 17 + 5);
+    const idx0 = T.baseIdx * size * (0.8 + rng() * 0.4), P0 = T.basePrice * Math.sqrt(size);
+    const g = growth + (rng() - 0.5) * 0.08;
+    const bumps = [Math.floor(-SPAN + rng() * SPAN), Math.floor(-SPAN + rng() * SPAN)].filter(() => rng() < 0.7);
+    let f = 1, res = 1, p = 0;
+    const daily = [], didx = [];
+    for (let d = -SPAN - WARM; d <= 0; d++) {
+      f += 0.04 * (1 - f) + (rng() - 0.5) * 0.03;
+      if (bumps.includes(d)) res *= 1.02;
+      const e = effects(n, t, d, stab0);
+      const idx = idx0 * (1 + (g * (d + SPAN + WARM)) / 365) * f * e.idx;
+      const state = Math.min(1.2, Math.max(0.5, e.stab / 100)) * e.unocc * (e.cap ? 0.5 : 1);
+      const target = P0 * (idx / idx0) * state * res;
+      if (d === -SPAN - WARM) p = Math.floor(target);
+      else {
+        const prev = p;
+        p = Math.floor(p * 0.9 + target * 0.1);
+        if (rng() < 0.2) { const q = Math.round((rng() - 0.47) * 70); const pct = Math.max(-0.05, Math.min(0.05, (q / 1000) * 0.5)); p = Math.floor(p * (1 + pct)); }
+        p = Math.max(Math.floor(prev * 0.95), Math.min(Math.floor(prev * 1.05), p));
+      }
+      if (e.dead) p = 0;
+      daily.push(p); didx.push(e.dead ? 0 : Math.round(idx));
+    }
+    const at = (d) => daily[d + SPAN + WARM], idxAt = (d) => didx[d + SPAN + WARM];
+    const wk = [], wi = [];
+    for (let k = 0; k < WEEKS; k++) { wk.push(at(weekDay(k))); wi.push(idxAt(weekDay(k))); }
+    const s = {
+      id: `${n}-${t}`, n, t, name: NNAME[n] + T.name, nation: NNAME[n], color: NAT[n],
+      wk, wi, price: at(0), prev: at(-7), idx: idxAt(0), idx52: idxAt(-SPAN),
+      held: 0, lost: 0, market: 0, state: 'ok', events: [], frozenFrom: null,
+    };
+    s.market = 400 - (60 + Math.floor(rng() * 220));
+    if (n === ENEMY) { s.state = 'frozen'; s.frozenFrom = WAR_AT; s.events.push([WAR_AT, '開戦']); }
+    if (n === SELF) s.events.push([WAR_AT, '開戦']);
+    if (n === BLOCK) { s.state = 'blocked'; s.events.push([BLOCK_AT, '封鎖']); }
+    if (n === FALLEN) { s.state = 'fallen'; s.events.push([CAPFALL_AT, '首都陥落'], [DEAD_AT, '滅亡']); s.market = 0; }
+    STOCKS.push(s); BYID[s.id] = s;
+  }
+}
+// 遊ぶ人 (ズィラ首長国連合) の持ち株
+const HOLD = { '2-0': 120, '2-3': 60, '15-0': 200, '15-2': 80, '14-1': 150, '19-2': 250, '9-1': 100, '7-3': 40, '4-2': 70 };
+for (const [id, h] of Object.entries(HOLD)) { BYID[id].held = h; BYID[id].market = Math.max(BYID[id].market - h, 0); }
+BYID['24-3'].lost = 90; // 滅んで消えた口
+for (let t = 0; t < 4; t++) BYID[`${SELF}-${t}`].held = 600; // 国の持ち分 (配当なし)
+BYID[`${SELF}-0`].held = 630; // 30 口を買い戻した
+const WALLET = { money: 24600 };
+
+// ---------- 計算 ----------
+const isSelf = (s) => s.n === SELF;
+const pct1 = (s) => (s.prev > 0 ? ((s.price - s.prev) / s.prev) * 100 : 0);
+const divWeek = (s, h = s.held) => (isSelf(s) || s.state === 'frozen' || s.state === 'fallen' ? 0 : Math.floor(s.idx * 0.01 * (h / 1000)));
+const yieldYr = (s) => (s.price > 0 ? ((s.idx * 0.01 * 52) / 1000 / s.price) * 100 : 0);
+function divReceived(s) { // 52 週でもらった配当 (はじめから持っていたとして)
+  if (isSelf(s)) return 0;
+  const h = s.held || s.lost;
+  let sum = 0;
+  for (let k = 0; k < WEEKS; k++) {
+    const d = weekDay(k);
+    if (s.frozenFrom !== null && d >= s.frozenFrom) continue;
+    sum += Math.floor(s.wi[k] * 0.01 * (h / 1000));
+  }
+  return sum;
+}
+const room = (s) => (isSelf(s) ? s.market : Math.max(0, Math.min(250 - s.held, s.market)));
+function canBuy(s, q) {
+  if (s.state === 'fallen') return [false, '滅んだ国の銘柄は売り買いできない'];
+  if (s.state === 'frozen') return [false, '凍結中 (戦争の相手): 売り買い・配当が止まる。講和で戻る'];
+  if (s.state === 'blocked' && !isSelf(s)) return [false, `資本の封鎖: ${s.nation}が外国の新しい買いを止めている`];
+  if (!isSelf(s) && s.held >= 250) return [false, '1 国 250 口の上限に届いている'];
+  if (q > room(s)) return [false, `買えるのは あと ${room(s)} 口まで`];
+  if (q * s.price > WALLET.money) return [false, 'お金が足りない'];
+  return [true, ''];
+}
+function canSell(s, q) {
+  if (s.state === 'fallen') return [false, ''];
+  if (s.state === 'frozen') return [false, ''];
+  const own = isSelf(s) ? s.held - 600 : s.held;
+  if (own <= 0) return [false, isSelf(s) ? '国の持ち分 600 口は売らない (案)' : '持っていない'];
+  if (q > own) return [false, `売れるのは ${own} 口まで`];
+  return [true, ''];
+}
+function chHTML(s, { st = true } = {}) {
+  if (st && s.state === 'frozen') return `<span class="st frz">${LOCK(11)}凍結</span>`;
+  if (st && s.state === 'fallen') return `<span class="st flat">${CROSS(10)}滅亡</span>`;
+  const v = pct1(s), a = Math.abs(v).toFixed(1);
+  if (Math.abs(v) < 0.05) return `<span class="flat num">±0.0%</span>`;
+  return v > 0 ? `<span class="up num">▲${a}%</span>` : `<span class="down num">▼${a}%</span>`;
+}
+
+// ---------- 一覧 ----------
+function rowHTML(s, sel) {
+  const tags = [];
+  if (isSelf(s)) tags.push('<span class="tag self">自国</span>');
+  else if (s.held >= 250) tags.push('<span class="tag max num">上限 250</span>');
+  if (s.state === 'blocked') tags.push(`<span class="tag blk">${NOENTRY(9)}封鎖</span>`);
+  if (s.held > 0 && s.held < 250 && !isSelf(s)) tags.push(`<span class="tag num">${s.held} 口</span>`);
+  if (s.lost > 0) tags.push(`<span class="tag num">消えた ${s.lost} 口</span>`);
+  const chip = s.state === 'fallen' ? 'var(--dead)' : s.color;
+  const dy = s.state === 'frozen' ? '<span class="mut">止</span>' : s.state === 'fallen' ? '<span class="mut">—</span>' : isSelf(s) ? `<span class="mut num">${yieldYr(s).toFixed(1)}%</span>` : `${yieldYr(s).toFixed(1)}%`;
+  const label = `${s.name}、${s.price}、${s.state === 'frozen' ? '凍結' : s.state === 'fallen' ? '滅亡' : '1 週 ' + pct1(s).toFixed(1) + '%'}`;
+  return `<button class="lrow ${s.state} ${sel ? 'sel' : ''}" data-id="${s.id}" aria-pressed="${sel}" aria-label="${esc(label)}">
+    <i class="chip" style="background:${chip}"></i>${iconSvg(TYPES[s.t].icon, 20, 'currentColor', 'ic')}
+    <span class="nm"><span class="nn">${esc(s.nation)}</span><span class="tn">${TYPES[s.t].name}${tags.join('')}</span></span>
+    <span class="pr num">${fmt(s.price)}</span><span class="ch">${chHTML(s)}</span><span class="dy num">${dy}</span></button>`;
+}
+function filtered(v) {
+  let list = STOCKS.filter((s) => v.kind < 0 || s.t === v.kind);
+  if (v.filter === 'self') list = list.filter(isSelf);
+  if (v.filter === 'held') list = list.filter((s) => (s.held > 0 && !isSelf(s)) || s.lost > 0 || (isSelf(s) && s.held > 600));
+  const rank = (s) => (isSelf(s) ? 0 : 1);
+  if (v.filter === 'held') list.sort((a, b) => (b.held * b.price - a.held * a.price) || a.n - b.n || a.t - b.t);
+  else list.sort((a, b) => rank(a) - rank(b) || a.n - b.n || a.t - b.t);
+  return list;
+}
+function listHTML(v) {
+  const list = filtered(v);
+  const fb = (k, l) => `<button class="hit ${v.filter === k ? 'on' : ''}" data-f="${k}" aria-pressed="${v.filter === k}">${l}</button>`;
+  const kb = (t) => `<button class="hit ${v.kind === t ? 'on' : ''}" data-k="${t}" aria-pressed="${v.kind === t}" aria-label="${TYPES[t].name}" title="${TYPES[t].name}">${iconSvg(TYPES[t].icon, 18)}</button>`;
+  const tot = holdTotals();
+  const sum = v.filter === 'held' ? `<button class="sumrow ${v.sel === 'sum' ? 'sel' : ''}" data-id="sum"><span>まとめ</span><b class="num">${fmt(tot.value)}</b><span class="mut">週の配当</span><b class="num">${fmt(tot.div)}</b><span class="go">›</span></button>` : '';
+  return `<div class="flt"><div class="seg f3" role="group" aria-label="絞り込み">${fb('self', '自国')}${fb('held', '持ち株')}${fb('all', 'すべて')}</div>
+      <div class="seg k4" role="group" aria-label="種類">${[0, 1, 2, 3].map(kb).join('')}</div></div>
+    <div class="rows">${sum}<div class="lhead"><span></span><span></span><span>銘柄 <span class="num">${list.length}</span></span><span>値段</span><span>1 週</span><span>配当</span></div>
+    ${list.map((s) => rowHTML(s, s.id === v.sel)).join('')}</div>`;
+}
+
+// ---------- 折れ線 (手書きの SVG) ----------
+function niceTicks(lo, hi, count = 3) {
+  const span = Math.max(1, hi - lo), raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((x) => span / x <= count + 0.5) || 10 * mag;
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, out = [];
+  for (let x = a; x <= b + 1e-9; x += step) out.push(Math.round(x));
+  return out;
+}
+function chartSVG(s, W, H) {
+  const pl = 2, pr = 34, pt = 14, pb = 16, pw = W - pl - pr, ph = H - pt - pb;
+  const vals = s.wk, lastK = s.state === 'fallen' ? vals.findIndex((v, k) => weekDay(k) >= DEAD_AT) : WEEKS - 1;
+  const live = vals.slice(0, lastK + 1);
+  const ticks = niceTicks(Math.min(...live), Math.max(...live));
+  const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const X = (d) => pl + ((d + SPAN) / SPAN) * pw, Y = (v) => pt + ph - ((v - y0) / (y1 - y0 || 1)) * ph;
+  let g = '';
+  if (s.frozenFrom !== null) g += `<rect x="${X(s.frozenFrom)}" y="${pt}" width="${X(0) - X(s.frozenFrom)}" height="${ph}" fill="var(--frozen-band)"/>`;
+  for (const tv of ticks) g += `<line x1="${pl}" x2="${pl + pw}" y1="${Y(tv)}" y2="${Y(tv)}" stroke="var(--grid)" stroke-width="1"/><text x="${W - 2}" y="${Y(tv)}" text-anchor="end" dominant-baseline="middle" font-size="10" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${fmt(tv)}</text>`;
+  // 月の目盛り (3 か月ごと)
+  let pm = -1;
+  for (let d = -SPAN; d <= 0; d++) {
+    const dt = dateAt(d), m = dt.getMonth();
+    if (m !== pm && dt.getDate() === 1 && m % 3 === 0) {
+      const x = X(d);
+      if (x > pl + 12 && x < pl + pw - 14) g += `<text x="${x}" y="${H - 3}" text-anchor="middle" font-size="10" fill="var(--muted)">${m === 0 ? (dt.getFullYear() - 2000) + '年' : ''}${m + 1}月</text>`;
+    }
+    pm = m;
+  }
+  // 出来事
+  for (const [d, lab] of s.events) {
+    const x = X(d);
+    g += `<line x1="${x}" x2="${x}" y1="${pt - 2}" y2="${pt + ph}" stroke="var(--event)" stroke-width="1"/><text x="${x - 3}" y="${pt - 4}" text-anchor="end" font-size="10" fill="var(--muted)">${lab}</text>`;
+  }
+  if (s.frozenFrom !== null) g += `<g transform="translate(${X(0) - 14} ${pt + 3})" color="#9aa1a8">${LOCK(11)}</g>`;
+  // 線と塗り
+  const pts = live.map((v, k) => [X(weekDay(k)), Y(v)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  g += `<path d="${line}L${pts[pts.length - 1][0].toFixed(1)} ${pt + ph}L${pts[0][0].toFixed(1)} ${pt + ph}Z" fill="var(--chart-area)"/>`;
+  g += `<path d="${line}" fill="none" stroke="var(--chart-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const e = pts[pts.length - 1];
+  g += `<circle cx="${e[0]}" cy="${e[1]}" r="5" fill="var(--panel)"/><circle cx="${e[0]}" cy="${e[1]}" r="4" fill="${s.state === 'fallen' ? 'var(--muted)' : 'var(--chart-line)'}"/>`;
+  g += `<g class="xh" style="display:none"><line y1="${pt}" y2="${pt + ph}" stroke="var(--muted)" stroke-width="1"/><circle r="5" fill="var(--panel)"/><circle r="4" fill="var(--text)"/></g>`;
+  g += `<rect class="hitr" x="${pl}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
+  const lab = `${s.name} の 52 週の値段。いま ${s.price}`;
+  return { svg: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(lab)}">${g}</svg>`, X, Y, lastK, pl, pw };
+}
+function attachChart(box, s) {
+  const W = Math.floor(box.clientWidth), H = +box.dataset.h;
+  const c = chartSVG(s, W, H);
+  box.innerHTML = c.svg + '<div class="tip"></div>';
+  const svg = box.querySelector('svg'), xh = svg.querySelector('.xh'), tip = box.querySelector('.tip');
+  let cur = c.lastK;
+  const show = (k) => {
+    cur = Math.max(0, Math.min(c.lastK, k));
+    const d = weekDay(cur), x = c.X(d), y = c.Y(s.wk[cur]);
+    xh.style.display = '';
+    xh.querySelector('line').setAttribute('x1', x); xh.querySelector('line').setAttribute('x2', x);
+    xh.querySelectorAll('circle').forEach((ci) => { ci.setAttribute('cx', x); ci.setAttribute('cy', y); });
+    tip.textContent = '';
+    const b = document.createElement('b'); b.textContent = fmt(s.wk[cur]);
+    const sp = document.createElement('span');
+    const frz = s.frozenFrom !== null && d >= s.frozenFrom;
+    sp.textContent = dstr(dateAt(d)) + (cur === WEEKS - 1 ? ' (いま)' : '') + (frz ? ' · 凍結中' : '');
+    tip.append(b, sp);
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(W - tw, x < W / 2 ? x + 8 : x - tw - 8)) + 'px';
+  };
+  const hide = () => { xh.style.display = 'none'; tip.style.display = 'none'; };
+  const kOf = (ev) => { const r = svg.getBoundingClientRect(), px = ((ev.clientX - r.left) / r.width) * W; return Math.round(((px - c.pl) / c.pw) * (WEEKS - 1)); };
+  svg.addEventListener('pointermove', (ev) => show(kOf(ev)));
+  svg.addEventListener('pointerdown', (ev) => show(kOf(ev)));
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('focus', () => show(cur));
+  svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowLeft') { show(cur - 1); ev.preventDefault(); }
+    if (ev.key === 'ArrowRight') { show(cur + 1); ev.preventDefault(); }
+  });
+}
+function tableHTML(s, h) {
+  let r = '';
+  for (let k = WEEKS - 1; k >= 0; k--) {
+    const d = weekDay(k), p = s.wk[k], q = k > 0 ? s.wk[k - 1] : null;
+    const ch = q ? ((p - q) / q) * 100 : null;
+    const chs = ch === null ? '' : Math.abs(ch) < 0.05 ? '<span class="flat">±0.0%</span>' : ch > 0 ? `<span class="up">▲${ch.toFixed(1)}%</span>` : `<span class="down">▼${Math.abs(ch).toFixed(1)}%</span>`;
+    const frz = s.frozenFrom !== null && d >= s.frozenFrom ? ' <span class="mut">凍結</span>' : '';
+    r += `<tr><td>${dstr(dateAt(d))}${frz}</td><td>${fmt(p)}</td><td>${chs}</td><td>${fmt(s.wi[k])}</td></tr>`;
+  }
+  return `<div class="tblv" style="height:${h}px"><table><thead><tr><th>週の終わり</th><th>値段</th><th>1 週</th><th>指標</th></tr></thead><tbody>${r}</tbody></table></div>`;
+}
+
+// ---------- 選んだ銘柄 ----------
+function detailHTML(s, v) {
+  const T = TYPES[s.t], pc = v.layout === 'pc';
+  const live = s.state === 'fallen' ? s.wk.filter((_, k) => weekDay(k) < DEAD_AT) : s.wk;
+  const hi = Math.max(...live), lo = Math.min(...live);
+  const chH = pc ? 300 : 84;
+  let banner = '';
+  if (s.state === 'frozen') banner = `<div class="banner frz"><span style="color:#9aa1a8">${LOCK(12)}</span><span><b>凍結</b> — ${esc(s.nation)}と戦争中 (${dstr(dateAt(WAR_AT))} から)。配当なし・売れない。講和で戻る。</span></div>`;
+  if (s.state === 'blocked') banner = `<div class="banner blk"><span style="color:var(--warn)">${NOENTRY(12)}</span><span><b>資本の封鎖</b> — ${esc(s.nation)}が外国の新しい買いを止めた (${dstr(dateAt(BLOCK_AT))})。持っている口は売れる、配当も出る。</span></div>`;
+  if (s.state === 'fallen') banner = `<div class="banner dead">${CROSS(12)}<span><b>滅亡</b> — ${dstr(dateAt(DEAD_AT))} に滅んだ。値打ちは 0、持っていた ${s.lost} 口は消えた。</span></div>`;
+  const heldTxt = isSelf(s) ? `<span>国の持ち分 <b>${fmt(s.held)}</b> 口 (うち買い戻し <b>${s.held - 600}</b>) · 配当なし</span>`
+    : s.state === 'fallen' ? `<span>持っている <b>0</b> 口 (消えた ${s.lost})</span><span>もらった配当 <b>${fmt(divReceived(s))}</b></span>`
+    : `<span>持っている <b>${s.held}</b> / 250 口</span><span>配当 <b>${fmt(divWeek(s))}</b> /週${s.state === 'frozen' ? ' (止)' : ''}</span><span>もらった配当 <b>${fmt(divReceived(s))}</b> <span class="mut">(52 週)</span></span>`;
+  const idxch = s.idx52 > 0 ? ((s.idx - s.idx52) / s.idx52) * 100 : 0;
+  const kvs = pc ? `<div class="kvs">
+      <div>52 週の高値<b>${fmt(hi)}</b></div><div>52 週の安値<b>${fmt(lo)}</b></div><div>指標のいま<b>${fmt(s.idx)}</b><span class="num">${s.state === 'fallen' ? '' : (idxch >= 0 ? '▲' : '▼') + Math.abs(idxch).toFixed(0) + '% (52 週前から)'}</span></div>
+      <div>配当の割合 (52 週)<b>${s.state === 'frozen' ? '止' : s.state === 'fallen' ? '—' : yieldYr(s).toFixed(1) + '%'}</b></div><div>市場に残る口<b>${fmt(s.market)}</b></div><div>国の持ち分<b>${isSelf(s) ? fmt(s.held) : 600}</b></div></div>` : '';
+  // 売り買い
+  const q = v.qty;
+  const [cb, wb] = canBuy(s, q), [cs, ws] = canSell(s, q);
+  const sellGet = Math.floor(q * s.price * 0.98), fee = q * s.price - sellGet;
+  const why = !cb && wb ? wb : !cs && ws && s.held > 0 && s.state !== 'blocked' ? ws : '';
+  const line1 = s.state === 'fallen' || s.state === 'frozen' ? ''
+    : `<div class="fee num">${q} 口 · 買う <b>${fmt(q * s.price)}</b> · 売る <b>${fmt(sellGet)}</b> <span class="mut">(手数料 2% ${fmt(fee)})</span></div>`;
+  const line2 = s.state === 'fallen' || s.state === 'frozen' ? `<div class="fee mut">${s.state === 'frozen' ? `売り買いできない · 持っている ${s.held} 口の値打ち ${fmt(s.held * s.price)}` : '売り買いできない · この銘柄はもう動かない'}</div>`
+    : why ? `<div class="fee why">${esc(why)}</div>`
+    : `<div class="fee mut num">${isSelf(s) ? '買い戻し (上限なし)' : `あと ${Math.max(0, 250 - s.held)} 口 (1 国 250 まで)`} · 市場に ${s.market} 口 · 明日の値段 ±${Math.min(5, (q / 1000) * 0.5 * 100).toFixed(1)}%</div>`;
+  const off = s.state === 'fallen' || s.state === 'frozen';
+  return `<div class="dsc">
+      <div class="dh"><i class="chip" style="background:${s.state === 'fallen' ? 'var(--dead)' : s.color};${s.state === 'frozen' ? 'opacity:.35' : ''}"></i>${iconSvg(T.icon, pc ? 28 : 24, s.state === 'ok' || s.state === 'blocked' ? 'var(--text)' : 'var(--frozen)', 'ic')}
+        <div class="dn"><span class="nn">${esc(s.nation)}</span><b style="${s.state === 'fallen' ? 'text-decoration:line-through;color:var(--muted)' : ''}">${T.name}</b></div>
+        <div class="dp"><b class="big num">${fmt(s.price)}</b><span class="ch">${chHTML(s, { st: false })} <span class="mut" style="font-size:10.5px">1 週</span></span></div></div>
+      ${banner}
+      <p class="ixl">指標 = ${T.idx}${pc ? '' : ` · いま <b class="num">${fmt(s.idx)}</b>`}</p>
+      <div class="cap"><span>値段 52 週</span><span class="num">高 ${fmt(hi)} · 安 ${fmt(lo)}</span>
+        <div class="vt" role="group" aria-label="見せ方"><button class="hit ${v.view === 'chart' ? 'on' : ''}" data-v="chart">グラフ</button><button class="hit ${v.view === 'table' ? 'on' : ''}" data-v="table">表</button></div></div>
+      ${v.view === 'chart' ? `<div class="chartbox" data-h="${chH}" style="height:${chH}px"></div>` : tableHTML(s, chH)}
+      <div class="hl">${heldTxt}</div>${kvs}
+    </div>
+    <div class="dft">${line1}${line2}
+      <div class="trade"><div class="stp"><button data-q="-10" aria-label="10 口へらす" ${off ? 'disabled' : ''}>−</button><span class="q num">${q} 口</span><button data-q="10" aria-label="10 口ふやす" ${off ? 'disabled' : ''}>+</button></div>
+        <button class="primary" data-act="buy" ${cb ? '' : 'disabled'}>${isSelf(s) ? '買い戻す' : '買う'}</button><button data-act="sell" ${cs ? '' : 'disabled'}>売る</button></div></div>`;
+}
+
+// ---------- 持ち株のまとめ ----------
+function holdTotals() {
+  const held = STOCKS.filter((s) => !isSelf(s) && (s.held > 0 || s.lost > 0));
+  let value = 0, prev = 0, div = 0, recv = 0, frz = 0;
+  const byN = {};
+  for (const s of held) {
+    value += s.held * s.price; prev += s.held * s.prev; div += divWeek(s); recv += divReceived(s);
+    if (s.state === 'frozen') frz += s.held * s.price;
+    const b = (byN[s.n] ||= { n: s.n, value: 0, held: 0, state: s.state });
+    b.value += s.held * s.price; b.held += s.held || 0;
+  }
+  return { value, prev, div, recv, frz, byN: Object.values(byN).sort((a, b) => b.value - a.value || a.n - b.n), held };
+}
+const barPath = (w, h, r) => (w <= 0 ? '' : w < r ? `M0 0H${w}V${h}H0Z` : `M0 0H${w - r}Q${w} 0 ${w} ${r}V${h - r}Q${w} ${h} ${w - r} ${h}H0Z`);
+function summaryHTML(v) {
+  const t = holdTotals(), pc = v.layout === 'pc';
+  const ch = t.prev > 0 ? ((t.value - t.prev) / t.prev) * 100 : 0;
+  const chs = ch >= 0 ? `<span class="up num">▲${ch.toFixed(1)}%</span>` : `<span class="down num">▼${Math.abs(ch).toFixed(1)}%</span>`;
+  let list = t.byN;
+  if (!pc && list.length > 5) {
+    const rest = list.slice(4);
+    list = [...list.slice(0, 4), { n: 0, value: rest.reduce((a, b) => a + b.value, 0), held: rest.reduce((a, b) => a + b.held, 0), state: 'other', count: rest.length }];
+  }
+  const max = Math.max(...list.map((b) => b.value), 1), BW = pc ? 120 : 150;
+  const rows = list.map((b) => {
+    const share = t.value > 0 ? (b.value / t.value) * 100 : 0, w = Math.round((b.value / max) * BW);
+    const dead = b.state === 'fallen', other = b.state === 'other';
+    const nm = other ? `ほか ${b.count} か国` : NNAME[b.n];
+    const tip = `${nm} · ${fmt(b.value)} · ${share.toFixed(0)}% · ${b.held} 口${b.state === 'frozen' ? ' · 凍結' : ''}${dead ? ' · 滅亡' : ''}`;
+    return `<div class="brow ${dead ? 'dead' : ''}" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
+      <span class="bn">${b.state === 'frozen' ? `<span style="color:#9aa1a8">${LOCK(11)}</span>` : ''}${esc(nm)}</span>
+      <svg width="${BW}" height="12" aria-hidden="true">${dead ? '' : `<path d="${barPath(w, 12, 4)}" fill="${other ? 'var(--muted)' : NAT[b.n]}"/>`}</svg>
+      <span class="bv">${dead ? '<span class="mut">滅亡</span>' : `${fmt(b.value)} <span class="mut">${share.toFixed(0)}%</span>`}</span></div>`;
+  }).join('');
+  const tab = pc ? `<table class="htab"><thead><tr><th>銘柄</th><th>口</th><th>値打ち</th><th>配当/週</th></tr></thead><tbody>${t.held.sort((a, b) => b.held * b.price - a.held * a.price).map((s) =>
+    `<tr class="${s.state}"><td>${esc(s.name)}</td><td>${s.held || s.lost}</td><td>${fmt(s.held * s.price)}</td><td>${s.state === 'frozen' ? '止' : s.state === 'fallen' ? '—' : fmt(divWeek(s))}</td></tr>`).join('')}</tbody></table>` : '';
+  return `<div class="sumv"><span class="lab">持ち株の値打ち (外国の銘柄)</span><div class="hero">${fmt(t.value)}</div><span class="ch">${chs} <span class="mut" style="font-size:10.5px">1 週</span></span>
+    <div class="stats"><div>今週の配当<b class="num">${fmt(t.div)}</b></div><div>もらった配当 (52 週)<b class="num">${fmt(t.recv)}</b></div><div>凍結中<b class="num"><span style="color:#9aa1a8">${LOCK(11)}</span>${fmt(t.frz)}</b></div></div>
+    <div class="bars"><h5>どの国にどれだけ</h5>${rows}<div class="tip"></div></div>${tab}</div>`;
+}
+function attachBars(root) {
+  root.querySelectorAll('.bars').forEach((box) => {
+    const tip = box.querySelector('.tip');
+    const show = (el) => { tip.textContent = el.dataset.tip; tip.style.display = 'block'; tip.style.left = '0px'; tip.style.top = (el.offsetTop + el.offsetHeight) + 'px'; };
+    box.querySelectorAll('.brow').forEach((el) => {
+      el.addEventListener('pointerenter', () => show(el)); el.addEventListener('focus', () => show(el));
+      el.addEventListener('pointerleave', () => (tip.style.display = 'none')); el.addEventListener('blur', () => (tip.style.display = 'none'));
+    });
+  });
+}
+
+// ---------- 上の帯 (landscape.html と同じ) ----------
+const PAUSE = '<svg width="12" height="12" viewBox="0 0 12 12" aria-label="止める"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg>';
+const RES_ICON = {
+  money: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#d9b25a"/></svg>',
+  oil: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1c2.5 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1.5-4 4-8z" fill="#5b8fb4"/></svg>',
+  power: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8 1L3 8h3.5L5.5 13 11 6H7.5z" fill="#e9b44c"/></svg>',
+};
+function topbar() {
+  const sp = [0, 1, 10, 60, 360].map((s) => `<button class="hit ${s === 10 ? 'on' : ''}" aria-pressed="${s === 10}">${s === 0 ? PAUSE : '×' + s}</button>`).join('');
+  return `<header class="tb"><span class="flagchip" style="background:${NAT[SELF]}"></span><span class="date num">${dstr(NOW)} 06:00</span><div class="speed" role="group" aria-label="時間の速さ">${sp}</div><span class="sp"></span>
+    <button class="res hit" aria-label="国の帳簿を開く"><span class="ri">${RES_ICON.money}<b class="num">${fmt(WALLET.money)}</b><span class="d num">+410</span></span><span class="ri">${RES_ICON.oil}<b class="num">300</b><span class="d neg num">−6</span></span><span class="ri">${RES_ICON.power}<b class="num">92%</b></span></button>
+    <span class="ten"><span class="mut">緊張</span><span class="meter"><i style="width:64%;background:#e2603f"></i></span><b class="num">64</b></span></header>`;
+}
+
+// ---------- 場面 ----------
+const FRAMES = [
+  { el: 's-land', layout: 'land', filter: 'all', kind: -1, sel: '2-0', view: 'chart', qty: 10 },
+  { el: 's-state', layout: 'land', filter: 'held', kind: -1, sel: '15-0', view: 'chart', qty: 10 },
+  { el: 's-pc', layout: 'pc', filter: 'all', kind: -1, sel: '15-2', view: 'chart', qty: 20 },
+  { el: 's-sum', layout: 'land', filter: 'held', kind: -1, sel: 'sum', view: 'chart', qty: 10 },
+];
+function render(v) {
+  const root = document.getElementById(v.el);
+  const keep = root.querySelector('.rows')?.scrollTop || 0;
+  const s = v.sel === 'sum' ? null : BYID[v.sel];
+  const right = s ? `<section class="det" aria-label="選んだ銘柄">${detailHTML(s, v)}</section>` : `<section class="det sumc0" aria-label="持ち株のまとめ" style="overflow:auto">${summaryHTML(v)}</section>`;
+  const third = v.layout === 'pc' ? `<section class="sumc" aria-label="持ち株のまとめ"><div class="cap" style="height:30px;font-size:12px;color:var(--text);font-weight:700">持ち株のまとめ</div>${summaryHTML(v)}</section>` : '';
+  root.innerHTML = `<img class="mapimg" src="img/${v.layout === 'pc' ? 'land_world_new' : 'land_new'}.png" alt="">` + topbar() +
+    `<section class="mk" aria-label="相場"><header class="ph"><h4>相場</h4><div class="tabs" role="tablist"><button class="hit on" role="tab" aria-selected="true">株</button><button class="hit" role="tab" aria-selected="false" title="資源の相場 (B1) はまだ描いていない">資源の値段</button></div>
+      <span class="sp" style="flex:1"></span><span class="cash">使えるお金 <b class="num">${fmt(WALLET.money)}</b></span><button class="x" aria-label="閉じる">×</button></header>
+      <div class="mbody"><section class="lst" aria-label="銘柄の一覧">${listHTML(v)}</section>${right}${third}</div></section>` +
+    (v.layout === 'pc' ? '' : '<div class="island"></div><div class="homebar"></div>');
+  const rows = root.querySelector('.rows');
+  rows.scrollTop = keep;
+  if (v.scrollToSel) { const r = rows.querySelector('.lrow.sel'); if (r && r.offsetTop - rows.offsetTop > rows.clientHeight - 50) rows.scrollTop = r.offsetTop - rows.offsetTop - 64; v.scrollToSel = false; }
+  root.querySelectorAll('.chartbox').forEach((b) => attachChart(b, s));
+  attachBars(root);
+}
+function renderAll() { FRAMES.forEach(render); }
+for (const v of FRAMES) {
+  v.scrollToSel = true;
+  document.getElementById(v.el).addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.id) { v.sel = b.dataset.id; v.qty = 10; }
+    else if (b.dataset.f) { v.filter = b.dataset.f; const l = filtered(v); if (v.sel !== 'sum' && !l.some((s) => s.id === v.sel)) v.sel = v.filter === 'held' ? 'sum' : l[0]?.id || v.sel; if (v.sel === 'sum' && v.filter !== 'held') v.sel = l[0].id; }
+    else if (b.dataset.k !== undefined) { const k = +b.dataset.k; v.kind = v.kind === k ? -1 : k; const l = filtered(v); if (v.sel !== 'sum' && !l.some((s) => s.id === v.sel) && l[0]) v.sel = l[0].id; }
+    else if (b.dataset.q) v.qty = Math.max(10, Math.min(250, v.qty + +b.dataset.q));
+    else if (b.dataset.v) v.view = b.dataset.v;
+    else if (b.dataset.act) {
+      const s = BYID[v.sel];
+      if (b.dataset.act === 'buy') { WALLET.money -= v.qty * s.price; s.held += v.qty; s.market -= v.qty; }
+      else { WALLET.money += Math.floor(v.qty * s.price * 0.98); s.held -= v.qty; s.market += v.qty; }
+      renderAll(); return;
+    } else return;
+    render(v);
+  });
+}
+{ const up = STOCKS.find((s) => s.held > 0 && !isSelf(s) && s.state === 'ok' && pct1(s) > 0.5); if (up) FRAMES[0].sel = up.id; }
+renderAll();
+
+// ---------- 行の形 (等倍) ----------
+(function anat() {
+  const ex = [
+    ['2-0', '普通・持っている', '値段 ▲ 緑。灰の札に持っている口'],
+    ['16-0', '自国', '金の枠「自国」。配当は弱い字 (国の持ち分には配当なし)'],
+    ['19-2', '上限', '1 国 250 口に届いた。灰の枠「上限」、買うは押せない'],
+    ['15-0', '凍結', '字を弱く・小札 35%・錠 +「凍結」・配当「止」'],
+    ['14-1', '資本の封鎖', '琥珀の枠「⊘ 封鎖」。売れる・配当あり・買えない'],
+    ['24-3', '滅亡', '線で消す・値段 0・「× 滅亡」・消えた口の記録'],
+  ];
+  document.getElementById('s-anat').innerHTML = `<div class="rows" style="overflow:visible;padding-right:10px"><div class="lhead" style="position:static"><span></span><span></span><span>銘柄</span><span>値段</span><span>1 週</span><span>配当</span></div>${ex.map(([id]) => rowHTML(BYID[id], false)).join('')}</div>`;
+  document.getElementById('anat-notes').innerHTML = ex.map(([, a, b]) => `<li><b>${a}</b>${b}</li>`).join('');
+})();
+
+// ---------- 足した色の表 ----------
+(function colors() {
+  const cs = getComputedStyle(document.documentElement);
+  const rows = [
+    ['--up', '値上がり (▲ と一緒に)', '32 色の緑 #77b779 (建国の「安全」と同じ)'],
+    ['--down', '値下がり (▼ と一緒に)', 'STYLE 2-5 の赤'],
+    ['--flat', '動きなし (±0)', '弱い字'],
+    ['--warn', '資本の封鎖の札 (⊘ +「封鎖」)', 'STYLE 2-5 の琥珀'],
+    ['--frozen', '凍結の印・アイコン (錠 +「凍結」)', 'STYLE 9 の灰燼の灰'],
+    ['--frozen-band', 'グラフの凍結の期間の下地', '灰の 15%'],
+    ['--chart-line', '値段の折れ線 (2 px)', 'STYLE 9 の補給「余裕」の青灰'],
+    ['--chart-area', '折れ線の下の塗り', '同じ色の 10%'],
+    ['--event', 'グラフの出来事の縦線', '線より 1 段明るい灰'],
+    ['--sel-bg', '選んだ行の下地', 'パネルより 1 段明るい'],
+    ['--dead', '滅んだ国の小札・アイコン', '出来事の線と同じ灰'],
+  ];
+  document.getElementById('colors').innerHTML = '<tr><th>変数</th><th>値</th><th>使う所</th><th>もと</th></tr>' + rows.map(([k, a, b]) => {
+    const val = cs.getPropertyValue(k).trim();
+    return `<tr><td><span class="sw" style="background:var(${k})"></span><code>${k}</code></td><td><code>${val}</code></td><td>${a}</td><td>${b}</td></tr>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

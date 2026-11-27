@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>段階 3 の画面 案</title>
+<!-- 見た目部の見本 (2026-11-11)。段階 3「みんなで同じ世界」で増える画面の見た目の案 (design/STAGE3.md S3-08・S3-10・S3-11・S3-13・S3-16、GAME_RULES 13 章・19 章 ①②⑤)。
+     スマホの横向き (iPhone 16、852×393 CSS px) が基本。枠の作り方は landscape.html と同じ (安全な余白は --sa-t / --sa-r / --sa-b / --sa-l。本物では env(safe-area-inset-*))。
+     地図の絵は img/land_new.png・img/land_world_new.png、札の位置は img/overlay2.js、アイコンは art/icons/icons.js。外の素材は使っていない (字は端末の字)。
+     地名・新聞の題字・出来事の文は、どれも見本のための架空のもの。 -->
+<style>
+:root { --bg:#0e131a; --panel:#151c25; --panel-a:#151c25ee; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; --danger:#c4483e; --edge:#0c1117; color-scheme: dark;
+  /* ---- 段階 3 で足した色 (用途) ---- */
+  --op-atk: #e2b85a;   /* 作戦の攻めの矢・集結の印・留守の「進む」の印 (STYLE 2-1 の地図の金) */
+  --op-def: #8fb3c9;   /* 作戦の守りの線・留守の「守る / 線を守る / 退く線」の印・止まっている (更新の日) の印。新しい色 (青灰) */
+  --ok: #77b779;       /* つながっている・取り返したマス (STYLE 2-4 の 32 色の 1 つ、補給の 7 割以上と同じ) */
+  --warn: #e9b44c;     /* 遅れ 1 秒超・つなぎ直し中・閉じる前の注意の 1 行 (STYLE 2-5 の結束の琥珀) */
+  --bad: #e2603f;      /* 切れた・取られたマス・失った部隊・年表の 80 点以上 (STYLE 2-5 の敵の赤) */
+  --void: #0a0f16;     /* 年表の「まだない海」(足される前の帯)。新しい色 (深い海 #122030 より暗い) */
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; letter-spacing: .02em; }
+h2 { font-size: 17px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+h3 { font-size: 14px; margin: 18px 0 6px; }
+p, li { color: var(--muted); }
+p.lead { margin: 2px 0 12px; max-width: 980px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin: 10px 0 0; }
+nav a { color: var(--text); text-decoration:none; border:1px solid var(--line); background:var(--panel); padding:4px 12px; border-radius:999px; font-size:13px; }
+ul.notes { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; max-width: 980px; }
+ul.notes li { margin: 3px 0; }
+ul.notes b { color: var(--text); font-weight: 600; }
+.wrap { overflow-x: auto; padding-bottom: 4px; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+table.rules { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 1100px; }
+table.rules th, table.rules td { border-top: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+table.rules th { color: var(--muted); font-weight: 400; }
+table.rules td:first-child { color: var(--text); white-space: nowrap; }
+.sw { display:inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--edge); }
+
+/* ---------- 端末の枠 (見本の飾り。本物の画面には入れない) ---------- */
+.dev { display:inline-block; padding: 9px; background: var(--edge); border: 1px solid var(--line); border-radius: 64px; }
+.scr { position: relative; width: 852px; height: 393px; border-radius: 55px; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 13px/1.4 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --sa-t: 0px; --sa-r: 59px; --sa-b: 21px; --sa-l: 59px; }
+.scr .mapimg { position: absolute; left: 0; top: 0; width: 852px; height: 393px; display: block; }
+.scr svg.ov { position: absolute; left: 0; top: 0; width: 852px; height: 393px; overflow: visible; pointer-events: none; }
+.island { position: absolute; background: #0b0f14; border-radius: 20px; z-index: 50; left: 11px; top: 133px; width: 37px; height: 126px; }
+.homebar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 180px; height: 5px; border-radius: 3px; background: var(--text); opacity: .7; z-index: 50; }
+
+/* ---------- 画面の部品 (app.css に入れる形) ---------- */
+.scr button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0; cursor: pointer; position: relative; }
+.scr .num { font-variant-numeric: tabular-nums; }
+.scr .mut { color: var(--muted); font-weight: 400; }
+.scr .hit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.scr button.primary { background: var(--accent); color: var(--edge); border-color: var(--accent); font-weight: 700; }
+.scr button.on { background: var(--accent); color: var(--edge); border-color: var(--accent); font-weight: 700; }
+.scr button.dz { border-color: var(--danger); }
+
+/* 上の帯 (段階 3 は速さのボタンがない: 時間はサーバーが進める) */
+.tb { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sa-t) + 44px); padding: var(--sa-t) max(8px, var(--sa-r)) 0 max(8px, var(--sa-l));
+  display: flex; align-items: center; gap: 10px; background: var(--panel-a); border-bottom: 1px solid var(--line); z-index: 10; white-space: nowrap; }
+.tb .flagchip { width: 18px; height: 12px; border-radius: 2px; border: 1px solid var(--edge); flex: none; }
+.tb .date { font-size: 13px; font-weight: 600; }
+.tb .sp { flex: 1; }
+.tb h4 { margin: 0; font-size: 14px; font-weight: 700; }
+.tb .x { width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; line-height: 1; flex: none; }
+.res { display: inline-flex; align-items: center; gap: 12px; height: 32px; padding: 0 10px; background: transparent !important; border: 0 !important; font-size: 12px; flex: none; }
+.ri { display: inline-flex; align-items: center; gap: 4px; }
+.ri b { font-weight: 600; }
+.ri .d { color: var(--muted); font-size: 11px; }
+.ri .d.neg { color: #e2603f; }
+.ten { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; flex: none; }
+.ten .mut { font-size: 11px; }
+.meter { display: inline-block; width: 48px; height: 6px; background: #0b0f14; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.meter > i { display: block; height: 100%; }
+
+/* つながりの印: 高さ 28 の丸い札、押す所 44。形でも分ける (色だけに頼らない) */
+.net { display: inline-flex; align-items: center; gap: 6px; height: 28px; min-width: 28px; padding: 0 9px !important; border-radius: 14px !important; background: transparent !important; font-size: 11px !important; font-weight: 600; flex: none; justify-content: center; }
+.net.ok { padding: 0 !important; width: 28px; }
+.net svg { display: block; flex: none; }
+.net.warn { border-color: var(--warn) !important; color: var(--warn) !important; }
+.net.bad { border-color: var(--bad) !important; color: var(--bad) !important; }
+.net.stop { border-color: var(--op-def) !important; color: var(--op-def) !important; }
+
+/* 右のパネル (幅 261 + 右の余白) */
+.side { position: absolute; top: calc(var(--sa-t) + 44px); right: 0; bottom: 0; width: calc(261px + var(--sa-r)); padding: 0 var(--sa-r) var(--sa-b) 0;
+  display: flex; flex-direction: column; background: var(--panel-a); border-left: 1px solid var(--line); z-index: 9; }
+.ph { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding-left: 12px; border-bottom: 1px solid var(--line); }
+.ph h4 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.ph .mut { font-size: 12px; white-space: nowrap; }
+.ph .x { margin-left: auto; width: 44px; height: 44px; border: 0; background: transparent; font-size: 20px; line-height: 1; flex: none; }
+.pb { flex: 1; overflow: hidden; padding: 2px 12px 0; min-height: 0; }
+.pf { flex: none; display: flex; gap: 8px; padding: 6px 12px 6px; border-top: 1px solid var(--line); }
+.pf button { flex: 1; height: 44px; font-weight: 600; font-size: 13px; }
+.lab { font-size: 11px; color: var(--muted); margin: 5px 0 3px; line-height: 1.3; }
+
+/* 留守の指示: 4 つの指示 (2×2)・退く条件・優先の拠点 */
+.og { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.og button { height: 44px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.k { width: 16px; height: 16px; border-radius: 3px; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; background: var(--op-def); color: var(--edge); flex: none; display: inline-block; }
+.k.atk { background: var(--op-atk); }
+.k.pri { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
+.k.none { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--muted); }
+.og button.on .k { background: var(--edge); color: var(--accent); }
+.stp { display: flex; gap: 6px; align-items: center; }
+.stp button { height: 44px; min-width: 44px; font-size: 15px; font-weight: 600; }
+.stp .sel { width: 74px; font-size: 12.5px; }
+.stp .val { width: 52px; text-align: center; font-weight: 700; font-size: 14px; }
+.pchips { display: flex; gap: 6px; }
+.pchip { height: 44px; padding: 0 10px !important; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px !important; }
+.pchip.add { color: var(--muted) !important; border-style: dashed !important; }
+
+/* 地図の上の 1 行 (注意・描き方のヒント) と凡例 */
+.toast { position: absolute; top: calc(var(--sa-t) + 52px); left: calc(var(--sa-l) + 8px); height: 28px; padding: 0 4px 0 10px; display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; background: var(--panel-a); border: 1px solid var(--warn); border-radius: 8px; z-index: 8; white-space: nowrap; }
+.toast button { height: 22px; padding: 0 8px !important; font-size: 11px !important; border-radius: 5px !important; }
+.hintp { position: absolute; top: calc(var(--sa-t) + 52px); left: calc((var(--sa-l) + 100% - 261px - var(--sa-r)) / 2); transform: translateX(-50%); height: 28px; padding: 0 12px;
+  display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; background: var(--panel-a); border: 1px solid var(--op-def); border-radius: 14px; z-index: 8; white-space: nowrap; }
+.hintp b { color: var(--op-def); }
+.legend { position: absolute; left: calc(var(--sa-l) + 8px); bottom: calc(var(--sa-b) + 8px); display: flex; gap: 10px; align-items: center; height: 28px; padding: 0 10px;
+  font-size: 11px; color: var(--muted); background: var(--panel-a); border: 1px solid var(--line); border-radius: 8px; z-index: 8; white-space: nowrap; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* 作戦: 道具 3 つ・段の行 */
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.tools button { height: 44px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.strow { display: grid; grid-template-columns: 22px 1fr auto; gap: 0 8px; align-items: center; min-height: 50px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.disc { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--op-atk); color: var(--op-atk); font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+.disc.wait { border-color: var(--muted); color: var(--muted); }
+.st1 { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.st2 { font-size: 11px; color: var(--muted); line-height: 1.35; white-space: nowrap; }
+.stS { text-align: right; font-size: 11.5px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.stS .mut { display: block; font-size: 10.5px; }
+.pbar { height: 4px; background: #0b0f14; border-radius: 2px; overflow: hidden; margin-top: 3px; width: 56px; margin-left: auto; }
+.pbar > i { display: block; height: 100%; background: var(--op-atk); }
+.addst { width: 100%; height: 44px; margin-top: 6px; border-style: dashed !important; color: var(--muted) !important; font-size: 12px !important; }
+.kv { display: grid; grid-template-columns: 82px 1fr; gap: 4px 8px; margin: 8px 0 0; font-size: 12px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; }
+.row2 { display: flex; gap: 6px; margin-top: 10px; }
+.row2 button { flex: 1; height: 44px; font-size: 12.5px; }
+
+/* 朝刊: 全画面の 1 枚。左に 1 面 (世界)、右に 2 面 (自国・留守の報告) の箱 */
+.np { position: absolute; top: var(--sa-t); right: var(--sa-r); bottom: var(--sa-b); left: var(--sa-l); display: flex; flex-direction: column; }
+.nph { flex: none; height: 44px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.nph .ttl { font-size: 16px; font-weight: 700; letter-spacing: .32em; }
+.nph .no { font-size: 11px; color: var(--muted); }
+.tabs { display: flex; margin-left: auto; }
+.tabs button { height: 44px; padding: 0 10px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 12px !important; color: var(--muted) !important; border-bottom: 2px solid transparent !important; }
+.tabs button.cur { color: var(--text) !important; border-bottom-color: var(--accent) !important; font-weight: 700; }
+.npb { flex: 1; display: grid; grid-template-columns: 1fr 306px; gap: 0 16px; min-height: 0; padding-top: 8px; }
+.kick { font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+.hl { font-size: 21px; line-height: 1.3; font-weight: 700; margin: 2px 0 6px; letter-spacing: .01em; }
+.hl .dt { display: block; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+.ld { font-size: 12px; line-height: 1.6; margin: 0 0 6px; color: var(--text); }
+.it { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; min-height: 27px; border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 600; }
+.it .when { font-size: 11px; color: var(--muted); font-weight: 400; }
+.tag { font-size: 10px; font-weight: 700; border: 1px solid var(--line); border-radius: 3px; text-align: center; color: var(--muted); line-height: 16px; }
+.box { border-left: 1px solid var(--line); padding-left: 16px; min-height: 0; }
+.box h5 { margin: 0; font-size: 13px; font-weight: 700; }
+.box .sub { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.mini { display: block; border: 1px solid var(--line); border-radius: 6px; }
+.rep { margin-top: 4px; }
+.rep .r { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; min-height: 21px; font-size: 12px; }
+.rep .r i { width: 10px; height: 10px; border-radius: 2px; display: block; }
+.rep .r b { font-weight: 700; }
+.rep .r .mut { font-size: 11px; }
+.npf { flex: none; height: 52px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+.npf button { height: 44px; padding: 0 14px !important; font-size: 12.5px; font-weight: 600; }
+.npf .issues { display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--muted); }
+
+/* 年表と早送り */
+.void { position: absolute; top: 0; bottom: 0; right: 0; width: 170px; background: var(--void); opacity: .92; z-index: 2; }
+.voidl { position: absolute; right: 70px; top: 120px; z-index: 3; font-size: 11px; color: var(--muted); text-align: right; line-height: 1.4; }
+.voidl b { display: block; color: var(--text); font-size: 12px; }
+.tl { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px var(--sa-r) var(--sa-b) var(--sa-l); background: var(--panel-a); border-top: 1px solid var(--line); z-index: 9; }
+.tlr { display: flex; align-items: center; gap: 8px; height: 46px; white-space: nowrap; }
+.play { width: 44px; height: 44px; border-radius: 50% !important; display: grid !important; place-items: center; flex: none; }
+.spd { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; flex: none; }
+.spd button { width: 44px; height: 42px; border: 0 !important; border-radius: 0 !important; background: transparent; font-size: 12px; }
+.spd button + button { border-left: 1px solid var(--line) !important; }
+.spd button:first-child { border-radius: 7px 0 0 7px !important; }
+.spd button:last-child { border-radius: 0 7px 7px 0 !important; }
+.tld { font-size: 15px; font-weight: 700; flex: none; }
+.tlh { flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.tlh .tag { display: inline-block; padding: 0 4px; margin-right: 6px; color: var(--warn); border-color: var(--warn); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; flex: none; }
+.seg button { height: 42px; padding: 0 10px !important; border: 0 !important; border-radius: 0 !important; background: transparent; font-size: 12px; }
+.seg button:first-child { border-radius: 7px 0 0 7px !important; }
+.seg button:last-child { border-radius: 0 7px 7px 0 !important; border-left: 1px solid var(--line) !important; }
+.tsave { height: 44px; padding: 0 12px !important; font-size: 12px; flex: none; }
+.scrub { position: relative; height: 40px; margin: 0 8px; }
+.trk { position: absolute; left: 0; right: 0; top: 15px; height: 4px; background: var(--line); border-radius: 2px; }
+.trk > i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.ev { position: absolute; top: 4px; width: 2px; height: 9px; border-radius: 1px; }
+.evs { position: absolute; top: 22px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-left: -2px; }
+.yl { position: absolute; top: 27px; font-size: 10px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.yt { position: absolute; top: 13px; width: 1px; height: 8px; background: var(--muted); opacity: .5; }
+.thumb { position: absolute; top: 9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--accent); border: 2px solid var(--edge); }
+.thumb::after { content: ""; position: absolute; left: -14px; top: -14px; width: 44px; height: 44px; }
+.pin { position: absolute; bottom: calc(100% + 6px); transform: translateX(-50%); background: var(--panel-a); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
+
+/* つながりの様子: 上の帯だけを切り出した見本 */
+.strips { display: grid; gap: 10px; }
+.strips .lbl { font-size: 12.5px; color: var(--muted); margin: 0 0 3px; }
+.strips .lbl b { color: var(--text); }
+.scr.strip { height: 44px; border-radius: 10px; }
+.scr.strip .mapimg { top: -150px; }
+.scr.strip .tb { background: var(--panel-a); }
+.scr.strip.dim .mapimg { opacity: .55; }
+</style>
+</head>
+<body>
+<main>
+<h1>段階 3 の画面 案</h1>
+<p class="lead">段階 3 (サーバーで友達と同じ世界を遊ぶ) で増える画面の見た目の案。iPhone 16 の横向き (852×393) の枠に、留守の指示・作戦の線・朝刊・年表と早送り・つながりの様子を置いた。部品の作りは <code>landscape.html</code> の上の帯 (高さ 44)・右のパネル (幅 261)・安全な余白 (左右 59・下 21) に合わせている。段階 3 では時間はサーバーが進めるので、上の帯から速さのボタンを外し、その場所につながりの印を置いた。</p>
+<nav><a href="#s1">1 留守の指示</a><a href="#s2">2 作戦の線</a><a href="#s3">3 朝刊と留守の報告</a><a href="#s4">4 年表と国境の早送り</a><a href="#s5">5 つながりの様子</a><a href="#colors">足した色</a></nav>
+
+<h2 id="s1">1. 留守の指示 (S3-08・GAME_RULES 13 章)</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="f1"></div></div></div>
+<ul class="notes">
+  <li><b>部隊・軍のパネルに「留守のとき」の欄</b> (右のパネル 261)。4 つの指示は 2×2 のボタン (各 約 116×44)。選んだ物は金の板。指示の頭に 1 字の印 (守・線・進・退) を付け、地図の印と同じ形にする。</li>
+  <li><b>退く条件</b>は 1 行: [補給 ▾ 74×44] [− 44] [値 52] [+ 44]。▾ で 補給 / 兵力 / 結束 を選ぶ。値は 10% 刻み。満たすと「退く線」へ下がる。</li>
+  <li><b>優先する拠点</b>は 44 高の札で並べる (× で外す)。「＋ 拠点」で地図のマスを押して足す。地図ではその拠点のマスに白い二重の六角と「優 1」。</li>
+  <li><b>地図の印</b>: 軍の先頭の札の上に、暗い札 (高さ 18) の中に 16×16 の 1 字 + 軍の名前 10 px。守り側 (守・線・退) は青灰 <code>--op-def</code>、攻め (進) は金 <code>--op-atk</code>、指示なしは点線の「空」。線を守るマスは青灰の薄い六角、退く線は青灰の破線 2 px。</li>
+  <li><b>閉じる前の 1 行</b>: 指示が空の軍があれば、地図の左上に琥珀のふちの 1 行 (高さ 28、「見る」で空の軍へ)。止めはしない。国の帳簿の「留守の指示」の 1 枚 (列・方針・外交の答え) はこの見本に入れていない。</li>
+</ul>
+
+<h2 id="s2">2. 作戦の線 (S3-10・GAME_RULES 19 章 ①)</h2>
+<h3>2-a 描いている途中</h3>
+<div class="wrap"><div class="dev"><div class="scr land" id="f2a"></div></div></div>
+<h3>2-b 決まった線と、部隊が進んでいる矢</h3>
+<div class="wrap"><div class="dev"><div class="scr land" id="f2b"></div></div></div>
+<ul class="notes">
+  <li><b>色は自国の色を使わない</b>: 守りの線 = 青灰 <code>#8fb3c9</code> (3 px)、攻めの矢 = 金 <code>#e2b85a</code> (4 px、矢じり 12)。どちらも下に暗い <code>#0c1117</code> のふち (2 px 太く) を敷いて地形から浮かせる。影・ぼかしはなし。</li>
+  <li><b>描いている途中</b>: 線は同じ色の破線 (7・5)、通ったマスは青灰 22% の六角、次に吸いつくマスは点線の六角、指の所に半径 22 の輪。地図の上に「○ / 60 マス」の札 (高さ 28)。パネルは「1 マス戻す」「線を消す」「やめる」「決める」(すべて 44)。</li>
+  <li><b>決まった線</b>: 実線 + マスごとに小さな点 (半径 2)。線の頭に軍の名前の札。<b>進んでいる矢</b>: 通った所は金 45%、残りは金 100%。動いている札には <code>badges/moving</code> を進む向きに回して付ける。</li>
+  <li><b>段の番号</b>は矢の付け根の丸 (半径 8、金のふち、10 px)。待っている段はパネルで灰色の丸。<b>集まる所</b>は金の六角 (塗り 18%) + 点線の輪 (半径 16) + 「集結」の札。</li>
+  <li><b>パネルの段の行</b> (高さ 50): 丸 / 目標と「始める・止まる」の 2 行 / 右に状態と進み具合のバー (56×4)。「＋ 段を足す」は破線の 44 (3 段まで)。PC は左ドラッグで同じ操作。</li>
+</ul>
+
+<h2 id="s3">3. 朝刊と留守の報告 (S3-11・GAME_RULES 19 章 ②・13 章「報告」)</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="f3"></div></div></div>
+<ul class="notes">
+  <li><b>開いたとき最初に出る全画面の 1 枚</b>。地図の上に重ねず、背景は画面の下地 <code>#0e131a</code>。上 44 に題字 (16 px、字の間 0.32 em)・号と日付 (11 px)・面のタブ (1 面 世界 / 2 面 自国 / 3 面 友達 / 欄外、各 高さ 44)。</li>
+  <li><b>1 面 (左)</b>: 大見出し 21 px 700 (年月の行は 13 px の弱い字)。その下にひな形の本文 12 px と、点数の順の見出し 3 本 (左に分類の札 40 幅・右に日付)。点数は見せない (並びにだけ使う)。</li>
+  <li><b>2 面の箱 (右 290)</b>: 「留守の報告」と閉じていた長さ。小さな地図 (290×96、<code>land_new.png</code> の切り出し) に取られたマス (赤の斜線)・取り返したマス (緑)・できた物 (金の四角)・失った部隊 (赤の ×)。下に 5 行 (高さ 21): 色の四角 / 中身 / 数。</li>
+  <li><b>下の帯 (52)</b>: 「2 面を読む」「年表で古い号」と「地図へ」(金、いちばん右)。留守が現実 1 日を超えたら、左に号の選び (まとめ・日ごと 最大 7 号) を出す。</li>
+  <li>題字「大陸時報」は仮の名前 (世界に 1 つ)。実在の新聞の題字・飾り罫はまねしない。</li>
+</ul>
+
+<h2 id="s4">4. 年表と国境の早送り (S3-13・GAME_RULES 19 章 ⑤)</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="f4"></div></div></div>
+<ul class="notes">
+  <li><b>地図は引いた絵</b> (<code>land_world_new.png</code>) を全面に。国名は STYLE 4 章 Z0 の決まり (10〜22 px、暗いふち 3 px)。見本の絵は今日の国境 (本物は止めた日の持ち主で塗る)。</li>
+  <li><b>まだない海</b>: 足される前の帯は <code>--void #0a0f16</code> (92%) で塗り、帯の中に「まだない海」と足した年月。</li>
+  <li><b>下の帯 (高さ 4 + 46 + 40 + 下の余白 21)</b>: 1 段目 = 再生 / 止める (丸 44、金)・速さ ×1 ×2 ×4 (各 44×42)・止めた所の年月 15 px・その日の見出し (分類の札 + 12 px)・世界史 / 国史 (高さ 42)・「絵を保存」(44)。2 段目 = つまみ。</li>
+  <li><b>つまみ</b>: 線 4 px (通った所は金)、年の目盛りと「10 年」の字 10 px、出来事の印は線の上の 2×9 (80 点以上 赤・50 以上 琥珀・30 以上 灰)、自国の国史は線の下の金の点 (直径 5)。つまみの丸は 16、押す所 44。止めると上に年月の札。</li>
+  <li>×1 で建国の日から今日まで 60 秒 (×2 で 30 秒)。出来事の印を押すとその日の朝刊を開く。保存した絵は端末にだけ置く。</li>
+</ul>
+
+<h2 id="s5">5. つながりの様子 (S3-16)</h2>
+<div class="strips" id="f5"></div>
+<ul class="notes">
+  <li><b>上の帯の日付の右</b>に置く丸い札 (高さ 28、押す所 44)。押すとサーバー・遅れ・最後に受けた時刻を出す (この見本に入れていない)。</li>
+  <li><b>色だけに頼らず形でも分ける</b>: つながっている = 緑の塗りの丸だけ (字なし) / 遅れ 1 秒超 = 琥珀の丸 + 「遅れ 1.4 秒」/ つなぎ直し中 = 琥珀の欠けた輪 + 「つなぎ直し中」/ 切れた = 赤の斜線の丸 + 「切れた」/ 止まっている (更新の日) = 青灰の 2 本線 + 戻る時刻。</li>
+  <li>切れた・止まっているの間は地図を 55% に落とし、命令のボタンを押せなくする (世界はサーバーで進み続けるので、時刻の字は最後に受けた時刻のまま)。</li>
+</ul>
+
+<h2 id="colors">足した色 (ページの頭の CSS 変数)</h2>
+<table class="rules">
+  <tr><th>変数</th><th>値</th><th>用途</th></tr>
+  <tr><td><span class="sw" style="background:#e2b85a"></span><code>--op-atk</code></td><td>#e2b85a</td><td>作戦の攻めの矢・集結の印・留守の「進む」の印 (STYLE 2-1 の地図の金と同じ値)</td></tr>
+  <tr><td><span class="sw" style="background:#8fb3c9"></span><code>--op-def</code></td><td>#8fb3c9</td><td>作戦の守りの線・留守の「守る / 線を守る / 退く線」・止まっている (更新の日)。<b>新しい色</b></td></tr>
+  <tr><td><span class="sw" style="background:#77b779"></span><code>--ok</code></td><td>#77b779</td><td>つながっている・取り返したマス (STYLE 2-4・補給の 7 割以上と同じ)</td></tr>
+  <tr><td><span class="sw" style="background:#e9b44c"></span><code>--warn</code></td><td>#e9b44c</td><td>遅れ 1 秒超・つなぎ直し中・閉じる前の 1 行・年表の 50 点以上 (STYLE 2-5 の琥珀)</td></tr>
+  <tr><td><span class="sw" style="background:#e2603f"></span><code>--bad</code></td><td>#e2603f</td><td>切れた・取られたマス・失った部隊・年表の 80 点以上 (STYLE 2-5 の赤)</td></tr>
+  <tr><td><span class="sw" style="background:#0a0f16"></span><code>--void</code></td><td>#0a0f16</td><td>年表の「まだない海」。<b>新しい色</b></td></tr>
+</table>
+</main>
+
+<script src="img/overlay2.js"></script>
+<script src="../icons/icons.js"></script>
+<script>
+const O = window.OVERLAY2, I = window.ICONS;
+const NAT = {};
+for (const n of O.nations) NAT[n.id] = n.new;
+const SELF = O.land.self, ENEMY = O.land.enemy;
+const C = { atk: '#e2b85a', def: '#8fb3c9', ok: '#77b779', warn: '#e9b44c', bad: '#e2603f', edge: '#0c1117', white: '#ffffff' };
+const FONT = 'system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const text = (x, y, s, { size = 12, weight = 600, fill = '#f2f4f6', stroke = '#0b0f14', sw = 3, anchor = 'middle', ls = 0 } = {}) =>
+  `<text x="${x}" y="${y}" font-family='${FONT}' font-size="${size}" font-weight="${weight}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" letter-spacing="${ls}" text-anchor="${anchor}" dominant-baseline="middle">${esc(s)}</text>`;
+const icon = (key, x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 32})" fill="${color}" color="${color}">${I[key] || ''}</g>`;
+const iconSvg = (key, size, color) => `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="${color}" color="${color}" aria-hidden="true">${I[key] || ''}</svg>`;
+
+// ---------- マス (land_new.png: 1 マス 18 px、とがった頭の六角。奇数の行は 9 px 右) ----------
+const R = 18 / Math.sqrt(3);
+const HX = (c, r) => [426 + (c - 478) * 18 + (r & 1 ? 9 : 0), 196.5 + (r - 228) * 15.5885];
+const nearest = (x, y) => { const r = Math.round((y - 196.5) / 15.5885) + 228; const c = Math.round((x - 426 - (r & 1 ? 9 : 0)) / 18) + 478; return [c, r]; };
+const hexD = (x, y, rr = R) => { let s = ''; for (let k = 0; k < 6; k++) { const a = (Math.PI / 180) * (60 * k - 90); s += (k ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); } return s + 'Z'; };
+// 前線 (絵の赤い線) をなぞった点。自国 (ズィラ) は線の西・北
+const FRONT = [[548, 60], [540, 78], [525, 105], [505, 130], [485, 165], [455, 190], [430, 215], [410, 240], [395, 275], [370, 300], [345, 340], [330, 393]];
+const fx = (y) => { for (let i = 1; i < FRONT.length; i++) { const [x0, y0] = FRONT[i - 1], [x1, y1] = FRONT[i]; if (y <= y1) return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0); } return FRONT[FRONT.length - 1][0]; };
+const frontHex = (r) => { const y = 196.5 + (r - 228) * 15.5885; const c = Math.floor((fx(y) - 8 - 426 - (r & 1 ? 9 : 0)) / 18) + 478; return HX(c, r); };
+const rows = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => frontHex(a + i));
+const snap = (pts) => { const out = []; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6); for (let k = 0; k <= n; k++) { const h = HX(...nearest(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n)); const l = out[out.length - 1]; if (!l || l[0] !== h[0] || l[1] !== h[1]) out.push(h); } } return out; };
+const poly = (pts) => 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+
+// ---------- 小さい札 32×22 (STYLE 14 章、1 マス 9〜30 px) ----------
+const lum = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+const KIND = ['units/01_infantry', 'units/02_mountain', 'units/04_motorized', 'units/07_medium_tank', 'units/09_artillery', 'units/10_anti_tank', 'units/20_transport'];
+function cardS([x, y], { kind = 0, country = SELF, str = 0.9, sup = 0.8, sel = false, moving = null, alpha = 1 } = {}) {
+  const col = NAT[country], rel = country === SELF ? C.atk : country === ENEMY ? C.bad : C.edge;
+  const fg = lum(col) >= 0.18 ? '#11151a' : '#f4f1ea';
+  let s = `<g transform="translate(${(x - 16).toFixed(1)} ${(y - 11).toFixed(1)})" opacity="${alpha}">`;
+  if (sel) s += `<rect x="-4" y="-4" width="40" height="30" rx="6" fill="none" stroke="#fff" stroke-width="2"/>`;
+  s += `<rect width="32" height="22" rx="3" fill="${C.edge}"/><rect x="1" y="1" width="30" height="15" rx="2.5" fill="${col}" stroke="${rel}" stroke-width="2"/>`;
+  s += icon(KIND[kind], 9, 1.5, 14, fg);
+  const sc = sup >= 0.7 ? C.ok : sup >= 0.3 ? C.warn : C.bad;
+  s += `<rect x="1.5" y="16.5" width="3" height="5" fill="${sc}"/><rect x="7" y="18" width="24" height="2" rx="1" fill="#263140"/><rect x="7" y="18" width="${(24 * str).toFixed(1)}" height="2" rx="1" fill="${str < 0.3 ? C.bad : '#f4f1ea'}"/>`;
+  if (moving != null) s += `<g transform="translate(40 11) rotate(${moving}) translate(-6 -6)">${icon('badges/moving', 0, 0, 12, '#f4f1ea')}</g>`;
+  return s + '</g>';
+}
+const enemyCards = () => O.land.units.filter((u) => u.country === ENEMY && u.xy[0] < 520).map((u) => cardS(u.xy, { kind: u.kind, country: u.country, str: u.str, sup: 0.8 })).join('');
+
+// 軍の印: 暗い札 (高さ 18) に 1 字の四角 16 + 軍の名前 10 px
+function chip([x, y], ch, name, kind = 'def') {
+  const w = 22 + [...name].length * 10.2;
+  const fill = kind === 'atk' ? C.atk : kind === 'def' ? C.def : 'none';
+  const tc = kind === 'none' ? '#8d99a6' : kind === 'pri' ? '#f4f1ea' : C.edge;
+  const box = kind === 'none' ? `<rect x="2" y="2" width="14" height="14" rx="2.5" fill="none" stroke="#8d99a6" stroke-dasharray="2 1.5"/>`
+    : kind === 'pri' ? `<rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2.5" fill="none" stroke="#f4f1ea" stroke-width="1.5"/>`
+    : `<rect x="1" y="1" width="16" height="16" rx="3" fill="${fill}"/>`;
+  return `<g transform="translate(${(x - w / 2).toFixed(1)} ${(y - 9).toFixed(1)})"><rect width="${w.toFixed(1)}" height="18" rx="4" fill="${C.edge}" stroke="#263140"/>${box}`
+    + `<text x="9" y="9.5" font-family='${FONT}' font-size="10" font-weight="700" fill="${tc}" text-anchor="middle" dominant-baseline="middle">${ch}</text>`
+    + `<text x="22" y="9.5" font-family='${FONT}' font-size="10" font-weight="600" fill="#e6ebf0" dominant-baseline="middle">${esc(name)}</text></g>`;
+}
+// 線 (下に暗いふち)
+const line = (pts, color, w, { dash = '', op = 1, dots = false } = {}) => `<path d="${poly(pts)}" fill="none" stroke="${C.edge}" stroke-width="${w + 2}" stroke-linecap="round" stroke-linejoin="round" opacity="${0.85 * op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`
+  + `<path d="${poly(pts)}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`
+  + (dots ? pts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="${C.edge}" opacity="${op}"/>`).join('') : '');
+// 攻めの矢: a → b。prog は通った割合
+function arrow(a, b, n, { prog = 0, dash = '' } = {}) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const e = [b[0] - ux * 10, b[1] - uy * 10], p = [a[0] + dx * prog, a[1] + dy * prog];
+  let s = line([a, e], C.atk, 4, { dash });
+  if (prog > 0) s += `<path d="${poly([a, p])}" stroke="${C.edge}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
+  s += `<path d="M${b[0]} ${b[1]}L${(b[0] - ux * 13 + nx * 7).toFixed(1)} ${(b[1] - uy * 13 + ny * 7).toFixed(1)}L${(b[0] - ux * 13 - nx * 7).toFixed(1)} ${(b[1] - uy * 13 - ny * 7).toFixed(1)}Z" fill="${C.atk}" stroke="${C.edge}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  s += `<circle cx="${a[0]}" cy="${a[1]}" r="8" fill="${C.edge}" stroke="${C.atk}" stroke-width="1.5"/>` + text(a[0], a[1] + 0.5, String(n), { size: 10, weight: 700, fill: C.atk, stroke: 'none', sw: 0 });
+  return s;
+}
+const gather = ([x, y]) => `<path d="${hexD(x, y)}" fill="${C.atk}" fill-opacity=".18" stroke="${C.atk}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="16" fill="none" stroke="${C.atk}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+
+// ---------- 上の帯 (段階 3: 日付・つながり・資源・緊張) ----------
+const RES_ICON = {
+  money: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#d9b25a"/></svg>',
+  oil: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1c2.5 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1.5-4 4-8z" fill="#5b8fb4"/></svg>',
+  power: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8 1L3 8h3.5L5.5 13 11 6H7.5z" fill="#e9b44c"/></svg>',
+};
+const NET = {
+  ok: { cls: 'ok', label: '', aria: 'つながっている', svg: `<svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="${C.ok}"/></svg>` },
+  slow: { cls: 'warn', label: '遅れ 1.4 秒', aria: 'つながっている (遅れ 1 秒超)', svg: `<svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="${C.warn}"/></svg>` },
+  re: { cls: 'warn', label: 'つなぎ直し中', aria: 'つなぎ直し中', svg: `<svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1.5a4.5 4.5 0 1 1-4.3 3.2" fill="none" stroke="${C.warn}" stroke-width="2" stroke-linecap="round"/><path d="M0.6 2.6l1.2 2.6 2.6-1.2" fill="none" stroke="${C.warn}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+  cut: { cls: 'bad', label: '切れた', aria: '切れた', svg: `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="none" stroke="${C.bad}" stroke-width="1.6"/><path d="M2.8 9.2L9.2 2.8" stroke="${C.bad}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
+  stop: { cls: 'stop', label: '止まっている · 更新の日 05:00 まで', aria: '止まっている (更新の日)', svg: `<svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.6" height="8" rx=".6" fill="${C.def}"/><rect x="5.9" y="1" width="2.6" height="8" rx=".6" fill="${C.def}"/></svg>` },
+};
+const netChip = (k) => { const n = NET[k]; return `<button class="net hit ${n.cls}" aria-label="つながりの様子: ${n.aria}">${n.svg}${n.label ? `<span>${n.label}</span>` : ''}</button>`; };
+const topbar = ({ net = 'ok', date = '23年2月14日 06:00' } = {}) => `<header class="tb"><span class="flagchip" style="background:${NAT[SELF]}"></span><span class="date num">協約暦 ${date}</span>${netChip(net)}<span class="sp"></span>
+  <button class="res hit" aria-label="国の帳簿を開く"><span class="ri">${RES_ICON.money}<b class="num">3,120</b><span class="d num">+140</span></span><span class="ri">${RES_ICON.oil}<b class="num">284</b><span class="d neg num">−6</span></span><span class="ri">${RES_ICON.power}<b class="num">92%</b></span></button>
+  <span class="ten"><span class="mut">緊張</span><span class="meter"><i style="width:41%;background:#e9b44c"></i></span><b class="num">41</b></span></header>`;
+const frame = (id, inner) => { document.getElementById(id).innerHTML = inner + '<div class="island"></div><div class="homebar"></div>'; };
+const mapLayer = (svg, src = 'img/land_new.png') => `<img class="mapimg" src="${src}" alt=""><svg class="ov" viewBox="0 0 852 393">${svg}</svg>`;
+
+// ---------- 軍の置き場所 ----------
+const L2 = rows(221, 229);                      // 第 2 軍の線 (前線の北)
+const A2 = [221, 223, 225, 227].map(frontHex);  // 第 2 軍の札
+const A3 = [231, 233, 235, 237].map(frontHex);  // 第 3 軍の札 (南)
+const RET2 = snap([[470, 64], [432, 118], [398, 160], [362, 205], [332, 250]]); // 第 2 軍の退く線
+const cityXY = (name) => O.land.cities.find((c) => c.name === name).xy;
+const cityLabel = (name, dy = 15) => { const [x, y] = cityXY(name); return text(x, y + dy, name, { size: 11, weight: 500, fill: '#c3cad1' }); };
+
+// ===== 1. 留守の指示 =====
+(() => {
+  const zr = cityXY('ザルーラ');
+  const A4 = [HX(...nearest(300, 118)), HX(...nearest(318, 150))];
+  const A5 = [HX(...nearest(236, 300))], A6 = [HX(...nearest(130, 92))];
+  let s = '';
+  s += L2.map(([x, y]) => `<path d="${hexD(x, y, R - 0.6)}" fill="${C.def}" fill-opacity=".2" stroke="${C.def}" stroke-width="1.2" stroke-opacity=".8"/>`).join('');
+  s += line(RET2, C.def, 2, { dash: '6 4' });
+  s += `<path d="${hexD(zr[0], zr[1], R + 1)}" fill="none" stroke="#fff" stroke-width="1.5"/><path d="${hexD(zr[0], zr[1], R + 4.5)}" fill="none" stroke="#fff" stroke-width="1"/>`;
+  s += cityLabel('ザルーラ', 17) + cityLabel('バハシール', 14) + cityLabel('イルヴァ', 15);
+  s += enemyCards();
+  s += A2.map((p) => cardS(p, { kind: 0, sel: true, str: 0.85, sup: 0.75 })).join('');
+  s += A3.map((p, i) => cardS(p, { kind: i % 2 ? 3 : 2, str: 0.8, sup: 0.8 })).join('');
+  s += A4.map((p) => cardS(p, { kind: 5, str: 0.95, sup: 0.9 })).join('') + A5.map((p) => cardS(p, { kind: 4, str: 0.7, sup: 0.5 })).join('') + A6.map((p) => cardS(p, { kind: 1, str: 1, sup: 0.9 })).join('');
+  s += chip([A2[0][0] - 30, A2[0][1] - 22], '線', '第 2 軍');
+  { const q = RET2[Math.floor(RET2.length * 0.45)]; s += chip([q[0] - 44, q[1]], '退', '第 2 軍'); }
+  s += chip([A3[0][0] - 40, A3[0][1] - 4], '進', '第 3 軍', 'atk');
+  s += chip([A4[0][0], A4[0][1] - 22], '守', '第 4 軍');
+  s += chip([A5[0][0], A5[0][1] - 22], '空', '第 5 軍', 'none');
+  s += chip([A6[0][0], A6[0][1] - 22], '空', '第 6 軍', 'none');
+  s += chip([zr[0], zr[1] - 22], '優', '1', 'pri');
+  frame('f1', mapLayer(s) + topbar() + `
+  <div class="toast" role="status">留守の指示が空の軍が 2 つあります<button>見る</button></div>
+  <div class="legend"><span><i class="k">守</i>守る</span><span><i class="k">線</i>線を守る</span><span><i class="k atk">進</i>目標へ進む</span><span><i class="k">退</i>退く線</span><span><i class="k pri">優</i>優先の拠点</span></div>
+  <aside class="side">
+    <div class="ph"><h4>第 2 軍</h4><span class="mut">歩兵 4 師団 · 留守のとき</span><button class="x" aria-label="閉じる">×</button></div>
+    <div class="pb">
+      <div class="og" role="group" aria-label="留守の指示">
+        <button><i class="k">守</i>守る</button><button class="on" aria-pressed="true"><i class="k">線</i>線を守る</button>
+        <button><i class="k atk">進</i>目標へ進む</button><button><i class="k">退</i>退く線</button>
+      </div>
+      <div class="lab">退く条件 (切ったら破線の退く線へ)</div>
+      <div class="stp"><button class="sel">補給 ▾</button><button aria-label="減らす">−</button><span class="val num">40%</span><button aria-label="増やす">+</button></div>
+      <div class="lab">優先する拠点 (先に厚く並べる)</div>
+      <div class="pchips"><button class="pchip"><i class="k pri">1</i>ザルーラ<span class="mut">×</span></button><button class="pchip add">＋ 拠点</button></div>
+    </div>
+    <div class="pf"><button>帳簿の 1 枚</button><button class="primary">決める</button></div>
+  </aside>`);
+})();
+
+// ===== 2-a. 作戦の線: 描いている途中 =====
+const G3 = HX(473, 234), T1 = HX(479, 234), T2 = HX(482, 229);
+(() => {
+  const drawn = rows(230, 235), next = frontHex(236);
+  let s = '';
+  s += line(L2, C.def, 3, { op: 0.5 });
+  s += drawn.map(([x, y]) => `<path d="${hexD(x, y, R - 0.6)}" fill="${C.def}" fill-opacity=".22" stroke="${C.def}" stroke-width="1"/>`).join('');
+  s += `<path d="${hexD(next[0], next[1], R - 0.6)}" fill="none" stroke="${C.def}" stroke-width="1.2" stroke-dasharray="2.5 2"/>`;
+  s += line(drawn, C.def, 3, { dash: '7 5' });
+  s += cityLabel('イルヴァ', 15);
+  s += enemyCards();
+  s += A2.map((p) => cardS(p, { kind: 0, str: 0.85, sup: 0.75, alpha: 0.75 })).join('');
+  s += [HX(472, 233), HX(473, 235), HX(471, 236), HX(472, 231)].map((p, i) => cardS(p, { kind: i % 2 ? 3 : 2, str: 0.8, sup: 0.8, sel: true })).join('');
+  const f = drawn[drawn.length - 1];
+  s += `<circle cx="${f[0] - 3}" cy="${f[1] + 7}" r="22" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>`;
+  s += chip([L2[0][0] - 30, L2[0][1] - 20], '線', '第 2 軍');
+  frame('f2a', mapLayer(s) + topbar() + `
+  <div class="hintp">指でなぞる · マスに吸いつく <b class="num">6 / 60 マス</b></div>
+  <aside class="side">
+    <div class="ph"><h4>第 3 軍</h4><span class="mut">8 師団 · 作戦</span><button class="x" aria-label="閉じる">×</button></div>
+    <div class="pb">
+      <div class="tools"><button class="on" aria-pressed="true">線を描く</button><button>矢印</button><button>集結</button></div>
+      <dl class="kv"><dt>前線の線</dt><dd class="num">6 / 60 マス</dd><dt>並べる部隊</dt><dd>8 師団 (1 マス 幅 12 まで)</dd><dt>並べ直し</dt><dd>ゲーム 1 日に 1 回</dd></dl>
+      <div class="row2"><button>1 マス戻す</button><button>線を消す</button></div>
+    </div>
+    <div class="pf"><button>やめる</button><button class="primary">決める</button></div>
+  </aside>`);
+})();
+
+// ===== 2-b. 作戦の線: 決まった線と進んでいる矢 =====
+(() => {
+  let s = '';
+  s += line(L2, C.def, 3, { dots: true });
+  s += line(rows(230, 238), C.def, 3, { dots: true, op: 0.9 });
+  s += gather(G3);
+  s += arrow(T1, T2, 2, { dash: '' });
+  s += arrow(G3, T1, 1, { prog: 0.55 });
+  s += cityLabel('イルヴァ', 15);
+  s += enemyCards();
+  s += A2.map((p) => cardS(p, { kind: 0, str: 0.85, sup: 0.75 })).join('');
+  const ang = (Math.atan2(T1[1] - G3[1], T1[0] - G3[0]) * 180) / Math.PI;
+  const at = (t) => [G3[0] + (T1[0] - G3[0]) * t, G3[1] + (T1[1] - G3[1]) * t - 0.1];
+  s += cardS(at(0.55), { kind: 3, str: 0.78, sup: 0.7, moving: ang, sel: true });
+  s += cardS([at(0.3)[0], at(0.3)[1] - 26], { kind: 2, str: 0.83, sup: 0.75, moving: ang });
+  s += cardS([G3[0] - 6, G3[1] + 26], { kind: 4, str: 0.9, sup: 0.8 });
+  s += chip([L2[0][0] - 30, L2[0][1] - 20], '線', '第 2 軍');
+  s += chip([G3[0] - 26, G3[1] - 24], '集', '第 3 軍 集結', 'atk');
+  frame('f2b', mapLayer(s) + topbar() + `
+  <div class="legend"><span><svg width="22" height="8"><path d="M1 4H21" stroke="${C.edge}" stroke-width="5" stroke-linecap="round"/><path d="M1 4H21" stroke="${C.def}" stroke-width="3" stroke-linecap="round"/></svg>守りの線</span><span><svg width="24" height="10"><path d="M2 5H14" stroke="${C.atk}" stroke-width="4" stroke-linecap="round"/><path d="M22 5L13 0.5V9.5Z" fill="${C.atk}"/></svg>攻めの矢</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="none" stroke="${C.atk}" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg>集結</span><span>濃い所 = これから進む</span></div>
+  <aside class="side">
+    <div class="ph"><h4>第 3 軍</h4><span class="mut">8 師団 · 作戦</span><button class="x" aria-label="閉じる">×</button></div>
+    <div class="pb">
+      <div class="tools"><button>線を描く</button><button>矢印</button><button>集結</button></div>
+      <div class="strow"><span class="disc">1</span><div><div class="st1">目標 イルヴァ南東</div><div class="st2">始める 2月14日 04:00<br>止まる 兵力 50% を切ったら</div></div><div class="stS">進んでいる<span class="mut num">55%</span><div class="pbar"><i style="width:55%"></i></div></div></div>
+      <div class="strow"><span class="disc wait">2</span><div><div class="st1">目標 ヴェスナ川の渡し</div><div class="st2">始める 段 1 が済んだら<br>止まる 補給 40% を切ったら</div></div><div class="stS mut">待ち</div></div>
+      <button class="addst">＋ 段を足す (あと 1 段)</button>
+    </div>
+    <div class="pf"><button class="dz">作戦を消す</button><button class="primary">直す</button></div>
+  </aside>`);
+})();
+
+// ===== 3. 朝刊と留守の報告 =====
+(() => {
+  // 小さな地図: land_new.png の (236,180)〜(568,290) を切り出す
+  const lost = [[476, 229], [477, 230], [476, 231], [475, 232], [476, 230], [475, 231], [477, 229], [475, 233], [474, 233], [474, 234], [473, 235], [474, 235], [476, 232], [475, 230]].map(([c, r]) => HX(c, r));
+  const regained = [[479, 226], [480, 225], [480, 226], [479, 227], [481, 225], [478, 227]].map(([c, r]) => HX(c, r));
+  const built = [[300, 214], [262, 250]];
+  const lostU = [HX(476, 233), HX(479, 226)];
+  let m = `<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${C.bad}" fill-opacity=".25"/><rect width="2" height="5" fill="${C.bad}"/></pattern></defs>`;
+  m += `<image href="img/land_new.png" x="0" y="0" width="852" height="393"/><rect x="236" y="180" width="332" height="110" fill="#0e131a" opacity=".25"/>`;
+  m += lost.map(([x, y]) => `<path d="${hexD(x, y)}" fill="url(#hatch)" stroke="${C.bad}" stroke-width="1"/>`).join('');
+  m += regained.map(([x, y]) => `<path d="${hexD(x, y)}" fill="${C.ok}" fill-opacity=".55" stroke="${C.ok}" stroke-width="1"/>`).join('');
+  m += built.map(([x, y]) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="1.5" fill="${C.atk}" stroke="${C.edge}" stroke-width="1.5"/>`).join('');
+  m += lostU.map(([x, y]) => `<path d="M${x - 5} ${y - 5}L${x + 5} ${y + 5}M${x + 5} ${y - 5}L${x - 5} ${y + 5}" stroke="${C.edge}" stroke-width="4.5" stroke-linecap="round"/><path d="M${x - 5} ${y - 5}L${x + 5} ${y + 5}M${x + 5} ${y - 5}L${x - 5} ${y + 5}" stroke="${C.bad}" stroke-width="2.5" stroke-linecap="round"/>`).join('');
+  m += text(...cityXY('イルヴァ').map((v, i) => v + (i ? 15 : 0)), 'イルヴァ', { size: 11, weight: 500, fill: '#c3cad1' });
+  frame('f3', `<div class="np">
+    <div class="nph"><span class="ttl">大陸時報</span><span class="no num">第 412 号 · 協約暦 23 年 2 月 14 日 朝刊 · 閉じてから 3 時間</span>
+      <div class="tabs" role="tablist"><button class="cur" role="tab" aria-selected="true">1 面 世界</button><button role="tab">2 面 自国</button><button role="tab">3 面 友達</button><button role="tab">欄外</button></div></div>
+    <div class="npb">
+      <div>
+        <div class="kick">1 面 · 世界</div>
+        <div class="hl"><span class="dt num">協約暦 23 年 2 月 —</span>東部戦線、ヴェスナ川で膠着</div>
+        <p class="ld">タヴァシ帝国とズィラ首長国連合の両軍は、ヴェスナ川の線で 3 週間にわたり対峙している。この戦域の師団は両軍合わせて 41 個。イルヴァ南東では両軍の取り合いが続いている。</p>
+        <div class="it"><span class="tag">研究</span><span>ロヴェール共和国、合成燃料を世界で初めて実用化</span><span class="when num">2 月 9 日</span></div>
+        <div class="it"><span class="tag">講和</span><span>ケルダン連合王国とドラヴェツ共和国、講和に調印</span><span class="when num">1 月 28 日</span></div>
+        <div class="it"><span class="tag">建国</span><span>西岸に新しい国 ヴァルナ共同体</span><span class="when num">1 月 22 日</span></div>
+      </div>
+      <div class="box">
+        <h5>2 面 · 留守の報告</h5>
+        <div class="sub num">ズィラ首長国連合 · 閉じていた 3 時間 (ゲーム 3 か月)</div>
+        <svg class="mini" width="288" height="95" viewBox="236 180 332 110" preserveAspectRatio="xMidYMid slice" aria-label="留守の間の地図">${m}</svg>
+        <div class="rep">
+          <div class="r"><i style="background:${C.bad}"></i><span>取られたマス <span class="mut">イルヴァ南東</span></span><b class="num">−14</b></div>
+          <div class="r"><i style="background:${C.ok}"></i><span>取り返したマス <span class="mut">北の渡し</span></span><b class="num">+6</b></div>
+          <div class="r"><i style="background:${C.bad}"></i><span>失った部隊 <span class="mut">歩兵・対戦車</span></span><b class="num">2</b></div>
+          <div class="r"><i style="background:${C.atk}"></i><span>できた物 <span class="mut">軍需工場 2・塹壕 8</span></span><b class="num">10</b></div>
+          <div class="r"><i style="background:${C.def}"></i><span>第 2 軍、退く線へ後退 <span class="mut">補給 40%</span></span><b class="num">2/3</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="npf"><button>2 面を読む</button><button>年表で古い号</button><span class="sp" style="flex:1"></span><button class="primary" style="min-width:120px">地図へ</button></div>
+  </div>`);
+})();
+
+// ===== 4. 年表と国境の早送り =====
+(() => {
+  const V = O.land_world;
+  let s = '';
+  for (const c of V.countries) {
+    const [x, y] = c.xy; if (x < 70 || x > 670 || y < 58 || y > 262) continue;
+    const size = Math.max(10, Math.min(22, Math.sqrt(c.size) * V.hexPx * 0.07));
+    s += text(x, y, c.name, { size: +size.toFixed(1), weight: 700, fill: '#eef1f4', ls: +(size * 0.16).toFixed(2) });
+  }
+  const Y0 = 9 + 2 / 12, Y1 = 23 + 1 / 12, pos = (y) => (((y - Y0) / (Y1 - Y0)) * 100).toFixed(2) + '%';
+  const EV = [[10.5, 50], [11.1, 30], [12.8, 80], [13.4, 30], [14.55, 50], [15.9, 90], [17.2, 40], [18.0, 30], [19.3, 30], [20.6, 50], [21.4, 80], [22.7, 30]];
+  const SELFEV = [9.2, 10.1, 13.0, 16.5, 21.0, 22.9];
+  const cur = 14 + 6 / 12;
+  let sc = `<div class="trk"><i style="width:${pos(cur)}"></i></div>`;
+  for (let y = 10; y <= 23; y++) sc += `<span class="yt" style="left:${pos(y)}"></span>` + (y % 1 === 0 ? `<span class="yl" style="left:${pos(y)}">${y} 年</span>` : '');
+  sc += EV.map(([y, p]) => `<span class="ev" style="left:${pos(y)};background:${p >= 80 ? C.bad : p >= 50 ? C.warn : '#8d99a6'}"></span>`).join('');
+  sc += SELFEV.map((y) => `<span class="evs" style="left:${pos(y)}"></span>`).join('');
+  sc += `<span class="thumb" style="left:${pos(cur)}" role="slider" aria-label="年月" aria-valuetext="協約暦 14 年 7 月"><span class="pin num">14 年 7 月</span></span>`;
+  const PLAY = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>';
+  frame('f4', `<img class="mapimg" src="img/land_world_new.png" alt=""><div class="void"></div><div class="voidl"><b>まだない海</b>19 年 4 月に<br>足された帯</div>
+  <svg class="ov" viewBox="0 0 852 393" style="z-index:4">${s}</svg>
+  <header class="tb"><h4>年表と国境の早送り</h4><span class="mut" style="font-size:12px">建国 9 年 3 月 → 今日 23 年 2 月 · ×1 で 60 秒</span><span class="sp"></span>${netChip('ok')}<button class="x" aria-label="閉じる">×</button></header>
+  <div class="tl">
+    <div class="tlr">
+      <button class="play primary" aria-label="再生">${PLAY}</button>
+      <div class="spd" role="group" aria-label="早送りの速さ"><button class="on" aria-pressed="true">×1</button><button>×2</button><button>×4</button></div>
+      <span class="tld num">協約暦 14 年 7 月</span>
+      <span class="tlh"><span class="tag">宣戦</span>ケルダン連合王国、ドラヴェツ共和国に宣戦</span>
+      <div class="seg" role="group" aria-label="年表の種類"><button class="on" aria-pressed="true">世界史</button><button>国史</button></div>
+      <button class="tsave">絵を保存</button>
+    </div>
+    <div class="scrub">${sc}</div>
+  </div>
+  `);
+})();
+
+// ===== 5. つながりの様子 =====
+(() => {
+  const st = [
+    ['ok', 'つながっている', '緑の丸だけ。字は出さない'],
+    ['slow', 'つながっている (遅れ 1 秒超)', '琥珀の丸 + 遅れの秒'],
+    ['re', 'つなぎ直し中', '琥珀の欠けた輪 + 字'],
+    ['cut', '切れた', '赤の斜線の丸 + 字。地図を 55% に落とす'],
+    ['stop', '止まっている (更新の日)', '青灰の 2 本線 + 戻る時刻。地図を 55% に落とす'],
+  ];
+  document.getElementById('f5').innerHTML = st.map(([k, t, d]) => `<div><p class="lbl"><b>${t}</b> — ${d}</p><div class="wrap"><div class="scr strip ${k === 'cut' || k === 'stop' ? 'dim' : ''}"><img class="mapimg" src="img/land_new.png" alt="">${topbar({ net: k })}</div></div></div>`).join('');
+})();
+</script>
+</body>
+</html>

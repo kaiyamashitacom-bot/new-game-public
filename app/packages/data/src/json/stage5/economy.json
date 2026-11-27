@@ -1,0 +1,30 @@
+{
+  "_note": "景気の波 (STAGE5 5 章)。世界の景気 W・国の景気 N は 80〜120 (ふつう 100)。毎月 1 日に動く。数は設計部 2 代目のおすすめ",
+  "range": [80, 120],
+  "waveYears": 4,
+  "waveAmp": 4,
+  "tradeMul": 20,
+  "tradeCap": 6,
+  "warMul": 20,
+  "tensionFrom": 40,
+  "tensionMul": 0.15,
+  "worldDiv": 6,
+  "nationDiv": 4,
+  "growthMul": 20,
+  "growthCap": 5,
+  "stabilityFrom": 60,
+  "stabilityMul": 0.1,
+  "warPenalty": 4,
+  "occupiedPer": 1,
+  "occupiedCap": 8,
+  "laneMul": 5,
+  "swing": { "merchant": 1.5, "council": 0.5 },
+  "stages": [
+    { "key": "slump", "name": "不況", "below": 90, "military": -0.1, "stabilityDaily": -0.15 },
+    { "key": "down", "name": "不景気", "below": 97, "military": -0.05, "stabilityDaily": 0 },
+    { "key": "normal", "name": "ふつう", "below": 103, "military": 0, "stabilityDaily": 0 },
+    { "key": "boom", "name": "好景気", "below": 110, "military": 0.05, "stabilityDaily": 0 },
+    { "key": "overheat", "name": "過熱", "below": 999, "military": 0.05, "stabilityDaily": -0.1 }
+  ],
+  "stimulus": { "days": 180, "cost": 30, "delta": 3 }
+}

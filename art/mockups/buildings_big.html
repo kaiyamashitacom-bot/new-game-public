@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大きな建物の案</title>
+<!-- 見た目部の見本。2〜4 マスにまたがる建物 (GAME_RULES 4 章「大きな建物」、22:48 の決定)。
+     真上から見た平らな絵を、形の真ん中を中心に 60° ずつ回して全部の向きに使う。外の素材は使っていない。 -->
+<style>
+:root { --bg:#0e131a; --panel:#151c25; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; } h2 { font-size: 17px; margin: 34px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+p, li { color: var(--muted); } ul { font-size: 13.5px; padding-left: 18px; } li b { color: var(--text); font-weight: 600; }
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+figure { margin:0; background: var(--panel); border:1px solid var(--line); border-radius: 10px; padding: 8px; }
+figcaption { font-size: 12.5px; color: var(--muted); margin-top: 4px; } figcaption b { color: var(--text); font-weight: 600; }
+svg.board { display:block; width:100%; height:auto; border-radius: 6px; background:#0b0f14; }
+.tag { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--accent); color:#11151a; }
+</style>
+</head>
+<body>
+<main>
+<h1>大きな建物の案 <span class="tag">案</span></h1>
+<p>見た目部 (2026-11-11)。決まった形の何マスかにまたがる建物を、<b>1 枚の絵</b>で描く (空港の滑走路と同じ考え)。絵は<b>真上から見た平らな形</b>なので、形の真ん中を中心に 60° ずつ回せば全部の向きに使える (絵は形ごとに 1 枚)。1 マス 45 px の寄った絵。</p>
+
+<h2>1. 建物ごとの絵 (全部の向き)</h2>
+<div id="kinds"></div>
+
+<h2>2. 状態</h2>
+<div class="grid" id="states"></div>
+<ul>
+  <li><b>台</b>: 形のマスをまとめた 1 枚の暗い台 (<code>#141a22</code> 92%)。中のマスの境は描かず、外のふちだけを持ち主の国の色 1.8 px。特殊研究所だけは台をもっと暗く (<code>#0d0f13</code>) し、ふちを鈍い赤 (<code>#8a4a46</code>) にして、ふつうの研究所 (1 マスの丸屋根) と見分ける。</li>
+  <li><b>置くとき</b>: 指の下に形の影 (白 22% + 点線のふち)。置けないマスだけ赤 (<code>#e2603f</code> 45%)、下に理由を 1 行 (sim の <code>canBuildAt</code> の答え)。「回す」ボタン 44 px で向きを変える。</li>
+  <li><b>建設中</b>: 絵を 45% の薄さ + 形の真ん中に金の進み具合の輪。</li>
+  <li><b>1 マスでも敵に支配された</b> (働きが止まる): 絵全体を灰色に (色を抜いて 0.7 倍)。<b>大要塞だけはマスごと</b>: 支配されたマスの部分だけ灰色、残りはそのまま。</li>
+  <li><b>壊れ度はマスごと</b>: 壊れたマスの部分に赤い斜線 (50% 未満 1 本、以上 2 本)。働き = マスの (100 − 壊れ度) の平均を、選んだときのパネルに出す。</li>
+  <li><b>引いたとき (1 マス 22 px 未満)</b>: 絵をやめ、形の真ん中に 1 マスのアイコンのタイル 1 つ (いまの建物と同じ)。タイルの右下に小さく「4」などのマス数。1 マス 9 px 未満では出さない。</li>
+</ul>
+
+<h2>3. 研究所 (1 マス)</h2>
+<div class="grid" id="labs"></div>
+<ul>
+  <li><b>研究所</b>: `buildings/lab.svg` (丸屋根 + 試験管) のふつうのタイル。<b>特殊研究所</b>: 形も色も別 (台が暗く、ふちが鈍い赤)。</li>
+  <li>維持が払えないときは、アイコンのタイルの右上に琥珀の丸 (<code>#e9b44c</code>) と「!」。</li>
+  <li>研究の画面の文 (22:46): 「研究所 3 (研究の速さ ×1.73)」「次の 1 つ: ×2.07・維持 +お金 120・電力 30/日」。</li>
+</ul>
+</main>
+<script src="../icons/icons.js"></script>
+<script>
+const I = window.ICONS, R = 26, S3 = Math.sqrt(3);
+// 画面の向き (とがった頭の六角形): 0 東 1 南東 2 南西 3 西 4 北西 5 北東
+const DV = [0, 1, 2, 3, 4, 5].map((k) => [Math.cos((k * Math.PI) / 3) * S3 * R, Math.sin((k * Math.PI) / 3) * S3 * R]);
+const hexPts = (x, y, r = R) => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 6 + (k * Math.PI) / 3; return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+const edgePts = (x, y, k) => { const a1 = Math.PI / 6 + ((k - 1) * Math.PI) / 3, a2 = a1 + Math.PI / 3; return [x + R * Math.cos(a1), y + R * Math.sin(a1), x + R * Math.cos(a2), y + R * Math.sin(a2)]; };
+const icon = (key, x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 32})" fill="${color}" color="${color}">${I[key] || ''}</g>`;
+// 形 (向き 0 のマス。中心からの向きの並び)。cells は [x, y] の画面の点
+const SHAPES = {
+  pair: { name: '2 つ並び', rots: 3, cells: [[0, 0], DV[0]] },
+  tri: { name: '三角', rots: 2, cells: [[0, 0], DV[0], DV[1]] },
+  line: { name: '一直線 3', rots: 3, cells: [DV[3], [0, 0], DV[0]] },
+  diamond: { name: 'ひし形 4', rots: 3, cells: [[0, 0], DV[0], DV[1], DV[5]] },
+};
+const rot = ([x, y], deg) => { const a = (deg * Math.PI) / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
+function cellsOf(shape, k) {
+  const c = SHAPES[shape].cells.map((p) => rot(p, k * 60));
+  const cx = c.reduce((a, p) => a + p[0], 0) / c.length, cy = c.reduce((a, p) => a + p[1], 0) / c.length;
+  return { cells: c, cx, cy };
+}
+// 真上から見た絵 (向き 0 の形に合わせて、形の真ん中を原点に描く)。L = 線の色、F = 屋根の色
+const ART = {
+  fortress: (L, F) => {
+    // ひし形 4 の星形の要塞: 4 マスの真ん中が稜堡 (とがり)
+    const { cells, cx, cy } = cellsOf('diamond', 0), pts = cells.map(([x, y]) => [x - cx, y - cy]);
+    const star = [];
+    const order = [pts[3], pts[1], pts[2], pts[0]]; // 北 → 東 → 南 → 西 の順にまわる
+    order.forEach((p, k) => { const q = order[(k + 1) % 4]; star.push(p.map((v) => v * 1.5)); star.push([(p[0] + q[0]) * 0.42, (p[1] + q[1]) * 0.42]); });
+    const sp = star.map((p) => p.join(',')).join(' ');
+    const inner = star.map((p) => p.map((v) => v * 0.55).join(',')).join(' ');
+    return `<polygon points="${sp}" fill="${F}" stroke="#0c1117" stroke-width="2"/><polygon points="${inner}" fill="#262c33" stroke="${L}" stroke-width="1.5"/>` + order.map(([x, y]) => `<circle cx="${x * 1.15}" cy="${y * 1.15}" r="4.5" fill="#262c33"/>`).join('') + `<rect x="-5" y="-5" width="10" height="10" fill="${F}"/>`;
+  },
+  factory: (L, F) => {
+    const w = S3 * R * 1.6, h = R * 0.95;
+    let s = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="3" fill="${F}" stroke="#0c1117" stroke-width="1.5"/>`;
+    for (let x = -w / 2 + 6; x < w / 2 - 3; x += 7) s += `<rect x="${x}" y="${-h / 2 + 3}" width="2.2" height="${h - 6}" fill="#0c1117" opacity=".45"/>`;
+    return s + `<circle cx="${w / 2 - 8}" cy="${-h / 2 - 5}" r="5" fill="${F}" stroke="#0c1117" stroke-width="1.5"/><circle cx="${w / 2 - 8}" cy="${-h / 2 - 5}" r="2" fill="#0c1117"/>`;
+  },
+  shipyard: (L, F) => {
+    // 2 マス目 (東) が海の側: 船台と船体、長いクレーンのレール
+    const x0 = -S3 * R * 0.5, x1 = S3 * R * 0.5;
+    return `<rect x="${x0 - 14}" y="-17" width="${x1 - x0 + 28}" height="10" rx="2" fill="#262c33"/>` +
+      `<path d="M${x0 - 8} 6 H${x1 + 4} L${x1 + 18} 12 L${x1 + 4} 18 H${x0 - 8} Z" fill="${F}" stroke="#0c1117" stroke-width="1.5"/>` +
+      `<rect x="${x0 - 14}" y="-13" width="${x1 - x0 + 28}" height="2" fill="${L}"/><rect x="${x0 + 4}" y="-20" width="6" height="16" fill="${F}" stroke="#0c1117"/><rect x="${x1 - 8}" y="-20" width="6" height="16" fill="${F}" stroke="#0c1117"/>`;
+  },
+  nuclear: (L, F) => {
+    const { cells, cx, cy } = cellsOf('tri', 0), pts = cells.map(([x, y]) => [x - cx, y - cy]);
+    return `<circle cx="0" cy="0" r="${R * 0.62}" fill="${F}" stroke="#0c1117" stroke-width="1.8"/><circle cx="0" cy="0" r="${R * 0.3}" fill="none" stroke="#0c1117" stroke-width="1.2" opacity=".6"/>` +
+      pts.map(([x, y]) => `<circle cx="${x * 1.15}" cy="${y * 1.15}" r="9" fill="#262c33" stroke="${L}" stroke-width="1.5"/><circle cx="${x * 1.15}" cy="${y * 1.15}" r="4.5" fill="${F}"/>`).join('');
+  },
+  special: (L, F) => {
+    const hex6 = (r) => Array.from({ length: 6 }, (_, k) => { const a = (k * Math.PI) / 3; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+    return `<polygon points="${hex6(R * 0.75)}" fill="#1f2228" stroke="#8a4a46" stroke-width="2"/><polygon points="${hex6(R * 0.42)}" fill="#2a2d33" stroke="#0c1117"/>` + icon('buildings/special_lab', -9, -9, 18, '#c9a27a');
+  },
+  port_large: (L, F) => {
+    const x0 = -S3 * R, x1 = S3 * R;
+    let s = `<rect x="${x0 - 6}" y="-14" width="${x1 - x0 + 12}" height="11" rx="2" fill="${F}" stroke="#0c1117" stroke-width="1.5"/>`;
+    for (const x of [x0, 0, x1]) s += `<rect x="${x - 3.5}" y="-3" width="7" height="${R * 1.0}" fill="${F}" stroke="#0c1117" stroke-width="1.2"/>`;
+    return s + `<rect x="${x0 + 4}" y="-11" width="10" height="5" fill="#262c33"/><rect x="${x1 - 14}" y="-11" width="10" height="5" fill="#262c33"/>`;
+  },
+  airfield: (L, F) => {
+    const len = S3 * R * 2.3;
+    return `<rect x="${-len / 2}" y="-6" width="${len}" height="12" rx="2" fill="#9aa0a6" stroke="#0c1117" stroke-width="1.5"/>` +
+      [-len / 2 + 4, len / 2 - 8].map((x) => `<rect x="${x}" y="-3.5" width="4" height="7" fill="#f4f1ea"/>`).join('') +
+      Array.from({ length: 7 }, (_, k) => `<rect x="${-len / 2 + 18 + k * ((len - 36) / 7)}" y="-0.8" width="${(len - 36) / 14}" height="1.6" fill="#f4f1ea"/>`).join('') + `<rect x="-5" y="9" width="10" height="7" fill="#262c33" stroke="${L}"/>`;
+  },
+};
+const KINDS = [
+  ['fortress', 'diamond', '大要塞', '防御物の枠。マスごとに働く (支配されたマスだけ灰色)'],
+  ['factory', 'pair', '大型軍需工場', 'のこぎり屋根の長い建屋 + 煙突'],
+  ['shipyard', 'pair', '造船所', '1 マス以上が海に面する。船台と船体は海の側へ (向きを選ぶとき海の側を 2 マス目に)'],
+  ['nuclear', 'tri', '原子力発電所', '真ん中に丸屋根、3 マスに冷やす塔'],
+  ['special', 'tri', '特殊研究所', '暗い台・鈍い赤のふち・六角の建屋 (ふつうの研究所と見分ける)'],
+  ['port_large', 'line', '大きな港', '港 + 陸 2 マス (一直線 3。三角のときは同じ絵を三角の真ん中へ)。桟橋 3 本は海の側へ'],
+  ['airfield', 'line', '空港', '1 本の滑走路、真ん中に管制'],
+];
+const NAT = '#4097bd', OTHER = '#ac5853';
+// 1 つの盤: 地形 (陸 / 海)、建物、状態
+function board({ kind, shape, k = 0, w = 250, h = 170, sea = false, state = '', occupied = [], damaged = [], invalid = [], far = false }) {
+  const { cells, cx, cy } = cellsOf(shape, k);
+  const ox = w / 2, oy = h / 2;
+  let s = '';
+  // 下の盤 (ほかのマス)
+  for (let row = -3; row <= 3; row++) for (let col = -4; col <= 4; col++) {
+    const x = ox + (col + (row & 1) * 0.5) * S3 * R - cx, y = oy + row * 1.5 * R - cy;
+    const isSea = sea && x > ox + S3 * R * 0.9;
+    s += `<polygon points="${hexPts(x, y)}" fill="${isSea ? '#1f3346' : '#6b7a5a'}" stroke="${isSea ? '#1a2e40' : '#5e6c4f'}" stroke-width="1"/>`;
+  }
+  const P = cells.map(([x, y]) => [ox + x - cx, oy + y - cy]);
+  if (far) {
+    const [x, y] = [ox, oy];
+    const key = { fortress: 'defenses/fortress', factory: 'buildings/munitions_factory_large', shipyard: 'buildings/shipyard', nuclear: 'buildings/power_nuclear', special: 'buildings/special_lab', port_large: 'buildings/port_large', airfield: 'buildings/airfield' }[kind];
+    return `<svg class="board" viewBox="0 0 ${w} ${h}">${s.replace(/fill="#6b7a5a"/g, 'fill="#5d6a4f"')}<rect x="${x - 14}" y="${y - 14}" width="28" height="28" rx="7" fill="#141a22" stroke="${NAT}" stroke-width="1.8"/>${icon(key, x - 10, y - 10, 20, '#f4f1ea')}<circle cx="${x + 14}" cy="${y + 14}" r="7" fill="#0c1117" stroke="#f4f1ea" stroke-width="1"/><text x="${x + 14}" y="${y + 17.5}" font-size="10" font-weight="700" fill="#f4f1ea" text-anchor="middle" font-family="system-ui,sans-serif">${cells.length}</text></svg>`;
+  }
+  // 台 (マスを合わせた 1 枚) と外のふち
+  const plate = kind === 'special' ? '#0d0f13' : '#141a22', edge = kind === 'special' ? '#8a4a46' : NAT;
+  if (state === 'place') {
+    P.forEach(([x, y], i) => (s += `<polygon points="${hexPts(x, y)}" fill="${invalid.includes(i) ? '#e2603f73' : '#ffffff38'}"/>`));
+  } else P.forEach(([x, y]) => (s += `<polygon points="${hexPts(x, y)}" fill="${plate}" fill-opacity=".92" stroke="${plate}" stroke-width="1.2"/>`));
+  const key = (x, y) => `${Math.round(x)},${Math.round(y)}`;
+  const inShape = new Set(P.map(([x, y]) => key(x, y)));
+  P.forEach(([x, y]) => {
+    for (let e = 0; e < 6; e++) {
+      const [dx, dy] = DV[e];
+      if (inShape.has(key(x + dx, y + dy))) continue;
+      const [x1, y1, x2, y2] = edgePts(x, y, e);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${state === 'place' ? '#f4f1ea' : edge}" stroke-width="1.8" ${state === 'place' ? 'stroke-dasharray="4 3"' : ''}/>`;
+    }
+  });
+  // 絵 (向き k で回す)
+  const grey = state === 'stopped';
+  const L = grey ? '#6b6f73' : '#e2b85a', F = grey ? '#8a8d90' : '#d8d1c4';
+  let art = `<g transform="translate(${ox} ${oy}) rotate(${k * 60})" opacity="${state === 'building' ? 0.45 : state === 'place' ? 0.6 : 1}">${ART[kind](L, F)}</g>`;
+  s += art;
+  // マスごとの灰色 (大要塞の支配されたマス) と壊れ度
+  occupied.forEach((i) => (s += `<polygon points="${hexPts(P[i][0], P[i][1], R - 1)}" fill="#6b6f73" fill-opacity=".72"/><polygon points="${hexPts(P[i][0], P[i][1], R - 3)}" fill="none" stroke="${OTHER}" stroke-width="2"/>`));
+  damaged.forEach(([i, lv]) => {
+    const [x, y] = P[i];
+    s += `<g stroke="#e2603f" stroke-width="2.2" opacity=".9"><line x1="${x - 12}" y1="${y + 8}" x2="${x + 4}" y2="${y - 8}"/>${lv > 1 ? `<line x1="${x - 4}" y1="${y + 12}" x2="${x + 12}" y2="${y - 4}"/>` : ''}</g>`;
+  });
+  if (state === 'building') s += `<circle cx="${ox}" cy="${oy}" r="15" fill="#0c1117" opacity=".8"/><path d="M${ox} ${oy - 12} A12 12 0 1 1 ${ox - 11.4} ${oy + 3.7}" fill="none" stroke="#e2b85a" stroke-width="3" stroke-linecap="round"/>`;
+  if (state === 'stopped') s += `<rect x="${ox - 34}" y="${oy + R * 1.3}" width="68" height="18" rx="5" fill="#0c1117e6"/><text x="${ox}" y="${oy + R * 1.3 + 13}" font-size="11" font-weight="700" fill="#c3cad1" text-anchor="middle" font-family="system-ui,sans-serif">働きが止まる</text>`;
+  if (state === 'place' && invalid.length) s += `<rect x="8" y="${h - 26}" width="${w - 16}" height="20" rx="5" fill="#0c1117e6"/><text x="${w / 2}" y="${h - 12}" font-size="11" fill="#e2603f" text-anchor="middle" font-family="system-ui,sans-serif">1 マスが海に面していません</text>`;
+  return `<svg class="board" viewBox="0 0 ${w} ${h}">${s}</svg>`;
+}
+// 1. 建物ごと × 向き
+document.getElementById('kinds').innerHTML = KINDS.map(([kind, shape, name, note]) => {
+  const n = SHAPES[shape].rots;
+  const figs = Array.from({ length: n }, (_, k) => `<figure>${board({ kind, shape, k, sea: kind === 'shipyard' || kind === 'port_large' })}<figcaption>向き ${k + 1} / ${n}</figcaption></figure>`).join('');
+  return `<h3 style="font-size:14.5px;margin:18px 0 4px">${name} <span style="color:var(--muted);font-weight:400;font-size:13px">— ${SHAPES[shape].name}。${note}</span></h3><div class="grid">${figs}<figure>${board({ kind, shape, far: true })}<figcaption><b>引いたとき</b> (1 マス 22 px 未満): タイル 1 つ + マス数</figcaption></figure></div>`;
+}).join('');
+// 2. 状態
+const ST = [
+  [{ kind: 'factory', shape: 'pair', state: 'place' }, '<b>置くとき</b>: 形の影 (置ける)'],
+  [{ kind: 'shipyard', shape: 'pair', state: 'place', invalid: [0, 1] }, '<b>置けない</b>: 赤いマス + 理由'],
+  [{ kind: 'nuclear', shape: 'tri', state: 'building' }, '<b>建設中</b>: 薄く + 進み具合の輪'],
+  [{ kind: 'factory', shape: 'pair', state: 'stopped' }, '<b>1 マス支配された</b>: 全体が灰色 (働きが止まる)'],
+  [{ kind: 'fortress', shape: 'diamond', occupied: [1] }, '<b>大要塞</b>: 支配されたマスだけ灰色 (ふちは支配した国の色)'],
+  [{ kind: 'fortress', shape: 'diamond', damaged: [[0, 1], [2, 2]] }, '<b>壊れ度</b>: マスごとの斜線 (1 本 / 2 本)'],
+];
+document.getElementById('states').innerHTML = ST.map(([o, t]) => `<figure>${board(o)}<figcaption>${t}</figcaption></figure>`).join('');
+// 3. 研究所
+const tile = (key, edge, plate = '#141a22', extra = '') => `<svg class="board" viewBox="0 0 120 80"><polygon points="${hexPts(60, 40, 34)}" fill="#6b7a5a"/><rect x="46" y="26" width="28" height="28" rx="7" fill="${plate}" stroke="${edge}" stroke-width="1.8"/>${icon(key, 50, 30, 20, key === 'buildings/special_lab' ? '#c9a27a' : '#f4f1ea')}${extra}</svg>`;
+document.getElementById('labs').innerHTML = [
+  [tile('buildings/lab', NAT), '研究所 (1 マス)'],
+  [tile('buildings/lab', NAT, '#141a22', '<circle cx="74" cy="26" r="7" fill="#e9b44c" stroke="#0c1117"/><text x="74" y="30" font-size="10" font-weight="800" fill="#11151a" text-anchor="middle" font-family="system-ui,sans-serif">!</text>'), '維持が払えない'],
+  [tile('buildings/special_lab', '#8a4a46', '#0d0f13'), '特殊研究所を引いたとき (形も色も別)'],
+].map(([s, t]) => `<figure>${s}<figcaption>${t}</figcaption></figure>`).join('');
+</script>
+</body>
+</html>

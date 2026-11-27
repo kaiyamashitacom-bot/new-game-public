@@ -1,0 +1,92 @@
+{
+  "_src": "GAME_RULES 19 章 ③ 協約会議、STAGE4 S4-09、ideas/TOP5.md ③。開発部 (中身) 4 代目が写した (11/12)。決まりにない数は DQ37",
+  "sessionTicks": 8640,
+  "agenda": 3,
+  "_weight": "票の重さ = 人口 100 万人ごとに 1 + 工場 (軍需・民需・大型軍需) 10 ごとに 1。1 国 15% まで、コンピューターの国 0.5 倍、条約を破って 1 年の国 0.5 倍",
+  "peoplePerVote": 1000000,
+  "factoriesPerVote": 10,
+  "factoryKeys": [
+    "armsFactory",
+    "civFactory",
+    "bigArmsFactory"
+  ],
+  "capShare": 0.15,
+  "aiMul": 0.5,
+  "pass": 0.5,
+  "passOutsider": 0.4,
+  "maxMotionsPerCountry": 3,
+  "kinds": {
+    "sanction": {
+      "name": "軽い制裁",
+      "days": 365
+    },
+    "disarm": {
+      "name": "軍縮の取り決め",
+      "days": 365
+    },
+    "ceasefire": {
+      "name": "停戦の呼びかけ",
+      "days": 0
+    },
+    "recognize": {
+      "name": "新しい国の承認",
+      "days": 0
+    },
+    "wmdReduce": {
+      "name": "灰燼弾を減らす約束",
+      "days": 365
+    },
+    "sanction2": {
+      "name": "経済の制裁",
+      "days": 365
+    },
+    "sanction3": {
+      "name": "全面の制裁",
+      "days": 365
+    },
+    "expel": {
+      "name": "除名",
+      "days": 0
+    },
+    "join": {
+      "name": "加盟の申請",
+      "days": 0
+    },
+    "aggression": {
+      "name": "侵略の認定",
+      "days": 365
+    },
+    "unblock": {
+      "name": "封鎖の解除",
+      "days": 0
+    }
+  },
+  "recognizeRelation": 10000,
+  "recognizeProtectTicks": 8640,
+  "ceasefireRefuseTension": 2000,
+  "ceasefireRefuseRelation": -10000,
+  "sanctionBreakRelation": -20000,
+  "_ai": "コンピューターの国の票 (運なし): 賛成の点が 10 を超えたら賛成、−10 より下なら反対、ほかは棄権",
+  "aiYes": 10,
+  "aiNo": -10,
+  "_league": "設計書 STAGE6 2 章 協約連盟 (S6-02、11/16 ユーザー「協約連盟に」)。協約会議を広げた。会期は「総会」",
+  "leaveNoticeDays": 180,
+  "leaveRelation": -5,
+  "joinPass": 0.5,
+  "expelPass": 0.667,
+  "expelBanDays": 720,
+  "duesShare": 0.01,
+  "duesMin": 1,
+  "emergencyDays": 30,
+  "aggressionPass": 0.5,
+  "surprisePass": 0.4,
+  "joinWarDays": 60,
+  "joinWarRelation": 10,
+  "fundPerDay": 200,
+  "sanction3Pass": 0.667,
+  "sanction3StabilityPerDay": -0.05,
+  "breachGraceDays": 30,
+  "_aiLeague": "侵略の認定の票 = 被害国との関係 − 侵略した国との関係 + 慎重さ × 2。参戦 = 同盟好き 6 以上・被害国と関係 50 以上・自分が戦争していない",
+  "aiJoinAlliance": 6,
+  "aiJoinRelation": 50
+}

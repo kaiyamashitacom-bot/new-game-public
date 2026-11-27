@@ -1,0 +1,252 @@
+{
+  "_src": "GAME_RULES 8 章「自分だけの兵器を設計する」、STAGE2 S2-21。段 → 数値の換算 (RC-26)。設計点 = 節の段 1/2/3 で 30/40/50 (1 段 = 1 点)。どの項目も最低 1 段、合計は設計点の 25% 以上。生産点 = 土台 × (1 + 0.06 × 段の合計)。重さ = 装甲 × 3 + 火力 × 2 + ほか × 1、上限を超える設計はできない。重さが上限の半分を超えると速さが下がる (上限で −30%)。試作 30 日、種類ごとに 5 つまで。per = 1 段ごとの数値の差 (陸の数は 1000 倍しない元の単位、海・空は sea / air の数)。中身 2b のおすすめ",
+  "pointsByTier": [30, 40, 50],
+  "weightLimitByTier": [45, 60, 75],
+  "minShareOfPoints": 0.25,
+  "productionPerStep": 0.06,
+  "prototypeDays": 30,
+  "maxPerType": 5,
+  "maxStep": 10,
+  "defaultCap": 8,
+  "speedLossAtLimit": 0.3,
+  "ironPerHeavyStep": 0.04,
+  "rubberPerEngineStep": 0.05,
+  "oilPerEngineSteps": 4,
+  "classes": {
+    "vehicle": {
+      "units": [
+        "lightTank",
+        "mediumTank",
+        "heavyTank",
+        "assaultGun",
+        "tankDestroyer",
+        "armoredCar",
+        "spArtillery",
+        "mechanized",
+        "motorized",
+        "mbt",
+        "armoredInfantry"
+      ],
+      "items": {
+        "firepower": {
+          "weight": 2,
+          "heavy": true,
+          "per": {
+            "soft": 1,
+            "hard": 1,
+            "piercing": 1
+          }
+        },
+        "armor": {
+          "weight": 3,
+          "heavy": true,
+          "per": {
+            "armor": 1,
+            "defense": 1
+          }
+        },
+        "engine": {
+          "weight": 1,
+          "engine": true,
+          "per": {
+            "speed": 0.08,
+            "breakthrough": 1.5
+          }
+        },
+        "reliability": {
+          "weight": 1,
+          "per": {
+            "oilPerDay": -0.1,
+            "defense": 0.5
+          }
+        }
+      }
+    },
+    "infantry": {
+      "units": [
+        "infantry",
+        "mountain",
+        "cavalry",
+        "airborne",
+        "engineer",
+        "artillery",
+        "antiTank",
+        "antiAir"
+      ],
+      "items": {
+        "rifles": {
+          "weight": 2,
+          "heavy": true,
+          "per": {
+            "soft": 0.6
+          }
+        },
+        "antiTank": {
+          "weight": 2,
+          "heavy": true,
+          "per": {
+            "hard": 0.6,
+            "piercing": 0.6
+          }
+        },
+        "lightness": {
+          "weight": 1,
+          "per": {
+            "speed": 0.03,
+            "defense": 0.6,
+            "mountainBonus": 0.02
+          }
+        }
+      }
+    },
+    "ship": {
+      "units": [
+        "destroyer",
+        "lightCruiser",
+        "heavyCruiser",
+        "battleship",
+        "carrier",
+        "submarine",
+        "convoy",
+        "minesweeper",
+        "missileDestroyer"
+      ],
+      "items": {
+        "mainGun": {
+          "weight": 2,
+          "heavy": true,
+          "per": {
+            "antiShip": 1.5
+          }
+        },
+        "armor": {
+          "weight": 3,
+          "heavy": true,
+          "per": {
+            "armor": 1,
+            "defense": 6
+          }
+        },
+        "engine": {
+          "weight": 1,
+          "engine": true,
+          "per": {
+            "speed": 1.5
+          }
+        },
+        "range": {
+          "weight": 1,
+          "per": {
+            "range": 30
+          }
+        },
+        "antiAir": {
+          "weight": 1,
+          "per": {
+            "antiAir": 1
+          }
+        },
+        "stealth": {
+          "weight": 1,
+          "per": {
+            "stealth": 1.5
+          },
+          "only": ["submarine"]
+        }
+      }
+    },
+    "plane": {
+      "units": [
+        "fighter",
+        "tacBomber",
+        "heavyBomber",
+        "carrierAir",
+        "transportAir",
+        "reconAir",
+        "jetFighter",
+        "jetBomber",
+        "rotorAttack",
+        "rotorTransport"
+      ],
+      "items": {
+        "airWeapons": {
+          "weight": 2,
+          "heavy": true,
+          "per": {
+            "airAttack": 1.5
+          }
+        },
+        "groundWeapons": {
+          "weight": 2,
+          "heavy": true,
+          "per": {
+            "ground": 1.2,
+            "naval": 1.2
+          }
+        },
+        "speed": {
+          "weight": 1,
+          "engine": true,
+          "per": {
+            "airAttack": 0.5,
+            "defense": 0.5
+          }
+        },
+        "range": {
+          "weight": 1,
+          "per": {
+            "range": 3
+          }
+        },
+        "protection": {
+          "weight": 1,
+          "per": {
+            "defense": 1.5
+          }
+        }
+      }
+    }
+  },
+  "branchCaps": {
+    "heavy": {
+      "armor": 10,
+      "engine": 6
+    },
+    "assault": {
+      "armor": 8,
+      "firepower": 10,
+      "engine": 6
+    },
+    "destroyer": {
+      "firepower": 10,
+      "armor": 8
+    },
+    "carrier": {
+      "antiAir": 10
+    },
+    "bigGun": {
+      "mainGun": 10,
+      "armor": 10
+    },
+    "raider": {
+      "stealth": 10,
+      "range": 10
+    },
+    "interceptor": {
+      "airWeapons": 10
+    },
+    "longRange": {
+      "range": 10
+    },
+    "twin": {
+      "range": 10,
+      "groundWeapons": 10
+    }
+  },
+  "refit": {
+    "costShare": 0.5,
+    "sameLine": 0.1,
+    "otherLine": 0.25,
+    "floorExp": 100
+  }
+}

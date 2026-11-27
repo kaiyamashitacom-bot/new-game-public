@@ -1,0 +1,52 @@
+{
+  "_src": "GAME_RULES 16 章 (20:11 ユーザーの決定、設計部の数)。段 4 つの経験の境・倍率 (S と T に)・結束の上限、経験の増え方、補充の薄まり、訓練",
+  "ranks": [
+    {
+      "key": "recruit",
+      "name": "新兵",
+      "from": 0,
+      "mul": 0.9,
+      "orgCap": 90
+    },
+    {
+      "key": "regular",
+      "name": "正規",
+      "from": 200,
+      "mul": 1.0,
+      "orgCap": 100
+    },
+    {
+      "key": "veteran",
+      "name": "熟練",
+      "from": 500,
+      "mul": 1.1,
+      "orgCap": 105
+    },
+    {
+      "key": "elite",
+      "name": "精鋭",
+      "from": 800,
+      "mul": 1.2,
+      "orgCap": 110
+    }
+  ],
+  "max": 1000,
+  "startExp": 300,
+  "producedExp": 100,
+  "frontPerTick": 1,
+  "win": 20,
+  "lose": 5,
+  "replenishExp": 100,
+  "train": {
+    "trainingGround": 5,
+    "cityTown": 2,
+    "width": 12,
+    "maxExp": 499,
+    "costPerDay": {
+      "money": 3,
+      "ammo": 1
+    }
+  },
+  "frontEveryTicks": 4,
+  "_frontEveryTicks": "22:29: 前の列 +0.25/刻み = 4 刻みごとに +1 (刻みの番号が 4 で割り切れる刻み)"
+}

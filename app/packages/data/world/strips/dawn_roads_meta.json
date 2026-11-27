@@ -1,0 +1,122 @@
+{
+  "note": "はじめの道路・鉄道 (本土の roads.bin.gz と同じ形・同じ決まり)。帯ごとに dawn_N_roads.bin.gz: 2 層 (roads・rails) × 100 × 500 バイト、並びは 行 × 100 + 帯の中の列。下 6 ビット = その向きの辺に道。帯の境目をまたぐ辺は、両側の帯に反対向きの印がある (となりの帯がまだないあいだは、片側だけの印になる)",
+  "layers": ["roads", "rails"],
+  "totals": {
+    "roadEdges": 37,
+    "railEdges": 0
+  },
+  "nations": [
+    {
+      "id": 25,
+      "name": "オルセン古王国",
+      "sites": 3,
+      "linkedToCapital": 3,
+      "railEdges": 0,
+      "roadEdges": 22,
+      "separateNets": []
+    },
+    {
+      "id": 26,
+      "name": "ティラナ首長国",
+      "sites": 3,
+      "linkedToCapital": 3,
+      "railEdges": 0,
+      "roadEdges": 15,
+      "separateNets": []
+    }
+  ],
+  "routes": [
+    {
+      "nation": 25,
+      "kind": "road",
+      "from": "フロダール",
+      "to": "ヴァーリ",
+      "edges": 7
+    },
+    {
+      "nation": 25,
+      "kind": "road",
+      "from": "スカルヘイム",
+      "to": "(195, 100)",
+      "edges": 4
+    },
+    {
+      "nation": 25,
+      "kind": "building",
+      "from": "armsFactory",
+      "to": "ヴァーリ",
+      "edges": 1
+    },
+    {
+      "nation": 25,
+      "kind": "building",
+      "from": "civFactory",
+      "to": "ヴァーリ",
+      "edges": 1
+    },
+    {
+      "nation": 25,
+      "kind": "building",
+      "from": "extractor",
+      "to": "(196, 97)",
+      "edges": 3
+    },
+    {
+      "nation": 25,
+      "kind": "building",
+      "from": "extractor",
+      "to": "(195, 96)",
+      "edges": 3
+    },
+    {
+      "nation": 25,
+      "kind": "building",
+      "from": "extractor",
+      "to": "(194, 93)",
+      "edges": 3
+    },
+    {
+      "nation": 26,
+      "kind": "road",
+      "from": "ラナムン",
+      "to": "サマル",
+      "edges": 4
+    },
+    {
+      "nation": 26,
+      "kind": "road",
+      "from": "プルラン",
+      "to": "(222, 337)",
+      "edges": 5
+    },
+    {
+      "nation": 26,
+      "kind": "building",
+      "from": "lab",
+      "to": "サマル",
+      "edges": 1
+    },
+    {
+      "nation": 26,
+      "kind": "building",
+      "from": "workshop",
+      "to": "サマル",
+      "edges": 1
+    },
+    {
+      "nation": 26,
+      "kind": "building",
+      "from": "powerThermal",
+      "to": "サマル",
+      "edges": 1
+    },
+    {
+      "nation": 26,
+      "kind": "building",
+      "from": "extractor",
+      "to": "(223, 338)",
+      "edges": 3
+    }
+  ],
+  "problems": []
+}

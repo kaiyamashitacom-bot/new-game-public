@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>段階 4 外交の画面 案</title>
+<!-- 見た目部の見本 (2026-11-11)。段階 4 (外交) の画面の見た目の案。design/STAGE4.md の S4-02・05・08・09・10・13、GAME_RULES 9 章・19 章 ③④。
+     枠は iPhone 16 の横向き 852×393 (CSS px) を等倍。安全な余白は CSS 変数 --sa-t / --sa-r / --sa-b / --sa-l (本物では env(safe-area-inset-*))。
+     外の素材は使っていない (字は端末の字、紋章は art/icons/icons.js、顔は art/icons/faces.js、地図は img/land_world_new.png)。
+     国・人・数はすべて架空。相場のパネルは market.html にあるので描かない。 -->
+<style>
+:root {
+  /* STYLE 2-1 (画面) */
+  --bg:#0e131a; --panel:#151c25; --panel-a:#151c25ee; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; --danger:#c4483e; --edge:#0c1117;
+  /* STYLE 2-5 (味方と敵) */
+  --self:#e2b85a;      /* 自国 (会議の自分の小札のふち) */
+  --ally:#6fb4ff;      /* 同盟 */
+  --war:#e2603f;       /* 戦争 */
+  --sel:#ffffff;       /* 選んだ物 (選んだ国の行・講和で選んだマス) */
+  /* 関係の値 (頼みの値) */
+  --rel-good:#77b779;  /* +30 以上 */
+  --rel-mid:#8d99a6;   /* −29〜+29 */
+  --rel-bad:#e2603f;   /* −30 以下 */
+  /* ここで足した色 (段階 4) */
+  --track:#0b0f14;     /* 横棒の下地 (landscape.html の .meter と同じ) */
+  --raise:#1b222c;     /* 一段上の面: 条項カード・会議の札・顔の背景 (STYLE 12 の顔の背景と同じ値) */
+  --vote-none:#3a4656; /* 会議の票の「未定・棄権」 */
+  --dmz:#f4f1ea;       /* 非武装の帯の斜線 (兵力のバーの白と同じ値) */
+  --reason:#ff9a8a;    /* 断られる理由・作れない・未払いの 1 行 (STYLE 4 の陥落しかけの首都と同じ値) */
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; letter-spacing: .02em; }
+h2 { font-size: 17px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+p, li { color: var(--muted); }
+p.lead { margin: 2px 0 12px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin: 10px 0 0; }
+nav a { color: var(--text); text-decoration:none; border:1px solid var(--line); background:var(--panel); padding:4px 12px; border-radius:999px; font-size:13px; }
+ul.notes { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; max-width: 980px; }
+ul.notes li { margin: 3px 0; }
+ul.notes b { color: var(--text); font-weight: 600; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+.wrap { overflow-x: auto; padding-bottom: 4px; }
+table.rules { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 1100px; }
+table.rules th, table.rules td { border-top: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+table.rules th { color: var(--muted); font-weight: 400; }
+table.rules td:first-child { white-space: nowrap; }
+.sw { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:6px; border:1px solid var(--edge); }
+
+/* ---------- 端末の枠 (見本の飾り。本物の画面には入れない) ---------- */
+.dev { display:inline-block; padding: 9px; background: var(--edge); border: 1px solid var(--line); border-radius: 64px; }
+.scr { position: relative; width: 852px; height: 393px; border-radius: 55px; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 13px/1.4 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --sa-t: 0px; --sa-r: 59px; --sa-b: 21px; --sa-l: 59px; }
+.scr .mapimg { position: absolute; left: 0; top: 0; width: 852px; height: 393px; display: block; }
+.scr svg.ov { position: absolute; left: 0; top: 0; width: 852px; height: 393px; pointer-events: none; }
+.island { position: absolute; left: 11px; top: 133px; width: 37px; height: 126px; background: #0b0f14; border-radius: 20px; z-index: 50; }
+.homebar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 180px; height: 5px; border-radius: 3px; background: var(--text); opacity: .7; z-index: 50; }
+
+/* ---------- ここから画面の部品 (app.css に入れる形) ---------- */
+.scr button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0; cursor: pointer; position: relative; }
+.scr button:disabled { opacity: .45; cursor: default; }
+.scr button.primary { background: var(--accent); color: var(--edge); border-color: var(--accent); font-weight: 700; }
+.scr button.atk { border-color: var(--danger); color: #f0a49a; }
+.scr .num { font-variant-numeric: tabular-nums; }
+.scr .mut { color: var(--muted); font-weight: 400; }
+.scr .hit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.scr .sp { flex: 1; }
+.scr svg { display: block; }
+
+/* 上の帯 (landscape.html と同じ) */
+.tb { position: absolute; left: 0; right: 0; top: 0; height: 44px; padding: 0 var(--sa-r) 0 var(--sa-l); display: flex; align-items: center; gap: 10px;
+  background: var(--panel-a); border-bottom: 1px solid var(--line); z-index: 10; white-space: nowrap; font-size: 12px; }
+.tb .fl { width: 18px; height: 12px; flex: none; }
+.tb .date { font-size: 13px; font-weight: 600; }
+.speed { display: inline-flex; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); flex: none; }
+.speed button { width: 44px; height: 30px; border: 0; border-radius: 0; background: transparent; font-size: 12px; }
+.speed button + button { border-left: 1px solid var(--line); }
+.speed button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.tb .dip { height: 32px; padding: 0 12px; font-size: 12px; font-weight: 600; }
+.tb .dip.on { border-color: var(--accent); color: var(--accent); }
+.badge { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 6px; border-radius: 8px; background: var(--accent); color: var(--edge); font-size: 10px; font-weight: 700; }
+
+/* 旗・顔 */
+.fl { display: inline-block; flex: none; border: 1px solid var(--edge); border-radius: 2px; overflow: hidden; line-height: 0; }
+.fl svg { width: 100%; height: 100%; }
+.fc { display: inline-block; flex: none; border-radius: 50%; overflow: hidden; background: var(--raise); line-height: 0; }
+.fc svg { width: 100%; height: 100%; }
+
+/* 関係の横棒 (48×6。真ん中が 0) */
+.rel { position: relative; display: inline-block; width: 48px; height: 6px; background: var(--track); border: 1px solid var(--line); border-radius: 3px; flex: none; }
+.rel i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.rel::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+.rel.w { width: 120px; }
+.relv { font-size: 11.5px; font-weight: 700; min-width: 28px; text-align: right; }
+
+/* 状態の札 */
+.tag { display: inline-block; flex: none; font-size: 10.5px; line-height: 16px; height: 18px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; font-weight: 600; }
+.tag.war { background: var(--war); border-color: var(--war); color: var(--edge); }
+.tag.ally { background: var(--ally); border-color: var(--ally); color: var(--edge); }
+.tag.truce { border-color: var(--war); color: var(--war); }
+.tag.nap { border-color: var(--ally); color: var(--ally); }
+.tag.hum { border-color: var(--muted); color: var(--text); font-weight: 400; padding: 0 4px; }
+
+/* 外交の画面 (全面の 1 枚。上の帯の下から下まで) */
+.sheet { position: absolute; top: 44px; left: 0; right: 0; bottom: 0; padding: 0 var(--sa-r) var(--sa-b) var(--sa-l); background: var(--bg); display: flex; flex-direction: column; z-index: 9; }
+.sh-h { flex: none; height: 44px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tabs { display: flex; height: 44px; }
+.tabs button { min-width: 64px; padding: 0 12px; height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; border-bottom: 2px solid transparent; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.sh-h .info { font-size: 11.5px; color: var(--muted); }
+.sh-h .info b { color: var(--text); font-weight: 600; }
+.x { width: 44px; height: 44px; border: 0 !important; background: transparent !important; font-size: 20px !important; line-height: 1; flex: none; }
+.sh-b { flex: 1; min-height: 0; display: flex; }
+
+/* 1. 国の一覧と選んだ国 */
+.clist { width: 300px; flex: none; overflow: auto; border-right: 1px solid var(--line); }
+.crow { display: grid; grid-template-columns: 24px 1fr 48px 30px 44px; gap: 0 7px; align-items: center; width: 100%; height: 44px; padding: 0 8px 0 6px; text-align: left;
+  border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: transparent !important; font-size: 12.5px !important; }
+.crow .fl { width: 24px; height: 16px; }
+.crow .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.crow .nm .tag { margin-left: 4px; vertical-align: 1px; }
+.crow .tag:not(.hum) { justify-self: end; }
+.crow.on { background: var(--panel) !important; box-shadow: inset 2px 0 0 var(--sel); }
+.cdet { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 8px 0 0 12px; }
+.chead { flex: none; display: grid; grid-template-columns: 48px 1fr auto; gap: 0 10px; align-items: center; }
+.chead .fc { width: 48px; height: 48px; }
+.chead h4 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.chead h4 .fl { width: 24px; height: 16px; }
+.chead .sub { font-size: 11.5px; color: var(--muted); }
+.chead .rl { display: flex; align-items: center; gap: 6px; font-size: 11.5px; margin-top: 2px; }
+.chead .cnt { font-size: 11px; color: var(--muted); text-align: right; align-self: start; }
+.sec { font-size: 10.5px; color: var(--muted); margin: 8px 0 2px; letter-spacing: .04em; }
+.trs { flex: 1; min-height: 0; overflow: auto; }
+.tr { display: grid; grid-template-columns: 1fr auto auto; gap: 0 10px; align-items: center; min-height: 32px; border-top: 1px solid var(--line); font-size: 12px; }
+.tr .cl { font-size: 10.5px; color: var(--muted); }
+.ok { color: var(--rel-good); font-weight: 600; font-size: 11.5px; }
+.ng { color: var(--reason); font-weight: 600; font-size: 11.5px; }
+.pgrid { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 6px 0 0; }
+.pgrid button { height: 44px; font-size: 12px; font-weight: 600; }
+.why { flex: none; font-size: 10.5px; color: var(--muted); padding: 4px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 2. 届いた提案の札 */
+.pstack { position: absolute; top: 52px; left: 186px; width: 480px; z-index: 20; display: flex; flex-direction: column; gap: 6px; }
+.pcard { width: 480px; background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; z-index: 20; padding: 10px 12px 10px; }
+.pc-h { display: grid; grid-template-columns: auto 40px 1fr auto; gap: 0 10px; align-items: center; }
+.pc-h .fl { width: 36px; height: 24px; }
+.pc-h .fc { width: 40px; height: 40px; }
+.pc-h b { font-size: 14px; }
+.pc-h .sub { font-size: 11px; color: var(--muted); }
+.pc-h .lim { font-size: 11px; color: var(--muted); text-align: right; line-height: 1.35; }
+.pc-h .lim b { font-size: 12px; color: var(--text); display: block; }
+.pc-cl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 8px; border-radius: 6px; background: var(--raise); border: 1px solid var(--line); font-size: 11.5px; }
+.chip .mut { font-size: 10.5px; }
+.pc-b { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
+.pc-b button { height: 44px; font-weight: 600; }
+.pmore { width: 480px; height: 44px; display: flex !important; align-items: center; gap: 8px; padding: 0 12px !important; background: var(--panel-a) !important; font-size: 12px !important; text-align: left; white-space: nowrap; overflow: hidden; }
+.pmore > *:not(.sp) { flex: none; }
+.pmore .fl { width: 24px; height: 16px; }
+
+/* 右のパネル (landscape.html と同じ) */
+.side { position: absolute; top: 44px; right: 0; bottom: 0; width: calc(261px + var(--sa-r)); padding: 0 var(--sa-r) var(--sa-b) 0;
+  display: flex; flex-direction: column; background: var(--panel-a); border-left: 1px solid var(--line); z-index: 9; }
+.ph { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding-left: 12px; border-bottom: 1px solid var(--line); }
+.ph h4 { margin: 0; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph .fl { width: 24px; height: 16px; }
+.ph .ib { width: 44px; height: 44px; border: 0; background: transparent; font-size: 11px; color: var(--muted); flex: none; margin-left: auto; }
+.ph .ib + .x { margin-left: 0; }
+.ph .x { margin-left: auto; }
+.pb { flex: 1; overflow: auto; padding: 6px 12px 6px; min-height: 0; }
+.pf { flex: none; display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); }
+.pf button { flex: 1; height: 44px; font-weight: 600; }
+
+/* 3. 講和 */
+.vband { flex: none; padding: 7px 12px 8px; border-bottom: 1px solid var(--line); font-size: 11.5px; }
+.vband .l { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.vband .l b { font-size: 15px; }
+.vband .l .rest { margin-left: auto; font-weight: 700; color: var(--accent); }
+.vmeter { position: relative; height: 8px; margin-top: 5px; background: var(--track); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.vmeter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.ccard { display: grid; grid-template-columns: 1fr auto 32px; gap: 0 6px; align-items: center; min-height: 44px; padding: 4px 0 4px 8px; margin-bottom: 4px; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; }
+.ccard .t { font-size: 12.5px; font-weight: 600; }
+.ccard .d { font-size: 10.5px; color: var(--muted); display: block; }
+.ccard .w { font-size: 13px; font-weight: 700; }
+.ccard .rm { width: 32px; height: 36px; border: 0 !important; background: transparent !important; color: var(--muted); font-size: 16px !important; }
+.ccard .rm::after { content: ""; position: absolute; inset: -4px -6px -4px -6px; }
+.addl { display: flex; flex-wrap: wrap; gap: 6px; }
+.addl button { height: 44px; padding: 0 10px; font-size: 11.5px; line-height: 1.25; text-align: left; }
+.addl button .mut { display: block; font-size: 10px; }
+.mapchip { position: absolute; left: calc(var(--sa-l) + 8px); top: 52px; background: var(--panel-a); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: 11.5px; z-index: 8; line-height: 1.45; }
+.mapchip .mut { font-size: 10.5px; display: block; }
+.mbtns { position: absolute; left: calc(var(--sa-l) + 8px); bottom: calc(var(--sa-b) + 8px); display: flex; gap: 8px; z-index: 8; }
+.mbtns button { height: 44px; padding: 0 12px; background: var(--panel-a); font-size: 12px; font-weight: 600; }
+.mbtns button.on { border-color: var(--sel); }
+
+/* 4. チャット */
+.rooms { flex: none; display: grid; grid-template-columns: 1fr 1.25fr 1fr; border-bottom: 1px solid var(--line); }
+.rooms button { height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; border-bottom: 2px solid transparent; white-space: nowrap; }
+.rooms button.on { color: var(--text); border-bottom-color: var(--accent); }
+.rooms .badge { margin-left: 4px; }
+.msg { display: grid; grid-template-columns: 32px 1fr; gap: 0 8px; margin: 6px 0 8px; }
+.msg .fc { width: 32px; height: 32px; }
+.msg > div { min-width: 0; }
+.msg .who { overflow: hidden; font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.msg .who b { color: var(--text); font-weight: 600; }
+.msg .who .fl { width: 15px; height: 10px; }
+.msg .tx { font-size: 12.5px; line-height: 1.5; background: var(--raise); border: 1px solid var(--line); border-radius: 2px 8px 8px 8px; padding: 4px 8px; margin-top: 2px; }
+.msg.me { grid-template-columns: 1fr; margin-left: 32px; }
+.msg.me .who { justify-content: flex-end; }
+.msg.me .tx { border-radius: 8px 2px 8px 8px; border-color: #3a3424; background: #1f1d18; }
+.msg.del .tx { background: transparent; border-style: dashed; color: var(--muted); font-size: 11.5px; }
+.day { text-align: center; font-size: 10.5px; color: var(--muted); margin: 4px 0; }
+.cin { flex: none; display: grid; grid-template-columns: 1fr 56px; gap: 6px; padding: 6px 12px 0; border-top: 1px solid var(--line); }
+.cin .fld { height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--track); color: var(--muted); font-size: 12px; display: flex; align-items: center; padding: 0 10px; }
+.cin button { height: 44px; font-weight: 700; }
+.cmeta { flex: none; display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); padding: 2px 12px 4px; }
+
+/* 5. 協約会議 */
+.cgrid { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px 0 0; min-height: 0; }
+.ag { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 0; }
+.ag .k { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--muted); }
+.ag h5 { margin: 3px 0 2px; font-size: 13px; line-height: 1.35; }
+.ag .ef { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+.vbar { position: relative; display: flex; height: 10px; margin: 7px 0 3px; border-radius: 3px; overflow: hidden; background: var(--vote-none); }
+.vbar i { display: block; height: 100%; }
+.vbar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text); }
+.vnum { display: flex; gap: 8px; font-size: 10.5px; white-space: nowrap; }
+.vnum .y { color: var(--rel-good); } .vnum .n { color: var(--war); }
+.fore { font-size: 11px; font-weight: 700; margin-left: auto; }
+.vg { display: grid; grid-template-columns: 30px 1fr; gap: 3px 6px; margin-top: 6px; font-size: 10.5px; color: var(--muted); align-items: start; }
+.nch { display: flex; flex-wrap: wrap; gap: 3px; padding-top: 2px; }
+.nch i { display: block; width: 16px; height: 11px; border-radius: 2px; border: 1px solid var(--edge); }
+.nch i.h { outline: 1px solid var(--text); outline-offset: 0; }
+.nch i.me { outline: 2px solid var(--self); outline-offset: 0; }
+.myv { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 6px; }
+.myv button { height: 44px; font-size: 12px; font-weight: 600; }
+.myv button.on { border-color: var(--rel-good); color: var(--rel-good); }
+.myv button.on.no { border-color: var(--war); color: var(--war); }
+
+/* 6. 図面 */
+.wl { width: 290px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); padding-right: 10px; min-height: 0; }
+.wr { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-left: 10px; min-height: 0; }
+.wlist { flex: 1; overflow: auto; min-height: 0; }
+.mrow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; min-height: 50px; padding: 4px 0; border-top: 1px solid var(--line); }
+.mrow .t { font-size: 12.5px; font-weight: 600; }
+.mrow .t .mut { font-size: 10.5px; margin-left: 4px; }
+.mrow .d { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+.mrow .d b { color: var(--text); font-weight: 600; }
+.mrow button { height: 44px; padding: 0 12px; font-size: 12px; font-weight: 600; }
+.mrow.bought { opacity: .6; }
+.wadd { flex: none; height: 44px; margin-top: 6px; font-size: 12px !important; font-weight: 600; }
+.whd, .wrow { display: grid; grid-template-columns: 1fr 34px 34px 34px 34px 92px 56px; gap: 0 4px; align-items: center; }
+.whd { flex: none; height: 24px; font-size: 10.5px; color: var(--muted); }
+.whd span, .wrow .v { text-align: center; }
+.wrow { min-height: 52px; padding: 4px 0; border-top: 1px solid var(--line); }
+.wrow .t { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wrow .d { font-size: 10.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.wrow .d .fl { width: 15px; height: 10px; }
+.wrow .v { font-size: 13px; font-weight: 700; }
+.wrow .pr { font-size: 12px; font-weight: 700; text-align: right; line-height: 1.3; }
+.wrow .pr .mut { display: block; font-size: 10px; }
+.wrow .trial { grid-column: 2 / 6; height: 44px; font-size: 11px !important; color: var(--muted) !important; }
+.wrow .wait { grid-column: 2 / 6; text-align: center; font-size: 11px; color: var(--muted); }
+.wrow button.buy { height: 44px; font-size: 12px; font-weight: 700; }
+.wrow .warn { grid-column: 1 / -1; font-size: 10.5px; color: var(--reason); margin-top: -2px; }
+</style>
+</head>
+<body>
+<main>
+<h1>段階 4 外交の画面: 案</h1>
+<p class="lead">見た目部 (2026-11-11)。STAGE4 の S4-02 (提案)・S4-05 (講和)・S4-08 (チャット)・S4-09 (協約会議)・S4-10 (図面の売り買い)・S4-13 (画面: 外交) の見た目の案。枠は iPhone 16 の横向き 852×393 を等倍、左の黒い形が切り欠き。安全な余白は 左右 59・下 21、上の帯 44、右のパネル 261 (landscape.html と同じ)。国・人・数はすべて架空。相場は <code>market.html</code>。</p>
+<nav>
+  <a href="#s1">1. 外交の画面</a><a href="#s2">2. 届いた提案</a><a href="#s3">3. 講和の条項</a><a href="#s4">4. チャット</a><a href="#s5">5. 協約会議</a><a href="#s6">6. 図面の売り買い</a><a href="#colors">7. 色</a><a href="landscape.html">横向きの配置</a><a href="market.html">相場</a>
+</nav>
+
+<h2 id="s1">1. 外交の画面 — 国の一覧と選んだ国</h2>
+<div class="wrap"><div class="dev"><div class="scr" id="s-1"></div></div></div>
+<ul class="notes">
+  <li><b>全面の 1 枚</b>: 上の帯 (44) の下から画面の下まで。中身は左右 59・下 21 の内側 (734×328)。見出し 44 に 4 つの札 <b>国 / 会議 / 図面 / 相場</b> (64 以上 × 44、選んだ札は下に金の 2 px) と閉じる (44×44)。上の帯の「外交」ボタンに届いた提案の数。</li>
+  <li><b>国の一覧</b>は幅 300、1 行 44: 旗 24×16・国名 (12.5 px、人の国は「人」の札)・関係の横棒 48×6 (真ん中が 0、右へ +、左へ −、+30 以上は緑・−30 以下は赤・あいだは灰) と数・状態の札。並びは 戦争 → 停戦 → 同盟 → 不可侵 → 平和、同じ中は関係の高い順。選んだ行は白い 2 px を左に。</li>
+  <li><b>状態の札</b> (高さ 18・字 10.5): 戦争 = 赤の塗り、同盟 = 青の塗り、停戦 = 赤のふち、不可侵 = 青のふち、平和 = 灰のふち。塗りは「いま戦う / 一緒に戦う」の強い 2 つだけ。</li>
+  <li><b>選んだ国</b>: 顔 48 (丸く切り抜く、背景 <code>#1b222c</code>)・旗 24×16・政治の仕組みと指導者名・関係の横棒 120・「提案中 n / 3」(S4-02)。その下に <b>結んだ条約</b> の行 (条約名・条項の要約・残りの期間・守っているか / 未払い。国の帳簿の「条約」の欄と同じ中身)。</li>
+  <li><b>提案のボタン</b> 5 列 × 2 段・各 44 高: 同盟・不可侵・通行権・貿易・技術の譲渡 / 停戦・講和・図面・チャット・宣戦布告 (赤のふち)。押すとひな形 (S4-02) の条項カードが入った提案の 1 枚が開く。出せない物は薄くして、理由を下の 1 行にそのまま書く。チャットは人の国にだけ出す。</li>
+</ul>
+
+<h2 id="s2">2. 提案が届いたとき — 画面の上の札</h2>
+<div class="wrap"><div class="dev"><div class="scr" id="s-2"></div></div></div>
+<ul class="notes">
+  <li><b>札</b>: 幅 480・上の帯の 8 下・左右の安全な余白の真ん中。金のふち 1 px (自分に答えを求める物)。旗 36×24 と顔 40 (丸)・「○○ から △△ の提案」(14 px)・指導者名と関係・右に期限 (ゲームの暦と現実の時間の 2 つ)。</li>
+  <li><b>条項</b>は小札 (高さ 26 以上) で全部ならべる。ひな形の名前 (同盟) と中身の条項 (同盟の約束・通行の許可) の両方が読める。</li>
+  <li><b>ボタン</b> 3 つ・高さ 44: 断る / 中身を見る / 受ける (金)。「中身を見る」は 3 の講和と同じ形の 1 枚を読むだけで開く (条項の足し引きで「返す提案」にもできる)。</li>
+  <li>2 件め以降は札の下に 1 行 44 の「ほか n 件」にまとめ、画面を埋めない (1 か国から同時に 3 つまで)。地図はそのまま動き、時間も止めない。返事がないと留守の指示で答え、それもなければ断る。</li>
+</ul>
+
+<h2 id="s3">3. 講和の条項 — 戦勝の点と、条項を足していく形</h2>
+<div class="wrap"><div class="dev"><div class="scr" id="s-3"></div></div></div>
+<ul class="notes">
+  <li><b>右のパネル</b> (中身 261) で組み、地図は左に出したまま (領土・非武装の帯は地図でマスを選ぶ)。見出し 44 に相手の旗と「講和 — 国名」。</li>
+  <li><b>戦勝の点の帯</b> (高さ 約 52): 「戦勝の点 98 / 使った重さ 79」と <b>残り 19</b> (金)、横棒 (使った分が金)。押すと内訳 (都市 20・首都 50・マス 1・艦 生産点 ÷ 500・師団 3、取られた分を引く)。</li>
+  <li><b>条項カード</b> (高さ 44 以上・背景 <code>#1b222c</code>): 条項名・中身の 1 行・右に重さ・外す ×。領土のカードは選んだマスの数と都市の数。占領中のマスは初めから選ばれている。</li>
+  <li><b>足せる条項</b>は 44 高のボタンで、重さを下に書く。残りより重い物は薄くして理由 (「残り 19 では足りない」)。重さが点を超えると「提案する」が押せず、理由を 1 行。</li>
+  <li><b>地図</b>: 渡すマスは白いふちと白い薄い斜線、非武装の帯は <code>#f4f1ea</code> の斜線、前線は赤。左下に「領土を選ぶ / 非武装の帯を選ぶ」の切りかえ (44)、左上に選んだ数の小札。</li>
+</ul>
+
+<h2 id="s4">4. チャット — 右のパネルの中</h2>
+<div class="wrap"><div class="dev"><div class="scr" id="s-4"></div></div></div>
+<ul class="notes">
+  <li><b>部屋</b>は 3 つの札 (44 高): 全体 / 1 対 1 (相手の国名) / 同盟。読んでいない数は金の丸。同盟を解くと同盟の札が消える。</li>
+  <li><b>1 通</b>: 相手は 顔 32 (丸) + 旗 15×10 + 指導者名 + ゲームの暦の時刻 (「4 月 11 日 18 時」)、文は面 <code>#1b222c</code>。自分の文は右寄せで顔なし、わずかに金み (<code>#1f1d18</code>)。日の変わり目に「協約暦 23 年 4 月 12 日」の線。</li>
+  <li>消された文は点線のふちで「この文は消されました」。名前は指導者名だけ (アカウントは出さない)。コンピューターの国は部屋に出ない。</li>
+  <li><b>入力</b>: 欄 44 高 + 送る 56×44。下に「n / 500」と「1 分に 10 通まで」(10 px)。見出しの「消音」(44×44) は自分の画面だけ。</li>
+</ul>
+
+<h2 id="s5">5. 協約会議 — 議題・票・決まるまでの時間</h2>
+<div class="wrap"><div class="dev"><div class="scr" id="s-5"></div></div></div>
+<ul class="notes">
+  <li><b>見出し</b>に会期と <b>決まるまでの時間</b> (ゲームの暦と現実の時間)、自分の票の重さ (票の数と全体の %)。</li>
+  <li><b>議題は 3 枚</b>を横にならべる (各 約 239 幅)。札: 議題の種類・題 (13 px)・効き目 (10.5 px)・票の横棒 (賛成 緑 / 反対 赤 / 未定 灰 <code>#3a4656</code>、真ん中に 50% の白い線)・数と見込み (通る見込み / 届かない)。</li>
+  <li><b>各国の票</b>は国の色の小札 16×11 を 賛成 / 反対 / 未定 に分けてならべる。人の国は白い 1 px のふち、自国は金の 2 px のふち。小札を押すとその国の名前と票の重さ (コンピューターの国は 0.5 倍) を出す。</li>
+  <li><b>自分の票</b>は下に 3 つ (賛成 / 反対 / 棄権、44 高)。選んだ物はその色のふちと字。会期の終わりまで変えられる。抜けた国は小札を出さない。</li>
+</ul>
+
+<h2 id="s6">6. 図面の売り買い (兵器の輸出)</h2>
+<div class="wrap"><div class="dev"><div class="scr" id="s-6"></div></div></div>
+<ul class="notes">
+  <li><b>左 (幅 290)</b> 自分の設計: 1 行 50 以上。型の名前と種類・採用した国の数・売り出しの条件 (1 回払い / 毎日の使用料 / 貸している相手と残り)。右に「条件」(44)。買った図面は薄くして「売れない・貸せない」。下に「図面を売りに出す」(44)。</li>
+  <li><b>右</b> 買える図面: 型の名前・種類・設計した国 (旗 15×10)・数 4 つ (軽攻・重攻・突破か防御・速さ、13 px 太字)・値段・買う (56×44)。</li>
+  <li>数は <b>見本の試験</b> (ゲーム 7 日) が済んだ物だけ出す。まだの物は数の列に「見本の試験を頼む (7 日)」(44 高)、頼んだ物は「試験中 残り n 日」。</li>
+  <li>土台の研究がない型は、行の下に理由を 1 行 (<code>#ff9a8a</code>): 「土台の研究がない: 買っても作れない」。買える (図面だけ持てる) が、そう分かるようにする。</li>
+</ul>
+
+<h2 id="colors">7. 色 (STYLE 2 章の値を基本に、足した物)</h2>
+<table class="rules">
+  <tr><th>名前</th><th>値</th><th>使う所</th></tr>
+  <tr><td>関係 良い / ふつう / 悪い</td><td><span class="sw" style="background:#77b779"></span>#77b779 / <span class="sw" style="background:#8d99a6"></span>#8d99a6 / <span class="sw" style="background:#e2603f"></span>#e2603f</td><td>関係の横棒と数。+30 以上 / −29〜+29 / −30 以下 (しきいは案)</td></tr>
+  <tr><td>同盟 / 戦争</td><td><span class="sw" style="background:#6fb4ff"></span>#6fb4ff / <span class="sw" style="background:#e2603f"></span>#e2603f</td><td>状態の札 (塗り)、不可侵・停戦はそのふち。会議の票の賛成 (緑) と反対 (赤) は関係の色を使う</td></tr>
+  <tr><td>足した: 下地</td><td><span class="sw" style="background:#0b0f14"></span>#0b0f14</td><td>横棒の下地・入力欄 (landscape.html の <code>.meter</code> と同じ)</td></tr>
+  <tr><td>足した: 一段上の面</td><td><span class="sw" style="background:#1b222c"></span>#1b222c</td><td>条項カード・チャットの文・顔の背景 (STYLE 12 と同じ値)</td></tr>
+  <tr><td>足した: 未定・棄権</td><td><span class="sw" style="background:#3a4656"></span>#3a4656</td><td>会議の票の横棒の灰</td></tr>
+  <tr><td>足した: 非武装の帯</td><td><span class="sw" style="background:#f4f1ea"></span>#f4f1ea</td><td>地図の斜線 (2 px・6 px おき・45°)</td></tr>
+  <tr><td>足した: 理由</td><td><span class="sw" style="background:#ff9a8a"></span>#ff9a8a</td><td>断られる理由・作れない・未払いの字</td></tr>
+  <tr><td>足した: 自分の文</td><td><span class="sw" style="background:#1f1d18"></span>#1f1d18 / ふち #3a3424</td><td>チャットの自分の文の面</td></tr>
+</table>
+</main>
+
+<script src="img/overlay2.js"></script>
+<script src="../icons/icons.js"></script>
+<script src="../icons/faces.js"></script>
+<script>
+const I = window.ICONS, FA = window.FACES;
+const PAL = '#ac5853 #924f26 #ca874e #a97e2c #b8a369 #7e6f08 #696634 #8a9444 #5a805b #77b779 #2b7440 #4ea06e #1b8864 #5fa89e #399187 #30b4ad #059eb1 #06707e #51b3d0 #4097bd #2d74aa #74a7e8 #6885c3 #585aa0 #a498e5 #7b6b98 #9579ab #c087c2 #864a81 #b36f84 #98636f #de898f'.split(' ');
+const CREAM = '#e6e1d4', DARK = '#1b1d20';
+// 旗の形 (found_steps.html / icons.mjs の FLAGS と同じ)
+const FLAGS = {
+  f1_plain: '<rect class="a" width="48" height="32"/>',
+  f2_two_h: '<rect class="a" width="48" height="16"/><rect class="b" y="16" width="48" height="16"/>',
+  f3_three_h: '<rect class="a" width="48" height="11"/><rect class="b" y="11" width="48" height="10"/><rect class="c" y="21" width="48" height="11"/>',
+  f4_three_v: '<rect class="a" width="16" height="32"/><rect class="b" x="16" width="16" height="32"/><rect class="c" x="32" width="16" height="32"/>',
+  f5_canton: '<rect class="a" width="48" height="32"/><rect class="b" width="20" height="16"/>',
+  f6_diagonal: '<rect class="a" width="48" height="32"/><polygon class="b" points="48,0 48,32 0,32"/>',
+  f7_band: '<rect class="a" width="48" height="32"/><rect class="b" y="10" width="48" height="12"/><rect class="c" x="0" y="13" width="48" height="6"/>',
+  f8_frame: '<rect class="b" width="48" height="32"/><rect class="a" x="4" y="4" width="40" height="24"/>',
+};
+const SH = Object.keys(FLAGS);
+const EM = Object.keys(I).filter((k) => k.startsWith('emblems/')).map((k) => k.slice(8));
+function flagSvg(shape, [a, b, c], emblem, ecol) {
+  const canton = shape === 'f5_canton';
+  const es = canton ? 12 : 19, ex = canton ? 10 - es / 2 : 24 - es / 2, ey = canton ? 8 - es / 2 : 16 - es / 2;
+  const em = emblem ? `<g transform="translate(${ex} ${ey}) scale(${es / 32})" fill="${ecol}">${I['emblems/' + emblem]}</g>` : '';
+  return `<svg viewBox="0 0 48 32" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="--f1:${a};--f2:${b};--f3:${c}"><style>.a{fill:var(--f1)}.b{fill:var(--f2)}.c{fill:var(--f3)}</style>${FLAGS[shape]}${em}</svg>`;
+}
+// 顔 (found_steps.html の face() と同じ組み方。部品は国ごとに決まった種から選ぶ)
+function faceSvg(sel) {
+  const P = FA.PARTS;
+  const [skin, skin2] = FA.SKIN[sel.skin], hair = FA.HAIR[sel.hairColor], [coat, coat2] = FA.COAT[sel.coatColor];
+  const hatColor = sel.hat === 'peaked' || sel.hat === 'side_cap' ? coat : sel.hat === 'fur' ? '#5a4a3a' : '#2f3237';
+  const inner = FA.ORDER.map((k) => (P[k][sel[k]] || ['', ''])[1]).join('');
+  return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" style="--skin:${skin};--skin2:${skin2};--hair:${hair};--coat:${coat};--coat2:${coat2};--hat:${hatColor};--hat2:#0c1117aa"><style>${FA.STYLE}</style>${inner}</svg>`;
+}
+function faceSel(seed0) {
+  let s = seed0 * 7919 + 13;
+  const r = (n) => ((s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff), (s >> 16) % n);
+  const P = FA.PARTS, pick = (k) => { const ks = Object.keys(P[k]); return ks[r(ks.length)]; };
+  const o = { coat: pick('coat'), head: pick('head'), face: pick('face'), hair: pick('hair'), beard: pick('beard'), glasses: r(3) ? 'none' : pick('glasses'), hat: r(2) ? 'none' : pick('hat'), skin: r(5), hairColor: r(6), coatColor: r(5) };
+  o.hairBack = o.hair === 'bob' ? 'long' : 'none';
+  if (o.hat !== 'none' && (o.hair === 'wavy' || o.hair === 'bob')) o.hat = 'none';
+  return o;
+}
+
+// 国 (24 か国は overlay2.js の名前と色。人の国 3 つは架空の建国した国)
+const NAT = {};
+for (const n of window.OVERLAY2.nations) {
+  const i = n.id, second = i % 2 ? CREAM : DARK;
+  NAT[i] = { id: i, name: n.name, col: n.new, ai: true,
+    fl: [SH[(i * 3) % 8], [n.new, second, PAL[(i * 7 + 5) % 32]], i % 3 === 0 ? '' : EM[(i * 5) % 24], second === CREAM ? DARK : CREAM] };
+}
+NAT.me = { id: 'me', name: 'ウルンガ連合', col: '#30b4ad', ai: false, leader: 'イェレン・ヴァスコフ', fl: ['f3_three_h', ['#30b4ad', CREAM, DARK], 'e09_gear', DARK],
+  face: { coat: 'tunic', head: 'square', face: 'stern', hairBack: 'none', hair: 'side', beard: 'full_mustache', glasses: 'none', hat: 'peaked', skin: 1, hairColor: 4, coatColor: 0 } };
+NAT.sev = { id: 41, name: 'セヴラン連邦', col: '#74a7e8', ai: false, leader: 'マルタ・オルシェク', gov: '共和制', fl: ['f4_three_v', ['#74a7e8', CREAM, '#585aa0'], 'e17_mountain', DARK] };
+NAT.ves = { id: 42, name: 'ヴェスカ共和国', col: '#a97e2c', ai: false, leader: 'トマシュ・レグナー', fl: ['f8_frame', ['#a97e2c', DARK, ''], 'e22_compass', DARK] };
+const fl = (k, w, h) => `<span class="fl" style="width:${w}px;height:${h}px">${flagSvg(...NAT[k].fl)}</span>`;
+const fc = (k, d) => { const n = NAT[k]; return `<span class="fc" style="width:${d}px;height:${d}px">${faceSvg(n.face || faceSel(typeof n.id === 'number' ? n.id : 99))}</span>`; };
+const relC = (v) => (v >= 30 ? 'var(--rel-good)' : v <= -30 ? 'var(--rel-bad)' : 'var(--rel-mid)');
+const relBar = (v, wide) => { const w = (Math.abs(v) / 100) * 50; return `<span class="rel ${wide ? 'w' : ''}"><i style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${relC(v)}"></i></span>`; };
+const relNum = (v) => `<b class="relv num" style="color:${relC(v)}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</b>`;
+const TAG = { war: '戦争', truce: '停戦', ally: '同盟', nap: '不可侵', peace: '平和' };
+const tag = (s) => `<span class="tag ${s}">${TAG[s]}</span>`;
+
+const frame = (inner) => `<div class="island"></div><div class="homebar"></div>${inner}`;
+const tb = (dipOn, n) => `<div class="tb">${fl('me', 18, 12)}<span class="date">協約暦 23 年 4 月 12 日</span>
+  <div class="speed"><button class="hit">‖</button><button class="hit on">1</button><button class="hit">2</button><button class="hit">4</button></div>
+  <span class="sp"></span><span>お金 <b class="num">48,210</b></span><span>石油 <b class="num">312</b></span><span>緊張度 <b class="num">41</b></span>
+  <button class="dip hit ${dipOn ? 'on' : ''}">外交${n ? `<span class="badge">${n}</span>` : ''}</button></div>`;
+const map = () => `<img class="mapimg" src="img/land_world_new.png" alt="">`;
+const sheetHead = (on, info) => `<div class="sh-h"><div class="tabs">${['国', '会議', '図面', '相場'].map((t, k) => `<button class="${k === on ? 'on' : ''}">${t}</button>`).join('')}</div><span class="sp"></span><span class="info">${info}</span><button class="x">×</button></div>`;
+
+// ---------- 1. 外交の画面 ----------
+{
+  const rows = [[3, -72, 'war'], [5, -41, 'truce'], [4, 81, 'ally'], ['sev', 34, 'nap'], [2, 22, 'peace'], ['ves', 8, 'peace'], [6, 5, 'peace'], [1, -27, 'peace'], [12, -12, 'peace']];
+  const list = rows.map(([k, v, s]) => `<button class="crow ${k === 'sev' ? 'on' : ''}">${fl(k, 24, 16)}<span class="nm">${NAT[k].name}${NAT[k].ai ? '' : '<span class="tag hum">人</span>'}</span>${relBar(v)}${relNum(v)}${tag(s)}</button>`).join('');
+  const P = [['同盟', 0], ['不可侵', 1], ['通行権', 0], ['貿易', 0], ['技術の譲渡', 0], ['停戦', 1], ['講和', 1], ['図面', 0], ['チャット', 0], ['宣戦布告', 2]];
+  const det = `<div class="cdet">
+    <div class="chead">${fc('sev', 48)}<div><h4>${fl('sev', 24, 16)}セヴラン連邦 <span class="tag hum">人</span></h4>
+      <div class="sub">共和制 · 指導者 マルタ・オルシェク · 首都 ラデク</div>
+      <div class="rl">関係 ${relBar(34, true)}${relNum(34)}<span class="mut">良い</span>${tag('nap')}</div></div>
+      <div class="cnt">提案中 <b class="num" style="color:var(--text)">1 / 3</b><br>届け出 済み</div></div>
+    <div class="sec">結んだ条約 2</div>
+    <div class="trs">
+      <div class="tr"><div>不可侵条約<div class="cl">不可侵の期間 2 年 · 協約暦 22 年 7 月 締結</div></div><span class="num">残り 1 年 3 か月</span><span class="ok">守っている</span></div>
+      <div class="tr"><div>資源の取り決め<div class="cl">石油 10/日 を渡す ⇄ お金 60/日 を受け取る</div></div><span class="num">残り 7 か月</span><span class="ng">相手の未払い 4 日</span></div>
+    </div>
+    <div class="pgrid">${P.map(([t, d]) => `<button class="${d === 2 ? 'atk' : ''}" ${d === 1 ? 'disabled' : ''}>${t}</button>`).join('')}</div>
+    <div class="why">不可侵: 結んでいる (残り 1 年 3 か月) · 停戦・講和: 戦争していない · 宣戦布告: 不可侵の期間のあいだは断られる</div>
+  </div>`;
+  document.getElementById('s-1').innerHTML = frame(tb(true, 2) + `<div class="sheet">${sheetHead(0, '26 か国 · 戦争 <b>1</b> · 同盟 <b>1</b>')}<div class="sh-b"><div class="clist">${list}</div>${det}</div></div>`);
+}
+
+// ---------- 2. 届いた提案 ----------
+{
+  document.getElementById('s-2').innerHTML = frame(map() + tb(false, 2) + `
+  <div class="pstack"><div class="pcard">
+    <div class="pc-h">${fl('sev', 36, 24)}${fc('sev', 40)}<div><b>セヴラン連邦 から 同盟の提案</b><div class="sub">マルタ・オルシェク · 人の国 · 関係 <span style="color:var(--rel-good)">+34</span> · 不可侵条約を結んでいる</div></div>
+      <div class="lim">期限<b class="num">1 か月 28 日</b>現実 約 1 時間 56 分</div></div>
+    <div class="pc-cl"><span class="chip"><b>同盟の約束</b><span class="mut">攻められたら一緒に戦う · 補給路と港</span></span><span class="chip"><b>通行の許可</b><span class="mut">鉄道移動も · 期限なし</span></span><span class="chip"><span class="mut">協約会議に</span>届け出る</span></div>
+    <div class="pc-b"><button>断る</button><button>中身を見る</button><button class="primary">受ける</button></div>
+  </div>
+  <button class="pmore">ほか 1 件 ${fl(2, 24, 16)}<span>ロヴェール共和国 から <b>貿易の提案</b></span><span class="mut">· 石油 8/日 ⇄ お金 50/日 · 1 年</span><span class="sp"></span><span class="mut">›</span></button></div>`);
+}
+
+// ---------- 3. 講和の条項 ----------
+{
+  const C = 10, ox = 214, oy = 150;
+  const shape = ['......####.......', '....########.....', '...###########...', '..#############..', '..##############.', '...#############.', '....###########..', '.....########....', '......#####......'];
+  let cede = '', dmz = '', all = '';
+  const front = [];
+  shape.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== '#') return;
+    const px = ox + x * C, py = oy + y * C;
+    all += `<rect x="${px}" y="${py}" width="${C}" height="${C}"/>`;
+    if (x < 9) cede += `<rect x="${px + .5}" y="${py + .5}" width="${C - 1}" height="${C - 1}"/>`;
+    else if (x < 11) dmz += `<rect x="${px}" y="${py}" width="${C}" height="${C}"/>`;
+  }));
+  // 前線 (渡すマスと残るマスの境)
+  const fx = ox + 9 * C;
+  const ov = `<svg class="ov" viewBox="0 0 852 393"><defs>
+    <pattern id="hC" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#ffffff" opacity=".35"/></pattern>
+    <pattern id="hD" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="6" fill="#f4f1ea" opacity=".85"/></pattern></defs>
+    <g fill="#ac5853" opacity=".55">${all}</g>
+    <g fill="url(#hC)" stroke="#ffffff" stroke-width="1">${cede}</g>
+    <g fill="url(#hD)">${dmz}</g>
+    <path d="M${fx} ${oy} V${oy + 9 * C}" stroke="#e2603f" stroke-width="2.5" fill="none"/>
+    <rect x="${ox + 4 * C + 2}" y="${oy + 4 * C + 2}" width="6" height="6" fill="#f2f4f6" stroke="#0b0f14" stroke-width="1.5"/>
+    <text x="${ox + 4 * C + 12}" y="${oy + 5 * C + 2}" font-size="11.5" font-weight="600" fill="#e3e7eb" stroke="#0b0f14" stroke-width="3" paint-order="stroke" stroke-linejoin="round">ホルスク</text>
+    <text x="${ox + 11 * C + 4}" y="${oy - 6}" font-size="11" font-weight="600" fill="#f4f1ea" stroke="#0b0f14" stroke-width="3" paint-order="stroke" stroke-linejoin="round">非武装の帯 12 マス</text>
+  </svg>`;
+  const cards = [['領土の受け渡し', '31 マス (都市 1: ホルスク) · 地図で選ぶ', 50], ['賠償', 'お金 50/日 · 1 年 (計 18,250)', 18], ['非武装の帯', '12 マス · ケルダン連合王国の部隊と防御物', 6], ['不可侵の期間', '1 年 · 宣戦の命令を断る', 5]];
+  const side = `<div class="side">
+    <div class="ph">${fl(3, 24, 16)}<h4>講和 — ケルダン連合王国</h4><button class="x">×</button></div>
+    <div class="vband"><div class="l"><span class="mut">戦勝の点</span><b class="num">98</b><span class="mut">/ 使った重さ</span><b class="num">79</b><span class="rest num">残り 19</span></div><div class="vmeter"><i style="width:${(79 / 98) * 100}%"></i></div></div>
+    <div class="pb">${cards.map(([t, d, w]) => `<div class="ccard"><div><span class="t">${t}</span><span class="d">${d}</span></div><span class="w num">${w}</span><button class="rm">×</button></div>`).join('')}
+      <div class="sec">足せる条項</div>
+      <div class="addl"><button disabled>軍の数の上限<span class="mut">重さ 30 · 残り 19 では足りない</span></button><button>資源の取り決め<span class="mut">中身で決まる</span></button><button>通行の許可<span class="mut">重さ 0</span></button></div>
+    </div>
+    <div class="pf"><button>取り消し</button><button class="primary">提案する</button></div></div>`;
+  document.getElementById('s-3').innerHTML = frame(map() + ov + tb(true, 0) + `<div class="mapchip">領土 <b>31 マス</b> · 都市 1 · 重さ 50<span class="mut">占領中のマスは初めから選ばれている</span></div>
+    <div class="mbtns"><button class="on">領土を選ぶ</button><button>非武装の帯を選ぶ</button></div>` + side);
+}
+
+// ---------- 4. チャット ----------
+{
+  const them = (t, x) => `<div class="msg">${fc('sev', 32)}<div><div class="who">${fl('sev', 15, 10)}<b>マルタ・オルシェク</b><span class="num">${t}</span></div><div class="tx">${x}</div></div></div>`;
+  const me = (t, x) => `<div class="msg me"><div><div class="who"><span class="num">${t}</span><b>イェレン・ヴァスコフ</b></div><div class="tx">${x}</div></div></div>`;
+  const side = `<div class="side">
+    <div class="ph"><h4>チャット</h4><button class="ib">消音</button><button class="x">×</button></div>
+    <div class="rooms"><button>全体<span class="badge">3</span></button><button class="on">セヴラン連邦</button><button>同盟</button></div>
+    <div class="pb">
+      ${them('4 月 11 日 18 時', '北の国境、ケルダンの師団が増えている。そちらでも見えているか。')}
+      ${me('4 月 11 日 19 時', '見えている。鉄道の通行が認められれば、2 週で回せる。')}
+      <div class="day">協約暦 23 年 4 月 12 日</div>
+      <div class="msg del"><span></span><div><div class="who"><b>マルタ・オルシェク</b><span class="num">6 時</span></div><div class="tx">この文は消されました</div></div></div>
+      ${them('9 時', '同盟の提案を送った。条項は 2 つ。期限までに答えを。')}
+    </div>
+    <div class="cin"><div class="fld">文を書く</div><button class="primary">送る</button></div>
+    <div class="cmeta"><span class="num">0 / 500</span><span>1 分に 10 通まで</span></div></div>`;
+  document.getElementById('s-4').innerHTML = frame(map() + tb(true, 1) + side);
+  const cp = document.querySelector("#s-4 .pb"); cp.scrollTop = cp.scrollHeight; /* 新しい文を下に見せる */
+}
+
+// ---------- 5. 協約会議 ----------
+{
+  // 票の重さ (人の国はそのまま、コンピューターの国は 0.5 倍済み)
+  const W = { me: 19, sev: 16, ves: 11 };
+  for (let i = 1; i <= 24; i++) W[i] = [9, 7, 8, 5, 6, 3, 4, 3, 5, 9, 4, 8, 7, 6, 5, 4, 3, 5, 9, 4, 3, 4, 5, 3][i - 1];
+  const total = Object.values(W).reduce((a, b) => a + b, 0);
+  const ids = Object.keys(W);
+  const chips = (ks) => `<div class="nch">${ks.map((k) => `<i class="${k === 'me' ? 'me' : NAT[k].ai ? '' : 'h'}" style="background:${NAT[k].col}" title="${NAT[k].name}"></i>`).join('')}</div>`;
+  const agenda = (no, kind, kc, title, ef, yes, nope, my) => {
+    const und = ids.filter((k) => !yes.includes(k) && !nope.includes(k));
+    const p = (ks) => (ks.reduce((a, k) => a + W[k], 0) / total) * 100;
+    const py = p(yes), pn = p(nope), pu = 100 - py - pn;
+    const pass = py > 50, f1 = (v) => v.toFixed(1);
+    return `<div class="ag"><div class="k">議題 ${no}<span class="tag ${kc}">${kind}</span><span class="fore" style="color:${pass ? 'var(--rel-good)' : py + pu > 50 ? 'var(--muted)' : 'var(--war)'}">${pass ? '通る見込み' : py + pu > 50 ? '決まらない' : '届かない'}</span></div><h5>${title}</h5><div class="ef">${ef}</div>
+      <div class="vbar"><i style="width:${py}%;background:var(--rel-good)"></i><i style="width:${pn}%;background:var(--war)"></i></div>
+      <div class="vnum num"><span class="y">賛成 ${f1(py)}%</span><span class="n">反対 ${f1(pn)}%</span><span class="mut">未定 ${f1(pu)}%</span></div>
+      <div class="vg"><span>賛成</span>${chips(yes)}<span>反対</span>${chips(nope)}<span>未定</span>${chips(und)}</div>
+      <div class="myv"><button class="${my === 0 ? 'on' : ''}">賛成</button><button class="${my === 1 ? 'on no' : ''}">反対</button><button class="${my === 2 ? 'on' : ''}">棄権</button></div></div>`;
+  };
+  const S = (s) => s.split(' ').map((v) => (/^\d+$/.test(v) ? +v : v));
+  const body = `<div class="cgrid">
+    ${agenda(1, '制裁', 'war', 'ケルダン連合王国への制裁 (1 年)', '届け出た不可侵条約の破棄による自動の議案。通ると株が買えず、資源の取り決めが止まる。', S('me sev ves 2 4 7 8 9 13 19 20 21 24 1 14'), S('3 10 11 16'), 0)}
+    ${agenda(2, '停戦の呼びかけ', 'truce', 'ウルンガ連合 と ケルダン連合王国 の停戦', '通ると呼びかけの決議。受けた 2 国の条約には同じ非武装の帯を当てる。', S('ves 2 7 13 14 20 22'), S('me 3 10 11 16'), 1)}
+    ${agenda(3, '軍縮', '', '軍縮の取り決め — 師団 40 まで', '受けた国は師団 40 を超える生産を断られる。超えた分は 1 年で減らす。', S('7 13 18 21'), S('me sev 1 3 5 10 11 12 15 19'), 1)}
+  </div>`;
+  document.getElementById('s-5').innerHTML = frame(tb(true, 0) + `<div class="sheet">${sheetHead(1, `第 23 会期 · 決まるまで <b>2 か月 14 日</b> (現実 約 2 時間 28 分) · 自分の票 <b>${W.me}</b> (${((W.me / total) * 100).toFixed(1)}%)`)}<div class="sh-b">${body}</div></div>`);
+}
+
+// ---------- 6. 図面の売り買い ----------
+{
+  const mine = `<div class="wl"><div class="sec" style="margin-top:6px">自分の設計 · 売る / 貸す</div><div class="wlist">
+    <div class="mrow"><div><div class="t">ハーケン 1 型<span class="mut">中戦車 · 採用 3 か国</span></div><div class="d">売り出し <b>1 回 38,000</b> · 貸し ヘルヴィク王国 残り 8 か月</div></div><button>条件</button></div>
+    <div class="mrow"><div><div class="t">シルカ 2 型<span class="mut">戦闘機 · 採用 2 か国</span></div><div class="d">売り出し <b>使用料 80/日</b> · 払っている国 1</div></div><button>条件</button></div>
+    <div class="mrow"><div><div class="t">ペトラ 1 型<span class="mut">歩兵の装備</span></div><div class="d">売りに出していない</div></div><button>条件</button></div>
+    <div class="mrow bought"><div><div class="t">ヴォルク 2 型<span class="mut">設計 ノルデンハルト帝国</span></div><div class="d">買った図面 · 売れない・貸せない</div></div><span></span></div>
+  </div><button class="wadd">図面を売りに出す</button></div>`;
+  const wrow = (name, kind, k, vals, price, sub, warn) => `<div class="wrow"><div style="min-width:0"><div class="t">${name}</div><div class="d">${kind} · ${fl(k, 15, 10)}${NAT[k].name}</div></div>
+    ${Array.isArray(vals) ? vals.map((v) => `<span class="v num">${v}</span>`).join('') : vals}
+    <div class="pr num">${price}<span class="mut">${sub}</span></div><button class="buy primary">買う</button>${warn ? `<div class="warn">${warn}</div>` : ''}</div>`;
+  const buy = `<div class="wr"><div class="sec" style="margin-top:6px">買える図面 · 6</div>
+    <div class="whd"><span style="text-align:left">型 · 設計した国</span><span>軽攻</span><span>重攻</span><span>突破</span><span>速さ</span><span style="text-align:right">値段</span><span></span></div>
+    <div class="wlist">
+      ${wrow('ヴォルク 3 型 重戦車', '採用 4', 1, [14, 22, 18, 6], '1 回 64,000', '見本の試験 済み')}
+      ${wrow('ラスカ 2 型 戦闘機', '採用 2', 2, '<button class="trial">見本の試験を頼む (7 日)</button>', '使用料 90/日', '払えないと未払い')}
+      ${wrow('ミルド 1 型 自走砲', '採用 1', 'sev', [8, 16, 6, 4], '1 回 31,000', '防御の値', '土台の研究がない (自走砲 II): 買っても作れない')}
+      ${wrow('ケステル 1 型 駆逐艦', '採用 3', 12, '<span class="wait">見本の試験中 · 残り 3 日</span>', '1 回 27,500', '')}
+    </div></div>`;
+  document.getElementById('s-6').innerHTML = frame(tb(true, 0) + `<div class="sheet">${sheetHead(2, '図面の売り買いは提案ボタンの「図面」と同じ条項')}<div class="sh-b">${mine}${buy}</div></div>`);
+}
+</script>
+</body>
+</html>

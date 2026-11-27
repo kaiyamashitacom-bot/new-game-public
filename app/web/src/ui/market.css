@@ -1,0 +1,192 @@
+/* 相場のパネル (S4-11・S4-13)。見た目部の見本 art/mockups/market.html の色と寸法。app.css とは分けてある */
+.mkt {
+  --mk-panel: #151c25;
+  --mk-line: #263140;
+  --mk-up: #77b779;
+  --mk-down: #e2603f;
+  --mk-flat: #8d99a6;
+  --mk-warn: #e9b44c;
+  --mk-frozen: #6b6f73;
+  --mk-frozen-band: #6b6f7326;
+  --mk-chart-line: #8fb3c9;
+  --mk-chart-area: #8fb3c91a;
+  --mk-event: #3a4656;
+  --mk-sel: #1f2935;
+  --mk-dead: #3a4656;
+  position: fixed; inset: 0; z-index: 40; background: var(--mk-panel); color: var(--text);
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font-size: 13px;
+}
+.mkt .num { font-variant-numeric: tabular-nums; }
+.mkt button { font: inherit; color: var(--text); background: var(--mk-panel); border: 1px solid var(--mk-line); border-radius: 8px; cursor: pointer; position: relative; }
+.mkt button:disabled { opacity: 0.45; cursor: default; }
+.mkt button.primary { background: var(--accent); color: #0c1117; border-color: var(--accent); font-weight: 700; }
+.mkt .up { color: var(--mk-up); }
+.mkt .down { color: var(--mk-down); }
+.mkt .flat { color: var(--mk-flat); }
+
+/* 見出し 44: 相場・株 / 資源の値段・使えるお金・× */
+.mkt-head { flex: none; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 0 0 12px; border-bottom: 1px solid var(--mk-line); white-space: nowrap; }
+.mkt-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+.mkt-cash { margin-left: auto; font-size: 12px; }
+.mkt-cash b { font-size: 13px; }
+.mkt-x { width: 44px; height: 44px; border: 0 !important; background: transparent !important; font-size: 20px; line-height: 1; flex: none; }
+.mkt-sample { font-size: 10.5px; color: var(--mk-warn); border: 1px solid var(--mk-warn); border-radius: 4px; padding: 0 5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mkt-wait { padding: 16px; }
+
+/* 切りかえ (株 / 資源・自国 / 持ち株 / すべて・種類 4 つ)。見た目 30、押す所は ::after で 44 */
+.mkt-seg { display: flex; height: 30px; border: 1px solid var(--mk-line); border-radius: 8px; flex: none; }
+.mkt-seg button { height: 28px; min-height: 0; white-space: nowrap; min-width: 44px; padding: 0 10px; border: 0; border-radius: 0; background: transparent; font-size: 12px; display: grid; place-items: center; }
+.mkt-seg button + button { border-left: 1px solid var(--mk-line); }
+.mkt-seg button:first-child { border-radius: 7px 0 0 7px; }
+.mkt-seg button:last-child { border-radius: 0 7px 7px 0; }
+.mkt-seg button.on { background: var(--accent); color: #0c1117; font-weight: 700; }
+.mkt-seg button::after, .mkt-vt button::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.mkt-seg.f3 button { min-width: 52px; padding: 0 6px; }
+.mkt-seg.k4 button { min-width: 40px; padding: 0; }
+
+/* 中: 2 列 (横向き)・3 列 (PC)・1 列 (縦向き) */
+.mkt-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 370px) minmax(0, 1fr); }
+.mkt-body.three { grid-template-columns: 400px minmax(0, 1fr) 340px; }
+@media (max-width: 600px) and (orientation: portrait) { .mkt-body, .mkt-body.three { grid-template-columns: minmax(0, 1fr); } }
+
+/* 左: 一覧 */
+.mkt-list { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--mk-line); padding-left: 8px; }
+.mkt-flt { flex: none; display: flex; gap: 6px; padding: 7px 8px 7px 0; align-items: center; overflow-x: auto; scrollbar-width: none; }
+.mkt-rows { flex: 1; overflow: auto; min-height: 0; padding-right: 8px; scrollbar-width: thin; }
+.mkt-note { margin: 6px 8px 4px 0; line-height: 1.4; }
+.mkt-lhead, .mkt-row { display: grid; grid-template-columns: 4px 20px minmax(0, 1fr) 48px 58px 42px; gap: 0 6px; align-items: center; }
+.mkt-row.res { grid-template-columns: minmax(0, 1fr) 64px 64px; padding-left: 4px; }
+.mkt-lhead { position: sticky; top: 0; z-index: 1; background: var(--mk-panel); height: 18px; font-size: 10px; color: var(--muted); border-bottom: 1px solid var(--mk-line); }
+.mkt-lhead span:nth-child(n + 4) { text-align: right; }
+.mkt-row { width: 100%; min-height: 44px; padding: 3px 4px 3px 0; text-align: left; border: 0 !important; border-bottom: 1px solid var(--mk-line) !important; border-radius: 0 !important; background: transparent !important; }
+.mkt-row.sel { background: var(--mk-sel) !important; }
+.mkt-row .chip, .mkt-dh .chip { width: 4px; height: 30px; border-radius: 2px; }
+.mkt-row .ic { width: 20px; height: 20px; display: grid; place-items: center; }
+.mkt-row .nm { min-width: 0; line-height: 1.25; }
+.mkt-row .nn { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mkt-row .tn { display: flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.mkt-row .pr, .mkt-row .ch, .mkt-row .dy { text-align: right; font-size: 12.5px; white-space: nowrap; }
+.mkt-row .pr { font-weight: 600; }
+.mkt-row .ch, .mkt-row .dy { font-size: 12px; }
+.mkt .tag { display: inline-flex; align-items: center; gap: 2px; height: 15px; padding: 0 3px; border-radius: 3px; font-size: 10px; font-weight: 600; background: var(--mk-line); color: var(--text); flex: none; }
+.mkt .tag.self { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+.mkt .tag.blk { background: transparent; border: 1px solid var(--mk-warn); color: var(--mk-warn); }
+.mkt .tag.max { background: transparent; border: 1px solid var(--muted); color: var(--muted); }
+.mkt .st { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.mkt .st.frz { color: #9aa1a8; }
+.mkt-row.frozen .tn, .mkt-row.frozen .pr { color: var(--muted); }
+.mkt-row.frozen .chip { opacity: 0.35; }
+.mkt-row.frozen .ic { color: var(--mk-frozen); }
+.mkt-row.fallen .nm, .mkt-row.fallen .pr { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted); }
+.mkt-row.fallen .tn { color: var(--muted); }
+.mkt-row.fallen .ic, .mkt-row.fallen .chip { color: var(--mk-dead); opacity: 0.5; }
+.mkt-sumrow { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 6px; margin: 4px 0; text-align: left; font-size: 12px; }
+.mkt-sumrow.sel { background: var(--mk-sel) !important; border-color: var(--muted) !important; }
+.mkt-sumrow .go { margin-left: auto; color: var(--muted); }
+.mkt-empty, .mkt-lost { margin: 8px 0; display: flex; align-items: center; gap: 4px; }
+
+/* 右: 選んだ銘柄。上はすべらせ、売り買いは下に固定 */
+.mkt-det { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 0 12px; }
+.mkt-dsc { flex: 1; overflow: auto; min-height: 0; scrollbar-width: thin; }
+.mkt-back { align-self: flex-start; min-height: 44px; padding: 0 12px; margin: 4px 0; border: 0 !important; background: transparent !important; color: var(--accent) !important; }
+.mkt-dh { display: flex; align-items: center; gap: 8px; min-height: 42px; }
+.mkt-dh .ic { display: grid; place-items: center; flex: none; }
+.mkt-dh .dn { min-width: 0; line-height: 1.2; display: flex; flex-direction: column; }
+.mkt-dh .nn { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mkt-dh .dn b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mkt .dp { margin-left: auto; text-align: right; line-height: 1.15; flex: none; display: flex; flex-direction: column; }
+.mkt .dp .big { font-size: 20px; font-weight: 700; }
+.mkt .dp .ch { font-size: 12px; font-weight: 600; }
+.mkt-body.three .mkt-dh { min-height: 56px; }
+.mkt-body.three .dp .big { font-size: 26px; }
+.mkt-ixl { font-size: 11px; color: var(--muted); line-height: 1.35; margin: 0 0 2px; }
+.mkt-ixl b { color: var(--text); font-weight: 600; }
+.mkt-banner { display: flex; gap: 6px; align-items: flex-start; margin: 2px 0 4px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--mk-line); font-size: 11px; line-height: 1.4; }
+.mkt-banner svg { flex: none; margin-top: 2px; }
+.mkt-banner.frz { border-color: var(--mk-frozen); }
+.mkt-banner.blk { border-color: var(--mk-warn); }
+.mkt-banner.dead { border-color: var(--mk-dead); color: var(--muted); }
+.mkt-cap { display: flex; align-items: center; gap: 8px; height: 26px; font-size: 10.5px; color: var(--muted); }
+.mkt-vt { margin-left: auto; display: flex; height: 22px; border: 1px solid var(--mk-line); border-radius: 6px; }
+.mkt-vt button { height: 20px; min-height: 0; min-width: 44px; padding: 0 8px; white-space: nowrap; border: 0; border-radius: 0; background: transparent; font-size: 10.5px; }
+.mkt-vt button:first-child { border-radius: 5px 0 0 5px; }
+.mkt-vt button:last-child { border-radius: 0 5px 5px 0; border-left: 1px solid var(--mk-line); }
+.mkt-vt button.on { background: var(--mk-line); font-weight: 700; }
+.mkt-hl { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 5px 0 6px; font-size: 11.5px; color: var(--muted); }
+.mkt-hl b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mkt-dev { color: var(--mk-warn); margin: 2px 0; }
+.mkt-block-btn { min-height: 44px; padding: 0 12px; margin: 4px 0 8px; font-size: 12px; }
+.mkt-dft { flex: none; border-top: 1px solid var(--mk-line); padding: 4px 0 6px; }
+.mkt-fee { margin: 0; font-size: 11px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mkt-fee b { font-weight: 600; }
+.mkt-fee.why { color: var(--muted); }
+.mkt-fee.why.bad { color: var(--mk-down); }
+.mkt-trade { display: flex; gap: 8px; margin-top: 4px; }
+.mkt-stp { display: flex; align-items: center; border: 1px solid var(--mk-line); border-radius: 8px; height: 44px; flex: none; }
+.mkt-stp button { width: 44px; height: 42px; border: 0 !important; background: transparent !important; font-size: 18px; }
+.mkt-stp .q { width: 52px; height: 42px; text-align: center; font: inherit; font-size: 16px; font-weight: 700; color: var(--text); background: transparent; border: 0; border-left: 1px solid var(--mk-line); border-right: 1px solid var(--mk-line); }
+.mkt-trade > button { flex: 1; height: 44px; font-weight: 700; font-size: 13px; }
+
+/* 折れ線 */
+.mkt-chart { position: relative; width: 100%; }
+.mkt-chart svg { display: block; outline: none; touch-action: pan-y; }
+.mkt-chart svg:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
+.mkt-line { fill: none; stroke: var(--mk-chart-line); stroke-width: 2; stroke-linejoin: round; }
+.mkt-area { fill: var(--mk-chart-area); }
+.mkt-now { fill: var(--mk-chart-line); stroke: var(--mk-panel); stroke-width: 2; }
+.mkt-grid { stroke: var(--mk-line); stroke-width: 1; }
+.mkt-event { stroke: var(--mk-event); stroke-width: 1; }
+.mkt-cursor { stroke: var(--muted); stroke-width: 1; }
+.mkt-axis { fill: var(--muted); font-size: 10px; }
+.mkt-frozen-band { fill: var(--mk-frozen-band); }
+.mkt-tip { position: absolute; top: 0; pointer-events: none; background: #0c1117; border: 1px solid var(--mk-line); border-radius: 6px; padding: 3px 7px; font-size: 10.5px; line-height: 1.35; white-space: nowrap; z-index: 3; }
+.mkt-tip b { display: block; font-size: 12.5px; }
+.mkt-tip span { color: var(--muted); }
+.mkt-tbl { max-height: 160px; overflow: auto; border-top: 1px solid var(--mk-line); }
+.mkt-body.three .mkt-tbl { max-height: 300px; }
+.mkt-tbl table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.mkt-tbl th { position: sticky; top: 0; background: var(--mk-panel); color: var(--muted); font-weight: 400; text-align: right; padding: 2px 6px; }
+.mkt-tbl th:first-child, .mkt-tbl td:first-child { text-align: left; }
+.mkt-tbl td { text-align: right; padding: 2px 6px; border-top: 1px solid var(--mk-line); }
+
+/* 持ち株のまとめ (PC は 3 列目にいつも、横向きは「まとめ」の行を選んだとき) */
+.mkt-sumcol { border-left: 1px solid var(--mk-line); padding: 0 16px; overflow: auto; min-height: 0; }
+.mkt-sum { padding: 6px 0; overflow: auto; }
+.mkt-sum .lab { font-size: 11px; color: var(--muted); display: block; }
+.mkt-sum .hero { font-size: 30px; font-weight: 700; line-height: 1.15; }
+.mkt-body.three .mkt-sum .hero { font-size: 40px; }
+.mkt-sum h5 { margin: 6px 0 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.mkt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.mkt-stats div { border-top: 1px solid var(--mk-line); padding-top: 3px; font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+.mkt-stats b { display: flex; align-items: center; gap: 3px; font-size: 14px; color: var(--text); font-weight: 600; }
+.mkt-brow { display: grid; grid-template-columns: 108px 1fr 72px; gap: 6px; align-items: center; height: 24px; font-size: 11px; }
+.mkt-brow .bn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.mkt-brow .bar { height: 12px; display: block; }
+.mkt-brow .bar i { display: block; height: 12px; border-radius: 0 4px 4px 0; }
+.mkt-brow .bv { text-align: right; white-space: nowrap; }
+.mkt-brow .bv .muted { font-size: 10px; }
+.mkt-brow.dead { color: var(--muted); }
+.mkt-brow.dead .bn { text-decoration: line-through; }
+
+/* 資本の封鎖の確かめ */
+.mkt-confirm { position: absolute; inset: 0; background: #0008; display: grid; place-items: center; z-index: 5; }
+.mkt-confirm-card { max-width: min(420px, 90vw); background: var(--mk-panel); border: 1px solid var(--mk-line); border-radius: 10px; padding: 12px 16px; }
+.mkt-confirm-card p { margin: 4px 0 8px; }
+.mkt-confirm-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.mkt-confirm-btns button { min-height: 44px; padding: 0 14px; }
+
+/* 横向きのスマホ (高さ 500 以下): 詰める */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mkt-head { gap: 8px; }
+  .mkt-sum .hero { font-size: 24px; }
+  .mkt-stats { margin: 4px 0; }
+}
+/* 縦向き: 見出しの中の見本の札を短く */
+@media (max-width: 600px) and (orientation: portrait) {
+  .mkt-list { border-right: 0; }
+  .mkt-sample { display: none; }
+  .mkt-head .mkt-cash .muted { display: none; }
+  .mkt-fee { white-space: normal; }
+}

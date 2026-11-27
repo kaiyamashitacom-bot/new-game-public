@@ -1,0 +1,160 @@
+{
+  "_note": "暁の大陸の国の経済の性格・はじめの在庫 (仮)。本土の nation_profiles.json と同じ形。数は国まるごと (帯 2・3 本目を足し終えたとき) の分",
+  "profiles": [
+    {
+      "id": 25,
+      "key": "orsen",
+      "name": "オルセン古王国",
+      "persona": {
+        "aggression": 1,
+        "caution": 8,
+        "economy": 5,
+        "alliance": 4,
+        "navy": 2,
+        "grudge": 2
+      },
+      "industry": 0.2,
+      "armsShare": 0.39,
+      "researchFocus": {
+        "land": 4,
+        "armor": 1,
+        "naval": 2,
+        "air": 1,
+        "industry": 3,
+        "electronics": 1,
+        "fort": 4,
+        "doctrine": 2
+      },
+      "landMix": {
+        "infantry": 70,
+        "armor": 0,
+        "artillery": 20,
+        "other": 10
+      },
+      "buildings": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 0,
+        "powerHydro": 1,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 0,
+        "workshop": 0
+      },
+      "dailyFromBuildings": {
+        "power": 58,
+        "iron": 105,
+        "coal": 0,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "depositsInLand": {
+        "iron": 27,
+        "coal": 0,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0
+      },
+      "lacks": [
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ],
+      "surplus": [],
+      "mapFoodPerDay": 2,
+      "mapPopulationSum": 445,
+      "startStock": {
+        "money": 5000,
+        "iron": 300,
+        "coal": 200,
+        "oil": 300,
+        "food": 3000,
+        "ammo": 500
+      }
+    },
+    {
+      "id": 26,
+      "key": "tirana",
+      "name": "ティラナ首長国",
+      "persona": {
+        "aggression": 2,
+        "caution": 7,
+        "economy": 6,
+        "alliance": 5,
+        "navy": 4,
+        "grudge": 3
+      },
+      "industry": 0.1,
+      "armsShare": 0.43,
+      "researchFocus": {
+        "land": 3,
+        "armor": 1,
+        "naval": 4,
+        "air": 1,
+        "industry": 3,
+        "electronics": 1,
+        "fort": 3,
+        "doctrine": 2
+      },
+      "landMix": {
+        "infantry": 70,
+        "armor": 0,
+        "artillery": 15,
+        "other": 15
+      },
+      "buildings": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 2,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "dailyFromBuildings": {
+        "power": 40,
+        "iron": 10,
+        "coal": 4,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 14
+      },
+      "depositsInLand": {
+        "iron": 1,
+        "coal": 1,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0
+      },
+      "lacks": [
+        "oil",
+        "rubber",
+        "aluminium"
+      ],
+      "surplus": [],
+      "mapFoodPerDay": 30,
+      "mapPopulationSum": 877,
+      "startStock": {
+        "money": 5000,
+        "iron": 300,
+        "coal": 200,
+        "oil": 300,
+        "food": 3000,
+        "ammo": 500
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "_note": "地形の表 (GAME_RULES 2 章)。小数はそのまま書き、読み込むときに 1000 倍の整数にする。defense / armorAttack は増減の割合 (0.2 = +20%)。22:01 高山 (12): 陸の部隊も船も入れない (passable false)。飛行機は上を飛べる。持ち主はあるが領土のマス数に数えない",
+  "terrain": [
+    {
+      "id": 0,
+      "key": "deepSea",
+      "name": "深い海",
+      "water": true,
+      "passable": false,
+      "moveCost": 0,
+      "defense": 0,
+      "width": 1.0,
+      "armorAttack": 0,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 1,
+      "key": "shallowSea",
+      "name": "浅い海",
+      "water": true,
+      "passable": false,
+      "moveCost": 0,
+      "defense": 0,
+      "width": 1.0,
+      "armorAttack": 0,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 2,
+      "key": "plain",
+      "name": "平地",
+      "water": false,
+      "passable": true,
+      "moveCost": 1.0,
+      "defense": 0,
+      "width": 1.0,
+      "armorAttack": 0,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 3,
+      "key": "forest",
+      "name": "森",
+      "water": false,
+      "passable": true,
+      "moveCost": 1.5,
+      "defense": 0.2,
+      "width": 0.8,
+      "armorAttack": -0.2,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 4,
+      "key": "hill",
+      "name": "丘",
+      "water": false,
+      "passable": true,
+      "moveCost": 1.5,
+      "defense": 0.25,
+      "width": 0.9,
+      "armorAttack": -0.1,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 5,
+      "key": "mountain",
+      "name": "山",
+      "water": false,
+      "passable": true,
+      "moveCost": 3.0,
+      "defense": 0.5,
+      "width": 0.6,
+      "armorAttack": -0.5,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 6,
+      "key": "marsh",
+      "name": "湿地",
+      "water": false,
+      "passable": true,
+      "moveCost": 2.5,
+      "defense": 0.2,
+      "width": 0.7,
+      "armorAttack": -0.4,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 7,
+      "key": "desert",
+      "name": "砂漠",
+      "water": false,
+      "passable": true,
+      "moveCost": 1.2,
+      "defense": 0,
+      "width": 1.0,
+      "armorAttack": 0,
+      "supplyCost": 1.5
+    },
+    {
+      "id": 8,
+      "key": "tundra",
+      "name": "凍土",
+      "water": false,
+      "passable": true,
+      "moveCost": 2.0,
+      "defense": 0.1,
+      "width": 0.8,
+      "armorAttack": -0.2,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 9,
+      "key": "jungle",
+      "name": "密林",
+      "water": false,
+      "passable": true,
+      "moveCost": 2.0,
+      "defense": 0.3,
+      "width": 0.7,
+      "armorAttack": -0.4,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 10,
+      "key": "ice",
+      "name": "氷原",
+      "water": false,
+      "passable": false,
+      "moveCost": 0,
+      "defense": 0,
+      "width": 1.0,
+      "armorAttack": 0,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 11,
+      "key": "storm",
+      "name": "嵐の帯",
+      "water": true,
+      "passable": false,
+      "moveCost": 0,
+      "defense": 0,
+      "width": 1.0,
+      "armorAttack": 0,
+      "supplyCost": 1.0
+    },
+    {
+      "id": 12,
+      "key": "highMountain",
+      "name": "高山",
+      "water": false,
+      "passable": false,
+      "moveCost": 0,
+      "defense": 0,
+      "width": 1.0,
+      "armorAttack": 0,
+      "supplyCost": 1.0
+    }
+  ],
+  "city": {
+    "_note": "都市・首都のマス (建物)。町は平地扱い",
+    "moveCost": 1.0,
+    "defense": 0.4,
+    "width": 0.8,
+    "armorAttack": -0.3
+  },
+  "river": {
+    "_src": "GAME_RULES 2 章 (D3)。辺の太さ = 両側のマスの太さの大きい方 (0 なら 1)。添字 = 太さ 1 小・2 中・3 大河",
+    "crossMoveCost": [0, 0.5, 1.0, 1.5],
+    "crossAttack": [1.0, 0.8, 0.7, 0.6]
+  },
+  "infra": {
+    "_note": "移動 (S1-08) と補給 (GAME_RULES 7 章) の重さの倍率",
+    "roadMove": 0.5,
+    "railMove": 0.5,
+    "roadSupply": 0.5,
+    "railSupply": 0.2
+  }
+}

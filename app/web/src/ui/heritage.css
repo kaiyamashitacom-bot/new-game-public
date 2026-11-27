@@ -1,0 +1,18 @@
+/* 世界遺産 (S5-08) のカードと一覧。印の色は地図の HeritageLayer と同じ (金 #e9d9a8・地 #2a2418) */
+.hr-icon { flex: none; display: inline-block; vertical-align: middle; }
+.hr-icon .hr-badge { fill: #2a2418; stroke: #e9d9a8; stroke-width: 0.08; }
+.hr-icon .hr-glyph { fill: none; stroke: #e9d9a8; stroke-width: 0.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.hr-box { margin: 8px 0; padding: 8px 10px; border: 1px solid #6b5a30; border-radius: 8px; background: #1d1910; }
+.hr-box-h { display: flex; align-items: center; gap: 8px; }
+.hr-box-h b { color: #f2e6c8; }
+.hr-box p { margin: 4px 0 0; }
+
+.hr-list { max-height: min(80vh, 640px); display: flex; flex-direction: column; }
+.hr-list > p { margin: 0 12px 6px; }
+.hr-list ul { list-style: none; margin: 0; padding: 0 8px 8px; overflow-y: auto; min-height: 0; }
+.hr-list li button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 8px; padding: 4px 8px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--panel-line); border-radius: 0; }
+.hr-list li button.mine { background: #2a2616; }
+.hr-list .hr-name { min-width: 0; display: flex; flex-direction: column; }
+.hr-list .hr-name b { overflow-wrap: anywhere; }
+.hr-list .hr-owned { color: var(--text); }

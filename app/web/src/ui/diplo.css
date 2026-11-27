@@ -1,0 +1,213 @@
+/* 外交の画面 (S4-13、見本 art/mockups/stage4.html・HANDOFF_UI 18 章)。押す所は 44 以上 */
+.dp-sheet {
+  --rel-good: #77b779; --rel-mid: #8d99a6; --rel-bad: #e2603f; --ally: #6fb4ff; --war: #e2603f; --raise: #1b222c; --track: #0b0f14; --reason: #ff9a8a;
+  position: absolute; top: 52px; left: 0; right: 0; bottom: 0; z-index: 25; display: flex; flex-direction: column;
+  background: var(--bg); border-top: 1px solid var(--panel-line);
+  padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
+}
+.dp-head { flex: none; height: 44px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--panel-line); white-space: nowrap; }
+.dp-tabs { display: flex; height: 44px; flex: none; }
+.dp-tabs button { min-width: 64px; height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent; }
+.dp-tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.dp-x { margin-left: auto; min-width: 44px; min-height: 44px; border: 0; background: transparent; }
+.dp-res { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dp-res.ok, .dp-sheet .ok, .dp-prop .ok { color: var(--rel-good, #77b779); }
+.dp-res.ng, .dp-sheet .ng, .dp-prop .ng { color: #ff9a8a; }
+.dp-wait { padding: 16px; }
+.dp-body { flex: 1; min-height: 0; display: flex; }
+
+/* 国の一覧 */
+.dp-list { width: 330px; flex: none; overflow: auto; border-right: 1px solid var(--panel-line); }
+.dp-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 48px 30px 48px; gap: 0 6px; align-items: center; width: 100%; min-height: 44px; padding: 0 6px; text-align: left; border: 0; border-bottom: 1px solid var(--panel-line); border-radius: 0; background: transparent; font-size: 12.5px; }
+.dp-row.on { background: #151c25; box-shadow: inset 2px 0 0 #fff; }
+.dp-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.dp-nm .dp-tag, .dp-nm .badge { margin-left: 4px; }
+.dp-swatch { display: inline-block; width: 24px; height: 16px; border-radius: 2px; border: 1px solid #0c1117; flex: none; }
+.dp-swatch.big { width: 48px; height: 48px; border-radius: 50%; }
+.dp-swatch.sm { width: 15px; height: 10px; }
+.dp-rel { position: relative; display: inline-block; width: 48px; height: 6px; background: var(--track); border: 1px solid var(--panel-line); border-radius: 3px; flex: none; }
+.dp-rel.w { width: 120px; vertical-align: middle; }
+.dp-rel::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+.dp-rel i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.dp-rel i.good { background: var(--rel-good); } .dp-rel i.mid { background: var(--rel-mid); } .dp-rel i.bad { background: var(--rel-bad); }
+.dp-relv { font-size: 11.5px; font-weight: 700; text-align: right; }
+.dp-sheet .good { color: var(--rel-good); } .dp-sheet .bad { color: var(--rel-bad); }
+.dp-tag { display: inline-block; justify-self: end; font-size: 10.5px; line-height: 16px; height: 18px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--panel-line); color: var(--muted); white-space: nowrap; font-weight: 600; }
+.dp-tag.war { background: var(--war); border-color: var(--war); color: #0c1117; }
+.dp-tag.ally { background: var(--ally); border-color: var(--ally); color: #0c1117; }
+.dp-tag.nap { border-color: var(--ally); color: var(--ally); }
+.dp-tag.hum { border-color: var(--muted); color: var(--text); font-weight: 400; padding: 0 4px; vertical-align: 1px; }
+
+/* 選んだ国 */
+.dp-det { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 8px 0 0 12px; }
+.dp-chead { flex: none; display: grid; grid-template-columns: 48px 1fr auto; gap: 0 10px; align-items: center; }
+.dp-face48 { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: var(--raise); line-height: 0; }
+.dp-chead h4 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.dp-rl { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.dp-cnt { text-align: right; align-self: start; }
+.dp-scroll { flex: 1; min-height: 0; overflow: auto; }
+.dp-sec { font-size: 10.5px; color: var(--muted); margin: 8px 0 2px; letter-spacing: .04em; }
+.dp-none { margin: 2px 0; }
+.dp-tr { display: grid; grid-template-columns: 1fr auto auto; gap: 0 10px; align-items: center; min-height: 32px; border-top: 1px solid var(--panel-line); font-size: 12px; padding: 2px 0; }
+/* スマホの縦 (狭い幅): 提案・条約の中身を 1 行目に全部使い、期限とボタンを 2 行目に (中身が 1 字ずつ縦に並んでいた) */
+@media (max-width: 560px) { .dp-tr { grid-template-columns: 1fr auto; } .dp-tr > span:first-child { grid-column: 1 / -1; padding-top: 2px; } }
+.dp-cl { display: block; font-size: 10.5px; color: var(--muted); }
+.dp-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.dp-acts .small-btn, .dp-debt .small-btn, .dp-treaty > .small-btn { margin-left: 0; }
+.dp-treaty { padding-bottom: 4px; }
+.dp-treaty > .dp-acts { display: flex; margin: 2px 0; }
+.dp-debt { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+.dp-ask { padding: 6px 8px; margin: 4px 0; border: 1px solid #6a2d28; border-radius: 8px; background: #1d1414; display: flex; flex-direction: column; gap: 6px; }
+.small-btn.danger { border-color: #6a2d28; color: #ffb4aa; }
+.small-btn.on { border-color: var(--accent); color: var(--accent); }
+.dp-pgrid { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px 0 0; }
+.dp-pgrid button { min-height: 44px; font-size: 12px; font-weight: 600; }
+.dp-pgrid button.atk { border-color: var(--danger); color: #f0a49a; }
+.dp-pgrid button:disabled { opacity: .45; }
+.dp-why { flex: none; padding: 4px 0 6px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 届いた提案の札 (上の帯の 8 下) */
+.dp-cards { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); width: min(480px, calc(100vw - 24px)); z-index: 24; display: flex; flex-direction: column; gap: 6px; }
+.dp-card { background: #151c25; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; }
+.dp-card-h { display: flex; flex-direction: column; gap: 2px; }
+.dp-card-who { display: grid; grid-template-columns: auto 40px 1fr auto; gap: 0 10px; align-items: center; }
+.dp-card-who > :first-child:not(.dp-swatch) { width: 36px; }
+.dp-card-who.noface { grid-template-columns: auto minmax(0, 1fr) auto; }
+.dp-swatch.card { width: 36px; height: 24px; }
+.dp-face { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #1b222c; line-height: 0; }
+.dp-who { display: flex; flex-direction: column; min-width: 0; }
+.dp-who b { font-size: 14px; }
+.dp-lim { text-align: right; line-height: 1.35; max-width: 200px; }
+.dp-lim b { display: block; color: var(--text); font-size: 11.5px; }
+.dp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; max-height: 96px; overflow: auto; }
+.dp-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 3px 8px; border-radius: 6px; background: #1b222c; border: 1px solid var(--panel-line); font-size: 11.5px; }
+.dp-chip .muted { font-size: 10.5px; }
+.dp-card-b { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; margin-top: 6px; }
+.dp-card-b button { min-height: 44px; font-weight: 600; }
+.dp-more { min-height: 44px; text-align: left; padding: 0 12px; background: #151c25ee; font-size: 12px; }
+.dp-later { align-self: flex-end; margin-left: 0; background: #151c25ee; }
+.dp-result { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 24; max-width: min(480px, calc(100vw - 24px)); padding: 8px 12px; border-radius: 8px; background: #151c25f2; border: 1px solid var(--panel-line); font-size: 13px; cursor: pointer; }
+.dp-result.ok { color: #77b779; } .dp-result.ng { color: #ff9a8a; }
+.dp-result.in { position: static; transform: none; max-width: none; }
+
+/* 提案の組み立て (右のパネル) */
+.panel.dp-prop { display: flex; flex-direction: column; padding-bottom: 0; }
+.dp-ph { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid var(--panel-line); }
+.dp-ph h4 { margin: 0; font-size: 14px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp-ph .icon-btn { min-width: 44px; min-height: 44px; }
+.dp-vband { flex: none; padding: 7px 0 8px; border-bottom: 1px solid var(--panel-line); font-size: 11.5px; }
+.dp-vl { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.dp-vl b { font-size: 15px; }
+.dp-rest { margin-left: auto; font-weight: 700; color: var(--accent); }
+.dp-rest.ng { color: #ff9a8a; }
+.dp-vmeter { position: relative; height: 8px; margin: 5px 0 4px; background: #0b0f14; border: 1px solid var(--panel-line); border-radius: 4px; overflow: hidden; }
+.dp-vmeter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.dp-vmeter i.over { background: #e2603f; }
+.dp-vrule summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
+@media (pointer: coarse) { .dp-vrule summary { min-height: 44px; } }
+.dp-pb { flex: 1; min-height: 0; overflow: auto; padding: 6px 0; }
+.dp-ccard { position: relative; display: grid; grid-template-columns: 1fr 36px; gap: 2px 6px; align-items: center; min-height: 44px; padding: 4px 0 4px 8px; margin-bottom: 4px; background: #1b222c; border: 1px solid var(--panel-line); border-radius: 8px; }
+.dp-ccard.picking { border-color: #fff; }
+.dp-ct { display: flex; flex-direction: column; font-size: 12.5px; min-width: 0; }
+.dp-rm { width: 36px; min-height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 16px; }
+.dp-ce { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; padding-right: 6px; }
+.dp-ce select, .dp-ce input, .dp-motion select, .dp-motion input, .dp-opts select, .dp-buyer select { min-height: 44px; background: #0b0f14; color: var(--text); border: 1px solid var(--panel-line); border-radius: 6px; font: inherit; font-size: 12px; max-width: 100%; }
+.dp-ce input, .dp-motion input { width: 76px; padding: 0 6px; }
+.dp-ce .small-btn { margin-left: 0; }
+.dp-hint { flex-basis: 100%; }
+.dp-addl { display: flex; flex-wrap: wrap; gap: 6px; }
+.dp-addl button { min-height: 44px; padding: 0 10px; font-size: 11.5px; }
+.dp-opts { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.dp-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.dp-check input { width: 22px; height: 22px; }
+.dp-prop .dp-res { margin: 4px 0; }
+.dp-pf { flex: none; display: flex; gap: 8px; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--panel-line); background: #151c25; }
+.dp-pf button { flex: 1; min-height: 44px; font-weight: 600; }
+
+/* 会議 */
+.dp-council { flex: 1; min-height: 0; overflow: auto; padding: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+.dp-chd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.dp-chd .small-btn { margin-left: auto; }
+.dp-cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.dp-ag { display: flex; flex-direction: column; gap: 4px; background: #151c25; border: 1px solid var(--panel-line); border-radius: 10px; padding: 8px 10px; }
+.dp-ag h5 { margin: 2px 0; font-size: 13px; line-height: 1.35; }
+.dp-ag > .small-btn { margin-left: 0; align-self: flex-start; }
+.dp-myv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dp-myv button { min-height: 44px; font-size: 12px; font-weight: 600; }
+.dp-myv button.on.yes { border-color: #77b779; color: #77b779; }
+.dp-myv button.on.no { border-color: #e2603f; color: #e2603f; }
+.dp-myv button.on.abstain { border-color: var(--muted); color: var(--text); }
+.dp-motion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px solid var(--panel-line); }
+.dp-motion button { min-height: 44px; padding: 0 16px; }
+.dp-rec { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--panel-line); padding-top: 6px; }
+
+/* 図面 */
+.dp-bp { gap: 0; }
+.dp-wl { width: 290px; flex: none; overflow: auto; border-right: 1px solid var(--panel-line); padding-right: 10px; }
+.dp-wr { flex: 1; min-width: 0; overflow: auto; padding-left: 10px; }
+.dp-buyer { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+.dp-mrow { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; min-height: 50px; padding: 4px 0; border-top: 1px solid var(--panel-line); }
+.dp-mrow.bought { opacity: .6; }
+.dp-mrow button, .dp-wrow button { min-height: 44px; padding: 0 10px; font-size: 12px; font-weight: 600; }
+.dp-t { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp-whd, .dp-wrow { display: grid; grid-template-columns: 1fr 38px 38px 38px 38px 64px; gap: 0 4px; align-items: center; }
+.dp-whd { height: 24px; }
+.dp-whd span, .dp-wrow .num { text-align: center; }
+.dp-wrow { min-height: 52px; padding: 4px 0; border-top: 1px solid var(--panel-line); }
+.dp-wrow .dp-span4 { grid-column: 2 / 6; text-align: center; margin-left: 0; }
+.dp-who2 { display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+
+/* 横向きのスマホ: 上の帯 44 の下を全部。国の一覧は少し細く */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dp-sheet { top: 44px; }
+  .dp-list { width: 260px; }
+  /* 一覧の名前を読めるように: 横棒は選んだ国の側だけに出し、行は 旗・名前・数・札 */
+  .dp-row { grid-template-columns: 24px minmax(0, 1fr) 30px 48px; }
+  .dp-row .dp-rel { display: none; }
+  /* 高さが 330 ほどしかないので、選んだ国の側は丸ごと縦に流す (条約の欄・破棄の確かめが切れないように) */
+  .dp-det { overflow: auto; }
+  .dp-scroll { flex: none; overflow: visible; min-height: auto; }
+  .dp-cards, .dp-result { top: 52px; }
+  .dp-pgrid { grid-template-columns: repeat(4, 1fr); }
+  .dp-wl { width: 250px; }
+}
+/* 縦のスマホ: 一覧と選んだ国を上下に */
+@media (max-width: 699px) and (orientation: portrait) {
+  .dp-body { flex-direction: column; }
+  .dp-list { width: auto; max-height: 34dvh; border-right: 0; border-bottom: 1px solid var(--panel-line); }
+  .dp-det { padding-left: 0; min-height: 0; }
+  .dp-wl { width: auto; max-height: 40dvh; border-right: 0; padding-right: 0; }
+  .dp-wr { padding-left: 0; }
+  .dp-pgrid { grid-template-columns: repeat(3, 1fr); }
+  .dp-tabs button { min-width: 52px; padding: 0 8px; }
+}
+/* 物資の援助・義勇軍 (S5-02・S5-03、AidBox) */
+.aid-box { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px; }
+.aid-box p { margin: 0; }
+.aid-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.aid-row select, .aid-row input { min-height: 44px; background: #0e131a; color: var(--text); border: 1px solid var(--panel-line); border-radius: 6px; padding: 0 6px; }
+.aid-row input[type=number] { width: 88px; }
+.aid-row .small-btn { min-height: 44px; min-width: 64px; margin-left: 0; }
+.aid-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-top: 1px solid #ffffff10; }
+.aid-box .seg { margin-bottom: 0; flex-wrap: wrap; }
+.aid-box .seg button { min-height: 44px; }
+.vol-tag { margin-left: 6px; padding: 0 6px; border: 1px solid #6fb4ff; border-radius: 999px; font-size: 11px; color: #cfe5ff; font-weight: 600; }
+
+/* 段階 6 (Stage6Bits.tsx): 最後通牒・従属国・合同・総抵抗・保護国 */
+.s6-nation { margin: 6px 0; }
+.s6-box { margin: 6px 0; padding: 8px 10px; border: 1px solid var(--panel-line, #333); border-radius: 8px; display: grid; gap: 4px; }
+.s6-box label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.s6-box input[type='number'] { width: 80px; }
+.s6-red { border-color: #a5463c; background: rgba(165, 70, 60, 0.12); }
+.s6-bar { display: flex; justify-content: space-between; gap: 8px; }
+.s6-bar .ng { color: #e07a6a; }
+.s6-acts { margin-top: 4px; }
+.s6-resist { margin: 6px 10px; }
+.s6-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.s6-two ul { margin: 2px 0 0; padding-left: 16px; }
+.s6-after { margin: 4px 10px; }
+@media (max-width: 560px) { .s6-two { grid-template-columns: 1fr; } }
+.s6-acts { align-items: flex-start; flex-wrap: wrap; }
+.s6-acts > button { flex: 0 1 auto; }
+.s6-acts > .s6-box { flex: 1 1 100%; order: 9; }
+.s6-acts > .confirm-inline { flex: 1 1 100%; }

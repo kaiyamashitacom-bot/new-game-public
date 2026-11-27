@@ -1,0 +1,35 @@
+# main に送ったとき・PR のときに、型の確かめと全部の試験を GitHub の計算機で回す (Mac とトークンを使わない)
+# 1 回 9 分ほど (試験 7 分)。無料の枠 (月 2,000 分) を守るため、部署の枝に送っただけでは回さない
+# (枝で回したいときは Actions のページの Run workflow か `gh workflow run 試験 --ref <枝>`)
+# SLOW の重い試験は回さない。結果は GitHub の Actions のページと、commit の横の ✓ / ✗ で見られる
+name: 試験
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: 型の確かめ
+        run: npm run -s typecheck
+      - name: 試験
+        run: npm run -s test:brief -- --testTimeout=60000

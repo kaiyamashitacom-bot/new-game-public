@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建国の旗と指導者</title>
+<!-- 見た目部の見本。建国の手順 5 (旗) と 6 (指導者の顔)。横向き 852×393 が基本。外の素材は使っていない。
+     顔は art/tools/faces.mjs の部品 (art/icons/faces/)、旗と紋章は art/tools/icons.mjs (art/icons/flags/ emblems/)。 -->
+<style>
+:root { --bg:#0e131a; --panel:#151c25; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; } h2 { font-size: 17px; margin: 34px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+p, li { color: var(--muted); } ul { font-size: 13.5px; padding-left: 18px; } li b { color: var(--text); font-weight: 600; }
+.scroll { overflow-x: auto; padding-bottom: 6px; }
+/* iPhone 16 横向きの枠: 左に切り欠き、下に横線 */
+.phone { position: relative; width: 852px; height: 393px; border-radius: 46px; background: #0b0f14; border: 3px solid #2a3542; overflow: hidden; }
+.phone .notch { position:absolute; left: 14px; top: 50%; width: 30px; height: 118px; margin-top: -59px; border-radius: 16px; background: #000; z-index: 5; }
+.phone .homebar { position:absolute; bottom: 7px; left: 50%; width: 140px; margin-left: -70px; height: 5px; border-radius: 3px; background: #e6ebf0aa; z-index: 5; }
+.phone .map { position:absolute; inset: 0; background: url(img/found_new.png) center/cover; filter: none; }
+.phone .map::after { content:''; position:absolute; inset:0; background:#0e131a; opacity:.35; }
+.steps { position:absolute; top: 0; right: 0; bottom: 0; width: calc(301px + 59px); padding: 10px 59px 21px 14px; background: #151c25ee; border-left: 1px solid var(--line); display:flex; flex-direction:column; gap: 8px; }
+.stepbar { display:flex; gap: 4px; align-items:center; font-size: 11px; color: var(--muted); }
+.stepbar i { width: 22px; height: 22px; border-radius: 50%; display:inline-grid; place-items:center; font-style: normal; border: 1px solid var(--line); }
+.stepbar i.done { background: #263140; color: var(--text); } .stepbar i.on { background: var(--accent); color: #11151a; border-color: var(--accent); font-weight: 700; }
+.steps h3 { margin: 0; font-size: 15px; }
+.opts { display:flex; flex-wrap:wrap; gap: 6px; }
+.opt { width: 44px; height: 44px; border-radius: 8px; background: #0f151c; border: 1px solid var(--line); display:grid; place-items:center; color: #f4f1ea; }
+.opt.on { border: 2px solid var(--accent); }
+.opt svg { width: 30px; height: 30px; }
+.opt.flag svg { width: 36px; height: 24px; }
+.sw { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #0004; }
+.sw.on { outline: 2px solid #fff; outline-offset: 1px; }
+.row { display:flex; gap: 6px; align-items:center; font-size: 12px; color: var(--muted); }
+.lbl { width: 34px; }
+.btns { margin-top: auto; display:flex; gap: 8px; }
+.btns button { flex: 1; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: #151c25; color: var(--text); font: inherit; font-size: 14px; }
+.btns button.primary { background: var(--accent); color: #11151a; border-color: var(--accent); font-weight: 700; }
+.preview { position:absolute; left: 80px; top: 40px; display:flex; flex-direction:column; align-items:center; gap: 10px; }
+.preview .big svg { width: 270px; height: 180px; border-radius: 6px; box-shadow: 0 0 0 1px #0c1117; }
+.preview .cap { font-size: 13px; color: var(--text); background:#0c1117cc; padding: 2px 10px; border-radius: 6px; }
+.portrait { width: 200px; height: 200px; border-radius: 12px; background: #1b222c; border: 1px solid var(--line); overflow: hidden; }
+.gallery { display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.gallery figure { margin:0; background: var(--panel); border:1px solid var(--line); border-radius: 10px; padding: 8px; text-align:center; font-size: 12px; color: var(--muted); }
+.gallery .face { width: 96px; height: 96px; margin: 0 auto; border-radius: 8px; background: #1b222c; overflow:hidden; }
+.tag { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--accent); color:#11151a; }
+</style>
+</head>
+<body>
+<main>
+<h1>建国の旗と指導者 <span class="tag">案</span></h1>
+<p>見た目部 (2026-11-11)。建国の手順 (首都の場所 → 国名 → 色 → 政治 → <b>旗</b> → <b>指導者</b> → 首都名) の 5 と 6。スマホ横向き (852×393) が基本。手順 1 の形は <a href="landscape.html" style="color:var(--text)">landscape.html</a>。</p>
+
+<h2>手順 5 — 旗 (形 8 × 色 3 つ + 紋章 24)</h2>
+<div class="scroll"><div class="phone" id="flagPhone"><div class="map"></div><div class="notch"></div><div class="homebar"></div></div></div>
+<ul>
+  <li><b>旗の形</b>: `icons/flags/` の 8 つ。色は CSS の変数 <code>--f1 --f2 --f3</code> で差し替える。1 色めは手順 3 で選んだ国の色を初めに入れる。</li>
+  <li><b>色</b>: 国の 32 色 (STYLE 2-4) と、白・黒に近い 2 色 (<code>#e6e1d4</code> <code>#1b1d20</code>)。似た色どうしでも旗は作れる (旗は国の見分けに使わない。国の見分けは国の色)。</li>
+  <li><b>紋章</b>: `icons/emblems/` の 24 から 1 つか「なし」。旗の真ん中 (左上に四角がある形は四角の中) に高さ 60%、色は 3 色のうち 1 つ。</li>
+  <li>左に大きな下見 (地図の上の不透明な札)。押す所は 44 px。</li>
+</ul>
+
+<h2>手順 6 — 指導者 (名前と顔)</h2>
+<div class="scroll"><div class="phone" id="facePhone"><div class="map"></div><div class="notch"></div><div class="homebar"></div></div></div>
+<ul>
+  <li><b>顔の部品</b> (`icons/faces/`、96×96): 服 4・輪郭 4・表情 3・後ろ髪 3・髪 8・ひげ 6・眼鏡 3・帽子 6。肌の色 5・髪の色 6・服の色 5。組み合わせで 30 万通りを超える。</li>
+  <li><b>重ねる順</b>: 服 → 輪郭 → 後ろ髪 → 表情 → ひげ → 眼鏡 → 髪 → 帽子 (`faces.js` の <code>ORDER</code>)。1 枚の SVG に重ね、色は CSS の変数 (<code>--skin --skin2 --hair --coat --coat2 --hat --hat2</code>)。</li>
+  <li><b>実在の人物に似せない</b>: 部品は一般的な形だけ。帽子・襟に記章や国の印を描かない。「ちょびひげ」のような特定の人を思わせる形は入れていない。</li>
+  <li>「おまかせ」は種つきの決まった並びで組み合わせる (押すたびに次の組)。上の帯・世界の記録・外交の画面では 32×32 に縮めて丸く切り抜く。</li>
+</ul>
+
+<h2>組み合わせの例</h2>
+<div class="gallery" id="gallery"></div>
+</main>
+<script src="../icons/icons.js"></script>
+<script src="../icons/faces.js"></script>
+<script>
+const I = window.ICONS, FA = window.FACES;
+const PAL = '#ac5853 #924f26 #ca874e #a97e2c #b8a369 #7e6f08 #696634 #8a9444 #5a805b #77b779 #2b7440 #4ea06e #1b8864 #5fa89e #399187 #30b4ad #059eb1 #06707e #51b3d0 #4097bd #2d74aa #74a7e8 #6885c3 #585aa0 #a498e5 #7b6b98 #9579ab #c087c2 #864a81 #b36f84 #98636f #de898f #e6e1d4 #1b1d20'.split(' ');
+// 旗の形 (icons.mjs の FLAGS と同じ)
+const FLAGS = {
+  f1_plain: '<rect class="a" width="48" height="32"/>',
+  f2_two_h: '<rect class="a" width="48" height="16"/><rect class="b" y="16" width="48" height="16"/>',
+  f3_three_h: '<rect class="a" width="48" height="11"/><rect class="b" y="11" width="48" height="10"/><rect class="c" y="21" width="48" height="11"/>',
+  f4_three_v: '<rect class="a" width="16" height="32"/><rect class="b" x="16" width="16" height="32"/><rect class="c" x="32" width="16" height="32"/>',
+  f5_canton: '<rect class="a" width="48" height="32"/><rect class="b" width="20" height="16"/>',
+  f6_diagonal: '<rect class="a" width="48" height="32"/><polygon class="b" points="48,0 48,32 0,32"/>',
+  f7_band: '<rect class="a" width="48" height="32"/><rect class="b" y="10" width="48" height="12"/><rect class="c" x="0" y="13" width="48" height="6"/>',
+  f8_frame: '<rect class="b" width="48" height="32"/><rect class="a" x="4" y="4" width="40" height="24"/>',
+};
+function flag(shape, [a, b, c], emblem, ecol) {
+  const canton = shape === 'f5_canton';
+  const es = canton ? 12 : 19, ex = canton ? 10 - es / 2 : 24 - es / 2, ey = canton ? 8 - es / 2 : 16 - es / 2;
+  const em = emblem ? `<g transform="translate(${ex} ${ey}) scale(${es / 32})" fill="${ecol}">${I['emblems/' + emblem]}</g>` : '';
+  return `<svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg" style="--f1:${a};--f2:${b};--f3:${c}"><style>.a{fill:var(--f1)}.b{fill:var(--f2)}.c{fill:var(--f3)}</style>${FLAGS[shape]}${em}</svg>`;
+}
+const stepbar = (on) => `<div class="stepbar">${['場所', '国名', '色', '政治', '旗', '指導者', '首都名'].map((t, k) => `<i class="${k + 1 < on ? 'done' : k + 1 === on ? 'on' : ''}" title="${t}">${k + 1}</i>`).join('')}<span style="margin-left:4px">${['', '', '', '', '', '旗', '指導者'][on]}</span></div>`;
+
+// 手順 5
+{
+  const cur = { shape: 'f3_three_h', cols: ['#2d74aa', '#e6e1d4', '#ac5853'], em: 'e09_gear', ecol: '#1b1d20' };
+  const ph = document.getElementById('flagPhone');
+  ph.insertAdjacentHTML('beforeend', `<div class="preview"><div class="big">${flag(cur.shape, cur.cols, cur.em, cur.ecol)}</div><div class="cap">ウルンガ連合 の旗</div></div>
+  <div class="steps">${stepbar(5)}<h3>旗を作る</h3>
+    <div class="opts">${Object.keys(FLAGS).map((k) => `<span class="opt flag ${k === cur.shape ? 'on' : ''}">${flag(k, ['#5a6a7a', '#8d99a6', '#3a4656'], '', '')}</span>`).join('')}</div>
+    ${['1 色め', '2 色め', '3 色め'].map((t, k) => `<div class="row"><span class="lbl">${t}</span>${PAL.slice(k * 5 + 18, k * 5 + 24).concat(cur.cols[k]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 6).map((c) => `<span class="sw ${c === cur.cols[k] ? 'on' : ''}" style="background:${c}"></span>`).join('')}<span style="color:var(--muted)">…</span></div>`).join('')}
+    <div class="row"><span class="lbl">紋章</span></div>
+    <div class="opts">${['', 'e01_star', 'e09_gear', 'e11_wheat', 'e12_anchor', 'e14_crown'].map((e) => `<span class="opt ${e === cur.em ? 'on' : ''}">${e ? `<svg viewBox="0 0 32 32" fill="#f4f1ea">${I['emblems/' + e]}</svg>` : '<span style="font-size:11px;color:var(--muted)">なし</span>'}</span>`).join('')}</div>
+    <div class="btns"><button>戻る</button><button class="primary">次へ</button></div></div>`);
+}
+// 顔を組む
+let seed = 7;
+const rnd = (n) => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), (seed >> 16) % n);
+function face(sel) {
+  const P = FA.PARTS;
+  const [skin, skin2] = FA.SKIN[sel.skin], hair = FA.HAIR[sel.hairColor], [coat, coat2] = FA.COAT[sel.coatColor];
+  const hatColor = sel.hat === 'peaked' || sel.hat === 'side_cap' ? coat : sel.hat === 'fur' ? '#5a4a3a' : '#2f3237';
+  const inner = FA.ORDER.map((k) => (P[k][sel[k]] || ['', ''])[1]).join('');
+  return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" style="--skin:${skin};--skin2:${skin2};--hair:${hair};--coat:${coat};--coat2:${coat2};--hat:${hatColor};--hat2:#0c1117aa"><style>${FA.STYLE}</style>${inner}</svg>`;
+}
+function randomFace() {
+  const P = FA.PARTS, pick = (k) => { const ks = Object.keys(P[k]); return ks[rnd(ks.length)]; };
+  const s = { coat: pick('coat'), head: pick('head'), face: pick('face'), hair: pick('hair'), beard: pick('beard'), glasses: rnd(3) ? 'none' : pick('glasses'), hat: rnd(2) ? 'none' : pick('hat'), skin: rnd(5), hairColor: rnd(6), coatColor: rnd(5) };
+  s.hairBack = s.hair === 'bob' ? 'long' : !rnd(6) ? 'bun' : 'none';
+  if (s.hat !== 'none' && (s.hair === 'wavy' || s.hair === 'bob')) s.hat = 'none';
+  return s;
+}
+// 手順 6
+{
+  const cur = { coat: 'tunic', head: 'square', face: 'stern', hairBack: 'none', hair: 'side', beard: 'full_mustache', glasses: 'none', hat: 'peaked', skin: 1, hairColor: 4, coatColor: 0 };
+  const ph = document.getElementById('facePhone');
+  const P = FA.PARTS;
+  const opt = (part, keys) => keys.map((k) => `<span class="opt ${cur[part] === k ? 'on' : ''}" title="${P[part][k][0]}">${face({ ...cur, [part]: k })}</span>`).join('');
+  ph.insertAdjacentHTML('beforeend', `<div class="preview" style="top:46px;left:110px"><div class="portrait">${face(cur)}</div><div class="cap">指導者 イェレン・ヴァスコフ</div></div>
+  <div class="steps">${stepbar(6)}<h3>指導者</h3>
+    <div class="row"><span class="lbl">名前</span><span style="flex:1;height:36px;border:1px solid var(--line);border-radius:8px;background:#0f151c;color:var(--text);display:flex;align-items:center;padding:0 10px;font-size:14px">イェレン・ヴァスコフ</span></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap">${['輪郭', '髪', 'ひげ', '眼鏡', '帽子', '服', '色'].map((t, k) => `<span style="height:30px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;border:1px solid ${k === 4 ? 'var(--accent)' : 'var(--line)'};color:${k === 4 ? 'var(--accent)' : 'var(--muted)'}">${t}</span>`).join('')}</div>
+    <div class="opts">${opt('hat', Object.keys(P.hat))}</div>
+    <div class="row"><span class="lbl">肌</span>${FA.SKIN.map((c, k) => `<span class="sw ${k === cur.skin ? 'on' : ''}" style="background:${c[0]}"></span>`).join('')}</div>
+    <div class="btns"><button>おまかせ</button><button>戻る</button><button class="primary">次へ</button></div></div>`);
+}
+// 例
+document.getElementById('gallery').innerHTML = Array.from({ length: 18 }, () => {
+  const s = randomFace();
+  return `<figure><div class="face">${face(s)}</div>${FA.PARTS.hair[s.hair][0]} / ${FA.PARTS.beard[s.beard][0]}</figure>`;
+}).join('');
+</script>
+</body>
+</html>

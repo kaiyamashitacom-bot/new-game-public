@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資源の相場 案</title>
+<!-- 見た目部の見本 (2026-11-12)。STAGE4 S4-11「資源の相場」(アイデア部 B1) の見た目の案。market.html (株) と同じ「相場」パネルの、
+     「株 / 資源の値段」の切りかえの資源の側。ゲームの中だけの架空の仕組み。本物のお金・資源の市場とは関係ない。
+     資源の相場は目安の値段だけ (市場で直接売り買いしない。「資源の取り決め」の提案で目安として出す)。
+     値段の動きは S4-11 の式をこのページの中で 1 日ずつ回した架空の数 (乱数は種つき mulberry32、開くたびに同じ数)。
+     外の素材は使っていない (字は端末の字、アイコンは art/icons/icons.js、グラフは手書きの SVG)。CSS 変数・部品の形は market.html と同じ。 -->
+<style>
+:root {
+  /* STYLE 2-1 の画面の色 (market.html と同じ) */
+  --bg:#0e131a; --panel:#151c25; --panel-a:#151c25ee; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; --danger:#c4483e; --edge:#0c1117;
+  /* market.html で足した色 (そのまま) */
+  --up:#77b779; --down:#e2603f; --flat:#8d99a6; --warn:#e9b44c;
+  --chart-line:#8fb3c9; --chart-area:#8fb3c91a; --grid:#263140; --event:#3a4656; --sel-bg:#1f2935;
+  /* stage4.html の提案の札の色 (そのまま) */
+  --raise:#1b222c; --track:#0b0f14; --reason:#ff9a8a; --rel-good:#77b779;
+  /* ここから資源の相場で足した色 */
+  --surplus:#8fb3c9;   /* 世界の余り (横棒の右)。折れ線と同じ青灰 */
+  --short:#e9b44c;     /* 世界の足りない (横棒の左)。STYLE 2-5 の琥珀 (= --warn) */
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; letter-spacing: .02em; }
+h2 { font-size: 17px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+h3 { font-size: 14px; margin: 14px 0 6px; }
+p, li { color: var(--muted); }
+p.lead { margin: 2px 0 12px; max-width: 1100px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin: 10px 0 0; align-items:center; }
+nav a { color: var(--text); text-decoration:none; border:1px solid var(--line); background:var(--panel); padding:4px 12px; border-radius:999px; font-size:13px; }
+ul.notes { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; max-width: 1100px; }
+ul.notes li { margin: 3px 0; }
+ul.notes b { color: var(--text); font-weight: 600; }
+.note { font-size: 12.5px; color: var(--muted); max-width: 1100px; }
+.wrap { overflow-x: auto; padding-bottom: 4px; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; }
+table.rules { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 1100px; }
+table.rules th, table.rules td { border-top: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+table.rules th { color: var(--muted); font-weight: 400; }
+table.rules td:first-child { color: var(--text); white-space: nowrap; }
+.sw { display:inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1px solid var(--edge); }
+
+/* ---------- 端末の枠 (market.html と同じ) ---------- */
+.dev { display:inline-block; padding: 9px; background: var(--edge); border: 1px solid var(--line); border-radius: 64px; }
+.dev.pcf { border-radius: 14px; }
+.scr { position: relative; width: 852px; height: 393px; border-radius: 55px; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 13px/1.4 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --sa-t: 0px; --sa-r: 59px; --sa-b: 21px; --sa-l: 59px; }
+.scr.pc { width: 1280px; height: 800px; border-radius: 8px; --sa-t: 0px; --sa-r: 0px; --sa-b: 0px; --sa-l: 0px; }
+.scr .mapimg { position: absolute; left: 0; top: 0; width: 852px; height: 393px; display: block; }
+.scr.pc .mapimg { width: 1280px; height: auto; }
+.island { position: absolute; background: #0b0f14; border-radius: 20px; z-index: 50; left: 11px; top: 133px; width: 37px; height: 126px; }
+.homebar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 180px; height: 5px; border-radius: 3px; background: var(--text); opacity: .7; z-index: 50; }
+
+/* ---------- 画面の部品 (market.html と同じ物) ---------- */
+.scr button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0; cursor: pointer; position: relative; }
+.scr button:disabled { opacity: .45; cursor: default; }
+.scr .num { font-variant-numeric: tabular-nums; }
+.scr .mut { color: var(--muted); font-weight: 400; }
+.scr .hit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.tb { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sa-t) + 44px); padding: var(--sa-t) max(8px, var(--sa-r)) 0 max(8px, var(--sa-l));
+  display: flex; align-items: center; gap: 10px; background: var(--panel-a); border-bottom: 1px solid var(--line); z-index: 10; white-space: nowrap; }
+.tb .flagchip { width: 18px; height: 12px; border-radius: 2px; border: 1px solid var(--edge); flex: none; }
+.tb .date { font-size: 13px; font-weight: 600; }
+.tb .sp { flex: 1; }
+.speed { display: inline-flex; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); flex: none; }
+.speed button { width: 44px; height: 30px; border: 0; border-radius: 0; background: transparent; font-size: 12px; display: grid; place-items: center; }
+.speed button + button { border-left: 1px solid var(--line); }
+.speed button:first-child { border-radius: 7px 0 0 7px; }
+.speed button:last-child { border-radius: 0 7px 7px 0; }
+.speed button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.res { display: inline-flex; align-items: center; gap: 12px; height: 32px; padding: 0 10px; background: transparent !important; font-size: 12px; flex: none; }
+.ri { display: inline-flex; align-items: center; gap: 4px; }
+.ri b { font-weight: 600; }
+.ri .d { color: var(--muted); font-size: 11px; }
+.ri .d.neg { color: #e2603f; }
+.ten { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; flex: none; }
+.ten .mut { font-size: 11px; }
+.meter { display: inline-block; width: 48px; height: 6px; background: #0b0f14; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.meter > i { display: block; height: 100%; }
+.ph { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding-left: 12px; border-bottom: 1px solid var(--line); }
+.ph h4 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph .x { margin-left: auto; width: 44px; height: 44px; border: 0 !important; background: transparent !important; font-size: 20px; line-height: 1; flex: none; }
+.scr button.primary { background: var(--accent); color: var(--edge); border-color: var(--accent); font-weight: 700; }
+
+/* ---------- 相場のパネル (market.html と同じ) ---------- */
+.mk { position: absolute; top: calc(var(--sa-t) + 44px); left: 0; right: 0; bottom: 0; padding: 0 var(--sa-r) var(--sa-b) var(--sa-l);
+  display: flex; flex-direction: column; background: var(--panel); z-index: 9; }
+.mk .ph { padding-left: 0; gap: 10px; }
+.scr.pc .mk .ph { padding-left: 16px; height: 48px; }
+.tabs { display: flex; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); flex: none; }
+.tabs button { height: 28px; min-width: 48px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; font-size: 12px; }
+.tabs button:first-child { border-radius: 7px 0 0 7px; }
+.tabs button:last-child { border-radius: 0 7px 7px 0; border-left: 1px solid var(--line); }
+.tabs button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.cash { font-size: 12px; white-space: nowrap; }
+.cash b { font-size: 13px; }
+.mbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 370px 1fr; }
+.scr.pc .mbody { grid-template-columns: 400px 1fr 340px; }
+
+/* 左: 一覧 */
+.lst { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.scr.pc .lst { padding-left: 16px; }
+.flt { flex: none; display: flex; gap: 8px; padding: 7px 8px 7px 0; align-items: center; }
+.seg { display: flex; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); flex: none; }
+.seg button { height: 28px; border: 0; border-radius: 0; background: transparent; font-size: 12px; display: grid; place-items: center; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:first-child { border-radius: 7px 0 0 7px; }
+.seg button:last-child { border-radius: 0 7px 7px 0; }
+.seg button.on { background: var(--accent); color: var(--edge); font-weight: 700; }
+.seg.f3 button { width: 60px; }
+.flt .cnt { margin-left: auto; font-size: 10.5px; color: var(--muted); text-align: right; line-height: 1.3; }
+.rows { flex: 1; overflow: auto; min-height: 0; padding-right: 8px; scrollbar-width: thin; }
+/* 資源の行: アイコン 20・[名前 / 自国の差]・目安・1 週・世界の余り (横棒 + 字) */
+.lhead, .lrow { display: grid; grid-template-columns: 20px minmax(0, 1fr) 50px 58px 66px; gap: 0 6px; align-items: center; }
+.lhead { position: sticky; top: 0; z-index: 1; background: var(--panel); height: 18px; font-size: 10px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.lhead span:nth-child(n+3) { text-align: right; }
+.lrow { width: 100%; min-height: 44px; padding: 3px 4px 3px 4px; text-align: left; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: transparent !important; }
+.lrow.sel { background: var(--sel-bg) !important; }
+.lrow .ic { width: 20px; height: 20px; color: var(--text); }
+.lrow .nm { min-width: 0; line-height: 1.25; }
+.lrow .tn { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.lrow .nn { display: block; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrow .pr, .lrow .ch { text-align: right; font-size: 12.5px; white-space: nowrap; }
+.lrow .pr { font-weight: 600; }
+.lrow .ch { font-size: 12px; }
+.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
+.rq { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; line-height: 1; }
+.rq svg { display: block; }
+.rq .rt { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.rq .rt b { color: var(--text); font-weight: 600; }
+
+/* 右: 選んだ資源 */
+.det { display: flex; flex-direction: column; min-height: 0; padding-left: 12px; }
+.scr.pc .det { padding: 0 16px; }
+.dsc { flex: 1; overflow: auto; min-height: 0; scrollbar-width: thin; }
+.dh { display: flex; align-items: center; gap: 8px; height: 42px; }
+.dh .ic { width: 24px; height: 24px; flex: none; }
+.dn { min-width: 0; line-height: 1.2; }
+.dn .nn { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dn b { font-size: 14px; }
+.dp { margin-left: auto; text-align: right; line-height: 1.15; flex: none; }
+.dp .big { font-size: 20px; font-weight: 700; }
+.dp .u { font-size: 10.5px; color: var(--muted); margin-left: 3px; }
+.dp .ch { display: block; font-size: 12px; font-weight: 600; }
+.scr.pc .dh { height: 56px; }
+.scr.pc .dp .big { font-size: 26px; }
+.scr.pc .dn b { font-size: 17px; }
+.ixl { font-size: 11px; color: var(--muted); line-height: 1.35; margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ixl b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.scr.pc .ixl { white-space: normal; font-size: 12px; }
+.cap { display: flex; align-items: center; gap: 8px; height: 22px; font-size: 10.5px; color: var(--muted); }
+.vt { margin-left: auto; display: flex; height: 22px; border: 1px solid var(--line); border-radius: 6px; }
+.vt button { height: 20px; width: 40px; border: 0; border-radius: 0; background: transparent; font-size: 10.5px; }
+.vt button:first-child { border-radius: 5px 0 0 5px; }
+.vt button:last-child { border-radius: 0 5px 5px 0; border-left: 1px solid var(--line); }
+.vt button.on { background: var(--line); font-weight: 700; }
+.chartbox { position: relative; }
+.chartbox svg { display: block; outline: none; touch-action: pan-y; }
+.chartbox svg:focus-visible { outline: 1px solid var(--muted); outline-offset: 2px; }
+.tip { position: absolute; top: 0; pointer-events: none; display: none; background: var(--edge); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; font-size: 10.5px; line-height: 1.35; white-space: nowrap; z-index: 3; }
+.tip b { display: block; font-size: 12.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+.tip span { color: var(--muted); display: block; }
+.tblv { overflow: auto; border-top: 1px solid var(--line); }
+.tblv table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.tblv th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 400; text-align: right; padding: 2px 6px; }
+.tblv th:first-child, .tblv td:first-child { text-align: left; }
+.tblv td { text-align: right; padding: 2px 6px; border-top: 1px solid var(--line); }
+.kvs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
+.kvs div { border-top: 1px solid var(--line); padding-top: 4px; font-size: 11px; color: var(--muted); }
+.kvs b { display: block; font-size: 14px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* 下に固定: 自国の 1 日 + 取り決めの提案 */
+.dft { flex: none; border-top: 1px solid var(--line); padding: 6px 0 6px; display: grid; grid-template-columns: 1fr 1fr 1.2fr 132px; gap: 0 8px; align-items: center; }
+.dft .sc { font-size: 10.5px; color: var(--muted); line-height: 1.25; min-width: 0; }
+.dft .sc b { display: block; font-size: 14px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dft .sc b .mut { font-size: 10.5px; }
+.dft > button { height: 44px; font-size: 12px; }
+.scr.pc .dft { grid-template-columns: 1fr 220px; padding: 10px 0 14px; }
+.dft .why { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+/* PC の 3 列目: 自国の取れる量 */
+.selfc { border-left: 1px solid var(--line); padding: 0 16px; overflow: auto; min-height: 0; scrollbar-width: thin; }
+.selfc .cap { height: 30px; font-size: 12px; color: var(--text); font-weight: 700; }
+.shead, .srow { display: grid; grid-template-columns: 20px minmax(0, 1fr) 40px 40px 52px 56px; gap: 0 6px; align-items: center; }
+.shead { height: 18px; font-size: 10px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.shead span:nth-child(n+3) { text-align: right; }
+.srow { width: 100%; min-height: 44px; padding: 0 2px; text-align: left; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: transparent !important; font-size: 12px; }
+.srow.sel { background: var(--sel-bg) !important; }
+.srow .ic { width: 18px; height: 18px; }
+.srow > span:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.srow .nmv { font-weight: 600; white-space: nowrap; }
+.stot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding: 6px 2px; }
+.stot b { color: var(--text); font-variant-numeric: tabular-nums; }
+.deals h5 { margin: 12px 0 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.deal { border: 1px solid var(--line); background: var(--raise); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 11.5px; line-height: 1.45; }
+.deal .mut { font-size: 10.5px; display: block; }
+.selfc .go { width: 100%; height: 44px; margin-top: 6px; font-size: 12.5px; }
+
+/* ---------- 2. 提案の札 (stage4.html と同じ形) ---------- */
+.fl { display: inline-block; flex: none; border-radius: 2px; border: 1px solid var(--edge); position: relative; overflow: hidden; }
+.fl i { position: absolute; left: 0; right: 0; top: 33%; height: 34%; background: #f4f1ea; opacity: .55; }
+.pstack { position: absolute; top: 52px; left: 186px; width: 480px; z-index: 20; display: flex; flex-direction: column; gap: 6px; }
+.pcard { width: 480px; background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px 10px; }
+.pc-h { display: grid; grid-template-columns: auto 1fr auto; gap: 0 10px; align-items: center; }
+.pc-h b { font-size: 14px; }
+.pc-h .sub { font-size: 11px; color: var(--muted); }
+.pc-h .lim { font-size: 11px; color: var(--muted); text-align: right; line-height: 1.35; }
+.pc-h .lim b { font-size: 12px; color: var(--text); display: block; }
+.pc-cl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
+.cchip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 8px; border-radius: 6px; background: var(--raise); border: 1px solid var(--line); font-size: 11.5px; }
+.cchip .mut { font-size: 10.5px; }
+/* 目安の 1 行 (この見本で足した物) */
+.ref { display: grid; grid-template-columns: 18px 1fr; gap: 0 6px; align-items: start; padding: 5px 8px; margin: 0 0 8px; border-radius: 6px; border: 1px solid var(--line); border-left: 3px solid var(--chart-line); font-size: 12px; line-height: 1.45; }
+.ref svg { margin-top: 1px; }
+.ref .l1 { font-variant-numeric: tabular-nums; }
+.ref .l1 b { font-weight: 700; }
+.ref .l2 { display: block; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ref .dv { font-weight: 700; white-space: nowrap; }
+.ref.far { border-left-color: var(--warn); }
+.ref.far .dv { color: var(--warn); }
+.pc-b { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
+.pc-b button { height: 44px; font-weight: 600; }
+.coin { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #d9b25a; vertical-align: -1px; margin-right: 2px; }
+
+/* 右のパネル (stage4.html / landscape.html と同じ) */
+.side { position: absolute; top: 44px; right: 0; bottom: 0; width: calc(261px + var(--sa-r)); padding: 0 var(--sa-r) var(--sa-b) 0;
+  display: flex; flex-direction: column; background: var(--panel-a); border-left: 1px solid var(--line); z-index: 9; }
+.side .ph h4 { font-size: 13.5px; }
+.side .ph .fl { width: 24px; height: 16px; }
+.pb { flex: 1; overflow: auto; padding: 6px 12px 6px; min-height: 0; scrollbar-width: thin; }
+.pf { flex: none; display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); }
+.pf button { flex: 1; height: 44px; font-weight: 600; }
+.frow { display: grid; grid-template-columns: 52px 1fr; gap: 0 8px; align-items: center; min-height: 48px; font-size: 11.5px; color: var(--muted); }
+.frow + .frow { border-top: 1px solid var(--line); }
+.stp { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; height: 44px; }
+.stp button { width: 44px; height: 42px; border: 0 !important; background: transparent !important; font-size: 18px; flex: none; }
+.stp .q { flex: 1; text-align: center; font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.stp .q .mut { font-size: 10.5px; }
+.seg2 { display: flex; height: 44px; border: 1px solid var(--line); border-radius: 8px; }
+.seg2 button { flex: 1; height: 42px; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.seg2 button + button { border-left: 1px solid var(--line) !important; }
+.seg2 button.on { background: var(--accent) !important; color: var(--edge); font-weight: 700; }
+.seg2 button:first-child { border-radius: 7px 0 0 7px !important; }
+.seg2 button:last-child { border-radius: 0 7px 7px 0 !important; }
+.side .ref { margin: 0; border-radius: 0; border: 0; border-top: 1px solid var(--line); border-left: 3px solid var(--chart-line); padding: 6px 12px 6px 9px; font-size: 11.5px; flex: none; }
+.side .ref.far { border-left-color: var(--warn); }
+.side .fit { width: 100%; height: 44px; margin: 6px 0 2px; font-size: 12px; }
+.side .why { font-size: 10.5px; color: var(--reason); line-height: 1.4; min-height: 15px; }
+.side .why.ok { color: var(--muted); }
+.mapchip { position: absolute; left: calc(var(--sa-l) + 8px); top: 52px; background: var(--panel-a); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: 11.5px; z-index: 8; line-height: 1.45; }
+.mapchip .mut { font-size: 10.5px; display: block; }
+</style>
+</head>
+<body>
+<main>
+<h1>相場のパネル (資源の値段): 案</h1>
+<p class="lead">見た目部 (2026-11-12)。STAGE4 S4-11 の「資源の相場」(アイデア部 B1) を画面にした見本。<code>market.html</code> (株) と<b>同じ「相場」パネルの、「株 / 資源の値段」の切りかえの資源の側</b>。<b>ゲームの中だけの架空の仕組み</b> (本物のお金・資源の市場とは関係ない)。資源の相場は<b>目安の値段だけ</b>で、相場で直接売り買いはしない。「資源の取り決め」の提案で目安として出す (決めるのは遊ぶ人)。値段は S4-11 の式をこのページの中で 1 日ずつ回した架空の数 (種つき、開くたびに同じ)。自国は ズィラ首長国連合 (鉄と石油が余る国)、12 週前に タヴァシ帝国と開戦。<b>押せる所は押せる</b> (行を選ぶ・絞り込み・グラフ / 表・提案の量と値段)。</p>
+<nav>
+  <a href="#land">1. 横向き</a><a href="#deal">2. 取り決めの提案の目安</a><a href="#pc">3. PC</a><a href="#rules">4. 開発部 (画面) へ</a><a href="market.html">相場 (株)</a><a href="stage4.html">外交</a>
+</nav>
+
+<h2 id="land">1. スマホ横向き (852×393) — 「資源の値段」・鉄を選んだとき</h2>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-land"></div></div></div>
+<ul class="notes">
+  <li><b>パネルは株と同じ 1 枚</b> (上の帯の下から画面の下まで、中身 734×284)。見出し 44 の切りかえで <b>資源の値段</b> が金。使えるお金・× も同じ場所。</li>
+  <li><b>左 370 = 資源の一覧</b>: 絞り込み 1 行 (すべて / 自国で余る / 自国で足りない、60×30・押す所 44) → 列の名前 (止まる) → 1 行 44。列は <code>20px 1fr 50px 58px 66px</code> = アイコン 20・[名前 12.5 太字 / 自国の 1 日の差 10.5 弱い字]・<b>目安</b> (100 あたりのお金)・<b>1 週</b> (▲▼)・<b>世界の余り</b> (短い横棒 56×8 + 字「余り 1.12」「不足 0.91」)。</li>
+  <li><b>世界の余りの横棒</b>: 真ん中 (= 1.00、余りと足りない量が同じ) から右へ青灰 = 余り、左へ琥珀 = 足りない。長さは log₂(余り ÷ 足りない量) を ±0.4 で頭打ち。<b>字でも「余り」「不足」と数を出す</b> (色だけにしない)。値上がりの緑・値下がりの赤とは別の色にした (足りない = 赤 = 下がる、と読み違えないため)。</li>
+  <li><b>右 = 選んだ資源</b>: 名前と目安 (42、「100 あたり」と 1 週の ▲▼) → <b>説明 1 行</b>「世界の余り ÷ 足りない量 = 比 → 目標 · 明日の動き」→「目安 52 週」とグラフ / 表 → 折れ線 (高さ 116)。折れ線は株と同じ 1 本 1 色・目盛り・出来事の縦線・なぞると札 (札に その週の比 も)。</li>
+  <li><b>下に固定 = 自国の 1 日</b>: 取れる / 使う / 差 (▲ 余る・▼ 足りない + 字) と、<b>「取り決めを提案」</b> (132×44)。株の「買う / 売る」の場所だが、資源は相場で売り買いしないので、外交の提案 (2 章) に飛ぶだけ。</li>
+  <li><b>電力</b>はためられない (GAME_RULES 3 章) ので一覧に出さない (案)。お金は値段の単位なので出さない。</li>
+</ul>
+
+<h2 id="deal">2. 「資源の取り決め」の提案の中の目安の 1 行</h2>
+<h3>2-1. 届いた提案の札 (stage4.html 2 章と同じ形)</h3>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-card"></div></div></div>
+<h3>2-2. 提案を作るとき (右のパネル 261・押せる: 品目・量・お金・日数・目安に合わせる)</h3>
+<div class="wrap"><div class="dev"><div class="scr land" id="s-make"></div></div></div>
+<ul class="notes">
+  <li><b>目安の 1 行</b>: 「<b>鉄 200 を 1 日 520 で 30 日 — 目安 480 (相場の +8.3%・高い)</b>」。左にその資源のアイコン 16、左の線 3 px が青灰。2 行目は弱い字で「今日の相場 · 30 日の合計 · 自国の余り」。札では条項の小札のすぐ下、ボタンの上。</li>
+  <li><b>目安</b> = 切り捨て (今日の目安の値段 × 量 ÷ 100)。提案のお金との差を「相場の ±○%」で出す。<b>「高い / 安い」の字を必ず添える</b> (どちらが得かは渡す側・受け取る側で逆なので、緑・赤は使わない)。<b>±30% を超えると線と % を琥珀</b>にし、「相場から大きく離れている」を 2 行目に (断りはしない。決めるのは遊ぶ人)。</li>
+  <li>目安はその日の相場で出す。結んだあとに相場が動いても、取り決めのお金は変わらない (目安は 3 列目の「結んでいる取り決め」で今の相場と比べて見せるだけ)。</li>
+  <li>作るとき: 品目 (目安の高い順にひとつずつ送る 44 のボタン)・渡す / 受け取る・量 (±10)・お金 (±10)・日数 (30 / 90 / 180 / 1 年)。<b>「目安に合わせる」</b> (44) でお金を目安と同じにする。目安の 1 行はパネルの下に固定 (いつも見える)。自国の余りより多く渡すときは理由の色で 1 行 (倉庫から出して何日もつか)。</li>
+  <li>コンピューターの国の答え (S4-12 の「得 − 損」) にも同じ目安を使う前提 (相場より安く買いたたく提案は点が下がる)。この見本の外。</li>
+</ul>
+
+<h2 id="pc">3. PC (1280×800) — 一覧・選んだ資源の折れ線・自国の取れる量の 3 列</h2>
+<div class="wrap"><div class="dev pcf"><div class="scr pc" id="s-pc"></div></div></div>
+<ul class="notes">
+  <li><b>同じ部品を 3 列に</b> (株と同じ 400 / 残り / 340、見出し 48)。一覧の行の形は横向きと同じ。</li>
+  <li><b>選んだ資源</b>: 折れ線を高さ 300、説明を 2 行まで、下に数を 6 つ (52 週の高値・安値 / 基準の値段 / 世界の余り・足りない量 (1 日) / 明日の目標)。下に固定は「相場では売り買いしない」の 1 行と「この資源で取り決めを提案」(220×44)。</li>
+  <li><b>自国の取れる量</b> (3 列目): 1 行 44 (押すとその資源を選ぶ)。取れる / 使う / 差 (▲▼ + 字) / 1 日の値打ち (差 × 目安 ÷ 100)。下に「結んでいる取り決め」(結んだ日のお金と、今日の目安との差)。横向きでは、下に固定の 3 つの数がこの列の代わり。</li>
+</ul>
+
+<h2 id="rules">4. 開発部 (画面) へ — 段階 4 で入れるときの要点</h2>
+<table class="rules">
+  <tr><th>物</th><th>決まり</th></tr>
+  <tr><td>切りかえ</td><td><code>MarketPanel</code> の見出しの「株 / 資源の値段」(30 高・押す所 44)。資源の側も中は 2 列 <code>370px 1fr</code>、PC (幅 1100 以上) は 3 列 <code>400px 1fr 340px</code>。部品・色は株と同じ (<code>market.html</code> 5 章)</td></tr>
+  <tr><td>資源の行 <code>.lrow</code></td><td>高さ 44 以上。列 <code>20px 1fr 50px 58px 66px</code>。並びは GAME_RULES 3 章の順 (鉄・石炭・石油・ゴム・アルミ・食料・弾薬・光鉱)。数字は右寄せ <code>tabular-nums</code>。上げ下げは ▲ 緑 / ▼ 赤 / ±0 灰</td></tr>
+  <tr><td>世界の余りの横棒</td><td>56×8、下地 <code>--track</code>、真ん中に 1 px の線。右 <code>--surplus</code> / 左 <code>--short</code>、長さ = 28 × min(|log₂ 比|, 0.4) ÷ 0.4。下に 10 px の字「余り 1.12」/「不足 0.91」/「釣り合い 1.00」</td></tr>
+  <tr><td>値段の式 (S4-11)</td><td>比 = 世界の余り ÷ 世界の足りない量 (どちらも国ごとの「取れる − 使う」の正の分・負の分の合計、1 日)。目標 = 切り捨て (基準 ÷ 比) を 基準の 0.5〜2 倍に収める (<b>この倍率の付け方は案</b>。S4-11 は「比で目標が動く」まで)。毎日 値段 += 差 ÷ 10 (0 に向けて丸め、最低 ±1)。値段は「100 あたりのお金」の整数</td></tr>
+  <tr><td>説明の 1 行</td><td>「世界の余り S ÷ 足りない量 D = 比 → 目標 T · 明日 ▲▼n」。明日の n は上の式そのまま (遊ぶ人が式を読めるように)</td></tr>
+  <tr><td>目安の 1 行 (提案)</td><td>「品目 量 を 1 日 お金 で 日数 — 目安 X (相場の ±n%・高い / 安い)」。X = 切り捨て (目安の値段 × 量 ÷ 100)、n は小数 1 桁。±30% を超えたら琥珀 + 「相場から大きく離れている」。結んだ後は動かない</td></tr>
+  <tr><td>アイコン</td><td><code>map/res_iron</code>・<code>res_coal</code>・<code>res_oil</code>・<code>res_rubber</code>・<code>res_aluminium</code>。足りない物は代用で、名前の字を必ず横に: 食料 = <code>supply/lack_food</code> (麦)、弾薬 = <code>supply/lack_ammo</code> (弾)、光鉱 = <code>res_aluminium</code> (鉱石。専用のアイコンは見た目部の宿題)</td></tr>
+  <tr><td>入れない物</td><td>相場での直接の売り買い・先物 (段階 5 以降、STAGE4 2 章)。電力 (ためられない) は一覧に出さない (案)</td></tr>
+</table>
+<h3>足した色 (ページの頭の CSS 変数)</h3>
+<table class="rules" id="colors"></table>
+<p class="note">値段の作り方 (このページの中): 資源ごとに世界の「余り」S と「足りない量」D を 1 日ずつ動かし (小さなゆらぎ + 食料は季節 + 出来事: 開戦で鉄・石油・弾薬・ゴムの足りない量が増える、油井の爆撃で石油の余りが減る、ゴムの産地の占領、飛行機の研究でアルミの使う量がゆっくり増える)、上の式で目標と値段を出した。52 週の前から 90 日回しておく。</p>
+</main>
+
+<script src="img/overlay2.js"></script>
+<script src="../icons/icons.js"></script>
+<script>
+'use strict';
+const O = window.OVERLAY2, I = window.ICONS;
+const NAT = {}, NNAME = {};
+for (const n of O.nations) { NAT[n.id] = n.new; NNAME[n.id] = n.name; }
+const SELF = 16, PARTNER = 2, ENEMY = 15;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = (v) => Math.round(v).toLocaleString('en-US');
+const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + fmt(Math.abs(v));
+const iconSvg = (key, size, color = 'currentColor', cls = '') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 32 32" fill="${color}" color="${color}" aria-hidden="true">${I[key]}</svg>`;
+const fl = (n, w, h) => `<span class="fl" style="width:${w}px;height:${h}px;background:${NAT[n]}"><i></i></span>`;
+function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ---------- 日付 (今日 = 18年3月14日、market.html と同じ) ----------
+const NOW = new Date(2018, 2, 14);
+const dateAt = (d) => new Date(2018, 2, 14 + d);
+const dstr = (dt) => `${dt.getFullYear() - 2000}年${dt.getMonth() + 1}月${dt.getDate()}日`;
+const WEEKS = 52, SPAN = (WEEKS - 1) * 7, WARM = 90;
+const weekDay = (k) => -(WEEKS - 1 - k) * 7;
+const WAR_AT = -84, BOMB_AT = -40, RUBBER_AT = -150, NUKE_AT = -210;
+const ramp = (d, at, len) => (d < at ? 0 : Math.min(1, (d - at) / len));
+
+// ---------- 資源 (GAME_RULES 3 章の順) ----------
+// B = 基準の値段 (100 あたりのお金)、S0 / D0 = 世界の余り / 足りない量 (1 日)、self = 自国の [取れる, 使う] (1 日)、store = 自国の倉庫
+const RES = [
+  { k: 'iron', name: '鉄', icon: 'map/res_iron', use: '部隊・建物・船の材料', B: 240, S0: 1240, D0: 1080, self: [420, 196], store: 3100,
+    eff: (d) => ({ s: 1, d: 1 + 0.12 * ramp(d, WAR_AT, 60) }), ev: [[WAR_AT, '開戦']] },
+  { k: 'coal', name: '石炭', icon: 'map/res_coal', use: '発電・鉄の加工', B: 150, S0: 980, D0: 940, self: [70, 82], store: 900,
+    eff: (d) => ({ s: 1, d: 1 + 0.04 * ramp(d, WAR_AT, 60) }), ev: [] },
+  { k: 'oil', name: '石油', icon: 'map/res_oil', use: '車両・船・飛行機の燃料、発電', B: 420, S0: 760, D0: 700, self: [210, 64], store: 300,
+    eff: (d) => ({ s: 1 - 0.13 * ramp(d, BOMB_AT, 8), d: 1 + 0.1 * ramp(d, WAR_AT, 60) }), ev: [[WAR_AT, '開戦'], [BOMB_AT, '油井の爆撃']] },
+  { k: 'rubber', name: 'ゴム', icon: 'map/res_rubber', use: '車両・飛行機のタイヤなど', B: 610, S0: 230, D0: 220, self: [0, 14], store: 120,
+    eff: (d) => ({ s: 1 - 0.16 * ramp(d, RUBBER_AT, 20), d: 1 + 0.06 * ramp(d, WAR_AT, 60) }), ev: [[RUBBER_AT, '産地の占領'], [WAR_AT, '開戦']] },
+  { k: 'alu', name: 'アルミ', icon: 'map/res_aluminium', use: '飛行機', B: 780, S0: 260, D0: 236, self: [12, 18], store: 140,
+    eff: (d) => ({ s: 1, d: 1 + (0.1 * (d + SPAN + WARM)) / 450 }), ev: [] },
+  { k: 'food', name: '食料', icon: 'supply/lack_food', use: '人口と部隊が毎日食べる', B: 90, S0: 2400, D0: 2330, self: [160, 171], store: 2200,
+    eff: (d) => ({ s: 1 + 0.07 * Math.sin((2 * Math.PI * (d + 200)) / 365), d: 1 }), ev: [] },
+  { k: 'ammo', name: '弾薬', icon: 'supply/lack_ammo', use: '部隊が戦うとき', B: 330, S0: 540, D0: 500, self: [54, 40], store: 860,
+    eff: (d) => ({ s: 1 + 0.08 * ramp(d, WAR_AT, 90), d: 1 + 0.38 * ramp(d, WAR_AT, 40) }), ev: [[WAR_AT, '開戦']] },
+  { k: 'lumi', name: '光鉱', icon: 'map/res_aluminium', use: '原子力発電所の燃料、灰燼弾', B: 4800, S0: 36, D0: 31, self: [0, 0], store: 0,
+    eff: (d) => ({ s: 1, d: 1 + 0.2 * ramp(d, NUKE_AT, 120) }), ev: [[NUKE_AT, '原子力の研究']] },
+];
+const BYK = {};
+RES.forEach((R, ri) => {
+  const rng = mulberry32(ri * 7919 + 101);
+  let fs = 1, fd = 1, p = 0;
+  const daily = [], rat = [], tar = [], Ss = [], Ds = [];
+  const lo = Math.floor(R.B / 2), hi = R.B * 2;
+  for (let d = -SPAN - WARM; d <= 0; d++) {
+    fs += 0.05 * (1 - fs) + (rng() - 0.5) * 0.03; fd += 0.05 * (1 - fd) + (rng() - 0.5) * 0.03;
+    const e = R.eff(d);
+    const S = Math.max(1, Math.round(R.S0 * fs * e.s)), D = Math.max(1, Math.round(R.D0 * fd * e.d));
+    const T = Math.max(lo, Math.min(hi, Math.floor((R.B * D) / S)));
+    if (d === -SPAN - WARM) p = T;
+    else p += stepOf(T - p);
+    daily.push(p); rat.push(S / D); tar.push(T); Ss.push(S); Ds.push(D);
+  }
+  const at = (a, d) => a[d + SPAN + WARM];
+  R.wk = []; R.wr = []; R.wt = [];
+  for (let k = 0; k < WEEKS; k++) { const d = weekDay(k); R.wk.push(at(daily, d)); R.wr.push(at(rat, d)); R.wt.push(at(tar, d)); }
+  R.price = at(daily, 0); R.prev = at(daily, -7); R.ratio = at(rat, 0); R.target = at(tar, 0); R.S = at(Ss, 0); R.D = at(Ds, 0);
+  R.next = stepOf(R.target - R.price);
+  R.diff = R.self[0] - R.self[1];
+  BYK[R.k] = R;
+});
+function stepOf(diff) { let st = Math.trunc(diff / 10); if (st === 0 && diff !== 0) st = Math.sign(diff); return st; }
+const WALLET = { money: 24600 };
+
+// ---------- 計算の小物 ----------
+const pct1 = (R) => (R.prev > 0 ? ((R.price - R.prev) / R.prev) * 100 : 0);
+function chHTML(v) {
+  const a = Math.abs(v).toFixed(1);
+  if (Math.abs(v) < 0.05) return `<span class="flat num">±0.0%</span>`;
+  return v > 0 ? `<span class="up num">▲${a}%</span>` : `<span class="down num">▼${a}%</span>`;
+}
+const arrow = (n) => (n > 0 ? `<span class="up">▲${fmt(n)}</span>` : n < 0 ? `<span class="down">▼${fmt(-n)}</span>` : '<span class="flat">±0</span>');
+function ratioWord(q) { return q >= 1.005 ? '余り' : q <= 0.995 ? '不足' : '釣り合い'; }
+function ratioBar(q, W = 56, H = 8) {
+  const l = Math.max(-0.4, Math.min(0.4, Math.log2(q))), half = W / 2, w = Math.round((Math.abs(l) / 0.4) * half);
+  const bar = l > 0 ? `<rect x="${half}" y="1" width="${w}" height="${H - 2}" rx="1.5" fill="var(--surplus)"/>` : l < 0 ? `<rect x="${half - w}" y="1" width="${w}" height="${H - 2}" rx="1.5" fill="var(--short)"/>` : '';
+  return `<svg width="${W}" height="${H}" aria-hidden="true"><rect x="0" y="0" width="${W}" height="${H}" rx="2" fill="var(--track)" stroke="var(--line)"/>${bar}<line x1="${half}" x2="${half}" y1="-1" y2="${H + 1}" stroke="var(--muted)" stroke-width="1"/></svg>`;
+}
+const selfLine = (R) => (R.self[0] === 0 && R.self[1] === 0 ? '自国 取れない・使わない' : `自国 ${R.diff >= 0 ? '余る' : '足りない'} ${sgn(R.diff)}/日`);
+
+// ---------- 一覧 ----------
+function rowHTML(R, sel) {
+  const q = R.ratio;
+  const label = `${R.name}、目安 ${R.price}、1 週 ${pct1(R).toFixed(1)}%、世界の${ratioWord(q)} ${q.toFixed(2)}、${selfLine(R)}`;
+  return `<button class="lrow ${sel ? 'sel' : ''}" data-id="${R.k}" aria-pressed="${sel}" aria-label="${esc(label)}">
+    ${iconSvg(R.icon, 20, 'currentColor', 'ic')}
+    <span class="nm"><span class="tn">${R.name}</span><span class="nn num">${selfLine(R)}</span></span>
+    <span class="pr num">${fmt(R.price)}</span><span class="ch">${chHTML(pct1(R))}</span>
+    <span class="rq">${ratioBar(q)}<span class="rt num">${ratioWord(q)} <b>${q.toFixed(2)}</b></span></span></button>`;
+}
+function filtered(v) {
+  if (v.filter === 'plus') return RES.filter((R) => R.diff > 0);
+  if (v.filter === 'minus') return RES.filter((R) => R.diff < 0);
+  return RES;
+}
+function listHTML(v) {
+  const list = filtered(v);
+  const fb = (k, l) => `<button class="hit ${v.filter === k ? 'on' : ''}" data-f="${k}" aria-pressed="${v.filter === k}">${l}</button>`;
+  return `<div class="flt"><div class="seg f3" role="group" aria-label="絞り込み">${fb('all', 'すべて')}${fb('plus', '余る')}${fb('minus', '足りない')}</div>
+      <span class="cnt">目安は 100 あたりのお金<br>毎日 0:00 に動く</span></div>
+    <div class="rows"><div class="lhead"><span></span><span>資源 <span class="num">${list.length}</span></span><span>目安</span><span>1 週</span><span>世界の余り</span></div>
+    ${list.map((R) => rowHTML(R, R.k === v.sel)).join('')}</div>`;
+}
+
+// ---------- 折れ線 (market.html と同じ描き方) ----------
+function niceTicks(lo, hi, count = 3) {
+  const span = Math.max(1, hi - lo), raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((x) => span / x <= count + 0.5) || 10 * mag;
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, out = [];
+  for (let x = a; x <= b + 1e-9; x += step) out.push(Math.round(x));
+  return out;
+}
+function chartSVG(R, W, H) {
+  const pl = 2, pr = 34, pt = 14, pb = 16, pw = W - pl - pr, ph = H - pt - pb;
+  const ticks = niceTicks(Math.min(...R.wk), Math.max(...R.wk));
+  const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const X = (d) => pl + ((d + SPAN) / SPAN) * pw, Y = (v) => pt + ph - ((v - y0) / (y1 - y0 || 1)) * ph;
+  let g = '';
+  for (const tv of ticks) g += `<line x1="${pl}" x2="${pl + pw}" y1="${Y(tv)}" y2="${Y(tv)}" stroke="var(--grid)" stroke-width="1"/><text x="${W - 2}" y="${Y(tv)}" text-anchor="end" dominant-baseline="middle" font-size="10" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${fmt(tv)}</text>`;
+  let pm = -1;
+  for (let d = -SPAN; d <= 0; d++) {
+    const dt = dateAt(d), m = dt.getMonth();
+    if (m !== pm && dt.getDate() === 1 && m % 3 === 0) {
+      const x = X(d);
+      if (x > pl + 12 && x < pl + pw - 14) g += `<text x="${x}" y="${H - 3}" text-anchor="middle" font-size="10" fill="var(--muted)">${m === 0 ? (dt.getFullYear() - 2000) + '年' : ''}${m + 1}月</text>`;
+    }
+    pm = m;
+  }
+  for (const [d, lab] of R.ev) {
+    const x = X(d);
+    g += `<line x1="${x}" x2="${x}" y1="${pt - 2}" y2="${pt + ph}" stroke="var(--event)" stroke-width="1"/><text x="${x - 3}" y="${pt - 4}" text-anchor="end" font-size="10" fill="var(--muted)">${lab}</text>`;
+  }
+  const pts = R.wk.map((v, k) => [X(weekDay(k)), Y(v)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  g += `<path d="${line}L${pts[pts.length - 1][0].toFixed(1)} ${pt + ph}L${pts[0][0].toFixed(1)} ${pt + ph}Z" fill="var(--chart-area)"/>`;
+  g += `<path d="${line}" fill="none" stroke="var(--chart-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const e = pts[pts.length - 1];
+  g += `<circle cx="${e[0]}" cy="${e[1]}" r="5" fill="var(--panel)"/><circle cx="${e[0]}" cy="${e[1]}" r="4" fill="var(--chart-line)"/>`;
+  g += `<g class="xh" style="display:none"><line y1="${pt}" y2="${pt + ph}" stroke="var(--muted)" stroke-width="1"/><circle r="5" fill="var(--panel)"/><circle r="4" fill="var(--text)"/></g>`;
+  g += `<rect class="hitr" x="${pl}" y="0" width="${pw}" height="${H}" fill="transparent"/>`;
+  const lab = `${R.name} の 52 週の目安の値段 (100 あたり)。いま ${R.price}`;
+  return { svg: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(lab)}">${g}</svg>`, X, Y, pl, pw };
+}
+function attachChart(box, R) {
+  const W = Math.floor(box.clientWidth), H = +box.dataset.h;
+  const c = chartSVG(R, W, H);
+  box.innerHTML = c.svg + '<div class="tip"></div>';
+  const svg = box.querySelector('svg'), xh = svg.querySelector('.xh'), tip = box.querySelector('.tip');
+  let cur = WEEKS - 1;
+  const show = (k) => {
+    cur = Math.max(0, Math.min(WEEKS - 1, k));
+    const d = weekDay(cur), x = c.X(d), y = c.Y(R.wk[cur]);
+    xh.style.display = '';
+    xh.querySelector('line').setAttribute('x1', x); xh.querySelector('line').setAttribute('x2', x);
+    xh.querySelectorAll('circle').forEach((ci) => { ci.setAttribute('cx', x); ci.setAttribute('cy', y); });
+    tip.textContent = '';
+    const b = document.createElement('b'); b.textContent = fmt(R.wk[cur]) + ' / 100';
+    const s1 = document.createElement('span'); s1.textContent = dstr(dateAt(d)) + (cur === WEEKS - 1 ? ' (いま)' : '');
+    const s2 = document.createElement('span'); s2.textContent = `世界の${ratioWord(R.wr[cur])} ${R.wr[cur].toFixed(2)} · 目標 ${fmt(R.wt[cur])}`;
+    tip.append(b, s1, s2);
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(W - tw, x < W / 2 ? x + 8 : x - tw - 8)) + 'px';
+  };
+  const hide = () => { xh.style.display = 'none'; tip.style.display = 'none'; };
+  const kOf = (ev) => { const r = svg.getBoundingClientRect(), px = ((ev.clientX - r.left) / r.width) * W; return Math.round(((px - c.pl) / c.pw) * (WEEKS - 1)); };
+  svg.addEventListener('pointermove', (ev) => show(kOf(ev)));
+  svg.addEventListener('pointerdown', (ev) => show(kOf(ev)));
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('focus', () => show(cur));
+  svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowLeft') { show(cur - 1); ev.preventDefault(); }
+    if (ev.key === 'ArrowRight') { show(cur + 1); ev.preventDefault(); }
+  });
+}
+function tableHTML(R, h) {
+  let r = '';
+  for (let k = WEEKS - 1; k >= 0; k--) {
+    const p = R.wk[k], q = k > 0 ? R.wk[k - 1] : null;
+    const chs = q ? chHTML(((p - q) / q) * 100) : '';
+    r += `<tr><td>${dstr(dateAt(weekDay(k)))}</td><td>${fmt(p)}</td><td>${chs}</td><td>${ratioWord(R.wr[k])} ${R.wr[k].toFixed(2)}</td><td>${fmt(R.wt[k])}</td></tr>`;
+  }
+  return `<div class="tblv" style="height:${h}px"><table><thead><tr><th>週の終わり</th><th>目安</th><th>1 週</th><th>余り ÷ 足りない</th><th>目標</th></tr></thead><tbody>${r}</tbody></table></div>`;
+}
+
+// ---------- 選んだ資源 ----------
+function detailHTML(R, v) {
+  const pc = v.layout === 'pc';
+  const hi = Math.max(...R.wk), lo = Math.min(...R.wk);
+  const chH = pc ? 300 : 116;
+  const expl = `世界の余り <b>${fmt(R.S)}</b> ÷ 足りない量 <b>${fmt(R.D)}</b> = <b>${R.ratio.toFixed(2)}</b> → 目標 <b>${fmt(R.target)}</b> · 明日 <b>${arrow(R.next)}</b>`
+    + (pc ? `<br>目標 = 基準 ${fmt(R.B)} ÷ ${R.ratio.toFixed(2)} (基準の 0.5〜2 倍まで)。毎日、目標との差 ${sgn(R.target - R.price)} の 1/10 だけ近づく (0 に向けて丸め、最低 ±1)。` : '');
+  const kvs = pc ? `<div class="kvs">
+      <div>52 週の高値<b>${fmt(hi)}</b></div><div>52 週の安値<b>${fmt(lo)}</b></div><div>基準の値段<b>${fmt(R.B)}</b></div>
+      <div>世界の余り (1 日)<b>${fmt(R.S)}</b></div><div>世界の足りない量 (1 日)<b>${fmt(R.D)}</b></div><div>明日の目標<b>${fmt(R.target)} <span class="mut" style="font-size:11px">(${R.next > 0 ? '▲' : R.next < 0 ? '▼' : '±'}${Math.abs(R.next)})</span></b></div></div>` : '';
+  const none = R.self[0] === 0 && R.self[1] === 0;
+  const diffTxt = none ? '<span class="mut">—</span>' : R.diff > 0 ? `<span class="up">▲</span>${fmt(R.diff)} <span class="mut">余る</span>` : R.diff < 0 ? `<span class="down">▼</span>${fmt(-R.diff)} <span class="mut">足りない</span>` : '±0';
+  const foot = pc
+    ? `<div class="dft"><div class="why">相場では直接売り買いしない。この値段は「資源の取り決め」の提案で<b style="color:var(--text)">目安</b>として出る (決めるのは遊ぶ人)。</div><button class="primary" data-go="1">この資源で取り決めを提案</button></div>`
+    : `<div class="dft"><div class="sc">自国 取れる /日<b>${fmt(R.self[0])}</b></div><div class="sc">使う /日<b>${fmt(R.self[1])}</b></div><div class="sc">差 /日<b>${diffTxt}</b></div><button class="primary" data-go="1">取り決めを提案</button></div>`;
+  return `<div class="dsc">
+      <div class="dh">${iconSvg(R.icon, pc ? 28 : 24, 'var(--text)', 'ic')}
+        <div class="dn"><span class="nn">${esc(R.use)}</span><b>${R.name}</b></div>
+        <div class="dp"><b class="big num">${fmt(R.price)}</b><span class="u">/ 100</span><span class="ch">${chHTML(pct1(R))} <span class="mut" style="font-size:10.5px">1 週</span></span></div></div>
+      <p class="ixl num">${expl}</p>
+      <div class="cap"><span>目安 52 週</span><span class="num">高 ${fmt(hi)} · 安 ${fmt(lo)}</span>
+        <div class="vt" role="group" aria-label="見せ方"><button class="hit ${v.view === 'chart' ? 'on' : ''}" data-v="chart">グラフ</button><button class="hit ${v.view === 'table' ? 'on' : ''}" data-v="table">表</button></div></div>
+      ${v.view === 'chart' ? `<div class="chartbox" data-h="${chH}" style="height:${chH}px"></div>` : tableHTML(R, chH)}
+      ${kvs}
+    </div>${foot}`;
+}
+
+// ---------- PC の 3 列目: 自国の取れる量 ----------
+const DEALS = [
+  { n: PARTNER, k: 'oil', give: true, q: 30, pay: 140, days: 212, start: -153 },
+  { n: 17, k: 'food', give: false, q: 20, pay: 16, days: 40, start: -50 },
+];
+function selfHTML(v) {
+  let tot = 0;
+  const rows = RES.map((R) => {
+    const val = Math.floor((R.diff * R.price) / 100); tot += val;
+    const none = R.self[0] === 0 && R.self[1] === 0;
+    const d = none ? '<span class="mut">—</span>' : R.diff > 0 ? `<span class="up">▲</span>${fmt(R.diff)}` : R.diff < 0 ? `<span class="down">▼</span>${fmt(-R.diff)}` : '±0';
+    return `<button class="srow ${R.k === v.sel ? 'sel' : ''}" data-id="${R.k}" aria-pressed="${R.k === v.sel}">${iconSvg(R.icon, 18, 'currentColor', 'ic')}<span class="nmv">${R.name}</span>
+      <span>${fmt(R.self[0])}</span><span>${fmt(R.self[1])}</span><span>${d}</span><span class="${val < 0 ? '' : ''}">${none ? '<span class="mut">—</span>' : sgn(val)}</span></button>`;
+  }).join('');
+  const deals = DEALS.map((D) => {
+    const R = BYK[D.k], ref = Math.floor((R.price * D.q) / 100), dev = ((D.pay - ref) / ref) * 100;
+    return `<div class="deal">${fl(D.n, 18, 12)} <b>${esc(NNAME[D.n])}</b> ${D.give ? 'へ' : 'から'} ${R.name} <b class="num">${D.q}</b>/日 ⇄ お金 <b class="num">${D.pay}</b>/日
+      <span class="mut num">残り ${D.days} 日 · 今日の目安 ${ref} (結んだお金は相場の ${dev >= 0 ? '+' : '−'}${Math.abs(dev).toFixed(1)}%・${dev >= 0 ? '高い' : '安い'})</span></div>`;
+  }).join('');
+  return `<div class="cap">自国の 1 日 <span class="mut" style="font-weight:400;font-size:10.5px">${esc(NNAME[SELF])}</span></div>
+    <div class="shead"><span></span><span>資源</span><span>取れる</span><span>使う</span><span>差</span><span>値打ち</span></div>${rows}
+    <div class="stot"><span>差の値打ち (差 × 目安 ÷ 100)</span><b>${sgn(tot)} /日</b></div>
+    <div class="deals"><h5>結んでいる取り決め</h5>${deals}</div>
+    <button class="go primary" data-go="1">資源の取り決めを提案</button>`;
+}
+
+// ---------- 上の帯 (market.html と同じ) ----------
+const PAUSE = '<svg width="12" height="12" viewBox="0 0 12 12" aria-label="止める"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg>';
+const RES_ICON = {
+  money: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#d9b25a"/></svg>',
+  oil: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1c2.5 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1.5-4 4-8z" fill="#5b8fb4"/></svg>',
+  power: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8 1L3 8h3.5L5.5 13 11 6H7.5z" fill="#e9b44c"/></svg>',
+};
+function topbar() {
+  const sp = [0, 1, 10, 60, 360].map((s) => `<button class="hit ${s === 10 ? 'on' : ''}" aria-pressed="${s === 10}">${s === 0 ? PAUSE : '×' + s}</button>`).join('');
+  return `<header class="tb"><span class="flagchip" style="background:${NAT[SELF]}"></span><span class="date num">${dstr(NOW)} 06:00</span><div class="speed" role="group" aria-label="時間の速さ">${sp}</div><span class="sp"></span>
+    <button class="res hit" aria-label="国の帳簿を開く"><span class="ri">${RES_ICON.money}<b class="num">${fmt(WALLET.money)}</b><span class="d num">+410</span></span><span class="ri">${RES_ICON.oil}<b class="num">300</b><span class="d num">+146</span></span><span class="ri">${RES_ICON.power}<b class="num">92%</b></span></button>
+    <span class="ten"><span class="mut">緊張</span><span class="meter"><i style="width:64%;background:#e2603f"></i></span><b class="num">64</b></span></header>`;
+}
+
+// ---------- 1・3. 相場のパネル (資源の側) ----------
+const FRAMES = [
+  { el: 's-land', layout: 'land', filter: 'all', sel: 'iron', view: 'chart' },
+  { el: 's-pc', layout: 'pc', filter: 'all', sel: 'oil', view: 'chart' },
+];
+function render(v) {
+  const root = document.getElementById(v.el);
+  const keep = root.querySelector('.rows')?.scrollTop || 0;
+  const R = BYK[v.sel];
+  const third = v.layout === 'pc' ? `<section class="selfc" aria-label="自国の取れる量">${selfHTML(v)}</section>` : '';
+  root.innerHTML = `<img class="mapimg" src="img/${v.layout === 'pc' ? 'land_world_new' : 'land_new'}.png" alt="">` + topbar() +
+    `<section class="mk" aria-label="相場"><header class="ph"><h4>相場</h4><div class="tabs" role="tablist"><button class="hit" role="tab" aria-selected="false">株</button><button class="hit on" role="tab" aria-selected="true">資源の値段</button></div>
+      <span class="sp" style="flex:1"></span><span class="cash">使えるお金 <b class="num">${fmt(WALLET.money)}</b></span><button class="x" aria-label="閉じる">×</button></header>
+      <div class="mbody"><section class="lst" aria-label="資源の一覧">${listHTML(v)}</section><section class="det" aria-label="選んだ資源">${detailHTML(R, v)}</section>${third}</div></section>` +
+    (v.layout === 'pc' ? '' : '<div class="island"></div><div class="homebar"></div>');
+  root.querySelector('.rows').scrollTop = keep;
+  root.querySelectorAll('.chartbox').forEach((b) => attachChart(b, R));
+}
+for (const v of FRAMES) {
+  document.getElementById(v.el).addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.id) v.sel = b.dataset.id;
+    else if (b.dataset.f) { v.filter = b.dataset.f; const l = filtered(v); if (!l.some((R) => R.k === v.sel)) v.sel = l[0].k; }
+    else if (b.dataset.v) v.view = b.dataset.v;
+    else if (b.dataset.go) { MAKE.k = v.sel; MAKE.give = BYK[v.sel].diff >= 0; MAKE.pay = refOf(MAKE); renderMake(); document.getElementById('deal').scrollIntoView({ behavior: 'smooth' }); return; }
+    else return;
+    render(v);
+  });
+}
+FRAMES.forEach(render);
+
+// ---------- 2. 目安の 1 行 ----------
+const refOf = (m) => Math.floor((BYK[m.k].price * m.q) / 100);
+const daysTxt = (d) => (d >= 365 ? '1 年' : `${d} 日`);
+function refHTML(m, { long = true } = {}) {
+  const R = BYK[m.k], ref = refOf(m), dev = ref > 0 ? ((m.pay - ref) / ref) * 100 : 0, far = Math.abs(dev) > 30;
+  const word = Math.abs(dev) < 0.05 ? '同じ' : dev > 0 ? '高い' : '安い';
+  const devTxt = `${dev > 0 ? '+' : dev < 0 ? '−' : '±'}${Math.abs(dev).toFixed(1)}%`;
+  const total = `${daysTxt(m.days)}で ${R.name} ${fmt(m.q * m.days)} ⇄ お金 ${fmt(m.pay * m.days)} (目安 ${fmt(ref * m.days)})`;
+  const l2 = far ? `相場から大きく離れている · 今日の相場 ${R.name} 100 あたり ${fmt(R.price)}` : `今日の相場 ${R.name} 100 あたり ${fmt(R.price)} · ${total}`;
+  return `<div class="ref ${far ? 'far' : ''}" aria-live="polite">${iconSvg(R.icon, 16)}<span><span class="l1">${R.name} <b>${fmt(m.q)}</b> を 1 日 <span class="coin"></span><b>${fmt(m.pay)}</b> で ${daysTxt(m.days)} — 目安 <b>${fmt(ref)}</b> <span class="dv">(相場の ${devTxt}・${word})</span></span>${long ? `<span class="l2">${l2}</span>` : ''}</span></div>`;
+}
+
+// 2-1. 届いた提案の札
+(function card() {
+  const m = { k: 'iron', q: 200, pay: 520, days: 30 };
+  document.getElementById('s-card').innerHTML = `<img class="mapimg" src="img/land_new.png" alt="">` + topbar() + `
+  <div class="pstack"><div class="pcard" role="dialog" aria-label="資源の取り決めの提案">
+    <div class="pc-h">${fl(PARTNER, 36, 24)}<div><b>${esc(NNAME[PARTNER])} から 資源の取り決めの提案</b><div class="sub">アデル・ヴァシュロン · 人の国 · 関係 <span style="color:var(--rel-good)">+18</span> · 石油の取り決めを結んでいる</div></div>
+      <div class="lim">期限<b class="num">1 か月 28 日</b>現実 約 1 時間 56 分</div></div>
+    <div class="pc-cl"><span class="cchip"><b>資源の取り決め</b><span class="mut">ズィラ → 鉄 200/日 · ロヴェール → お金 520/日 · 30 日</span></span><span class="cchip"><span class="mut">協約会議に</span>届け出る</span></div>
+    ${refHTML(m)}
+    <div class="pc-b"><button>断る</button><button>中身を見る</button><button class="primary">受ける</button></div>
+  </div></div><div class="island"></div><div class="homebar"></div>`;
+})();
+
+// 2-2. 提案を作る
+const MAKE = { k: 'iron', give: true, q: 200, pay: 480, days: 30 };
+function renderMake() {
+  const m = MAKE, R = BYK[m.k], s = R.diff;
+  let why = '', ok = true;
+  if (m.give && m.q > Math.max(0, s)) {
+    const per = m.q - Math.max(0, s); ok = false;
+    why = R.store > 0 ? `自国の${R.name}の余り ${Math.max(0, s)}/日 より多い。倉庫 ${fmt(R.store)} から出すと 約 ${Math.floor(R.store / per)} 日でなくなる` : `自国の${R.name}は余っていない (倉庫も 0)`;
+  } else if (m.give) why = `自国の${R.name}の余り ${fmt(s)}/日 の内側 (渡すと ${fmt(s - m.q)}/日)`;
+  else why = s < 0 ? `自国は${R.name}が ${fmt(-s)}/日 足りない (受け取ると ${sgn(s + m.q)}/日)` : `自国の${R.name}は足りている (受け取ると ${sgn(s + m.q)}/日)`;
+  const stp = (key, label, unit) => `<div class="stp"><button data-s="${key}" data-d="-1" aria-label="${label}をへらす">−</button><span class="q num">${fmt(m[key])}<span class="mut"> ${unit}</span></span><button data-s="${key}" data-d="1" aria-label="${label}をふやす">+</button></div>`;
+  const dayBtns = [30, 90, 180, 365].map((d) => `<button class="${m.days === d ? 'on' : ''}" data-days="${d}" aria-pressed="${m.days === d}">${daysTxt(d)}</button>`).join('');
+  const side = `<div class="side">
+    <div class="ph">${fl(PARTNER, 24, 16)}<h4>資源の取り決め — ${esc(NNAME[PARTNER])}</h4><button class="x" aria-label="閉じる">×</button></div>
+    <div class="pb">
+      <div class="frow"><span>品目</span><div class="seg2"><button data-item="1" aria-label="品目を次へ (いま ${R.name})">${iconSvg(R.icon, 16)}${R.name} ›</button><button class="${m.give ? 'on' : ''}" data-give="1" aria-pressed="${m.give}">渡す</button><button class="${m.give ? '' : 'on'}" data-give="0" aria-pressed="${!m.give}">受け取る</button></div></div>
+      <div class="frow"><span>量</span>${stp('q', '量', '/日')}</div>
+      <div class="frow"><span>お金</span>${stp('pay', 'お金', '/日')}</div>
+      <div class="frow"><span>日数</span><div class="seg2">${dayBtns}</div></div>
+      <button class="fit" data-fit="1">目安に合わせる <span class="mut num">(${fmt(refOf(m))}/日)</span></button>
+      <div class="why ${ok ? 'ok' : ''}">${esc(why)}</div>
+    </div>
+    ${refHTML(m, { long: false })}
+    <div class="pf"><button>取り消し</button><button class="primary">提案する</button></div></div>`;
+  document.getElementById('s-make').innerHTML = `<img class="mapimg" src="img/land_new.png" alt="">` + topbar() +
+    `<div class="mapchip">今日の相場 ${R.name} <b class="num">${fmt(R.price)}</b> / 100 ${chHTML(pct1(R))}<span class="mut num">世界の${ratioWord(R.ratio)} ${R.ratio.toFixed(2)} · 自国 ${sgn(s)}/日</span></div>` + side +
+    '<div class="island"></div><div class="homebar"></div>';
+}
+document.getElementById('s-make').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const m = MAKE;
+  if (b.dataset.item) { const i = RES.findIndex((R) => R.k === m.k); m.k = RES[(i + 1) % RES.length].k; m.pay = refOf(m); }
+  else if (b.dataset.give) m.give = b.dataset.give === '1';
+  else if (b.dataset.s) { const key = b.dataset.s, st = key === 'q' ? 10 : 10; m[key] = Math.max(10, m[key] + st * +b.dataset.d); }
+  else if (b.dataset.days) m.days = +b.dataset.days;
+  else if (b.dataset.fit) m.pay = refOf(m);
+  else return;
+  renderMake();
+});
+renderMake();
+
+// ---------- 足した色の表 ----------
+(function colors() {
+  const cs = getComputedStyle(document.documentElement);
+  const rows = [
+    ['--surplus', '世界の余り (横棒の右、字「余り」と一緒に)', '折れ線と同じ青灰 (market.html の --chart-line)'],
+    ['--short', '世界の足りない (横棒の左、字「不足」と一緒に)・目安から ±30% を超えた提案', 'STYLE 2-5 の琥珀 (= --warn)'],
+    ['--raise', '提案の条項の小札・結んでいる取り決めの札', 'stage4.html と同じ'],
+    ['--reason', '自国の余りより多く渡すときの 1 行', 'stage4.html と同じ'],
+  ];
+  document.getElementById('colors').innerHTML = '<tr><th>変数</th><th>値</th><th>使う所</th><th>もと</th></tr>' + rows.map(([k, a, b]) => {
+    const val = cs.getPropertyValue(k).trim();
+    return `<tr><td><span class="sw" style="background:var(${k})"></span><code>${k}</code></td><td><code>${val}</code></td><td>${a}</td><td>${b}</td></tr>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

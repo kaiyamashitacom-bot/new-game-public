@@ -1,0 +1,437 @@
+{
+  "_src": "world/WORLD.md 3-1 章。名前・性格は仮 (世界づくり部)。色は開発部 (中身) の仮",
+  "nations": [
+    {
+      "id": 1,
+      "letter": "N",
+      "name": "ノルデンハルト帝国",
+      "size": "大国",
+      "gov": "独裁制",
+      "capital": "ブラウエンブルク",
+      "sketchHexes": "4,600",
+      "persona": {
+        "aggression": 8,
+        "caution": 4,
+        "economy": 5,
+        "alliance": 5,
+        "navy": 3,
+        "grudge": 10
+      },
+      "color": "#7e6f08"
+    },
+    {
+      "id": 2,
+      "letter": "L",
+      "name": "ロヴェール共和国",
+      "size": "大国",
+      "gov": "民主制",
+      "capital": "サン・ヴァレイユ",
+      "sketchHexes": "5,200 (+植民地 3,900)",
+      "persona": {
+        "aggression": 2,
+        "caution": 8,
+        "economy": 7,
+        "alliance": 7,
+        "navy": 4,
+        "grudge": 6
+      },
+      "color": "#6885c3"
+    },
+    {
+      "id": 3,
+      "letter": "K",
+      "name": "ケルダン連合王国",
+      "size": "大国",
+      "gov": "立憲君主制",
+      "capital": "ウェストホルム",
+      "sketchHexes": "2,800 (+植民地 4,300)",
+      "persona": {
+        "aggression": 3,
+        "caution": 7,
+        "economy": 9,
+        "alliance": 8,
+        "navy": 10,
+        "grudge": 3
+      },
+      "color": "#ac5853"
+    },
+    {
+      "id": 4,
+      "letter": "H",
+      "name": "ヘルヴィク王国",
+      "size": "小国",
+      "gov": "立憲君主制",
+      "capital": "スカルデン",
+      "sketchHexes": "2,100",
+      "persona": {
+        "aggression": 1,
+        "caution": 9,
+        "economy": 7,
+        "alliance": 3,
+        "navy": 5,
+        "grudge": 2
+      },
+      "color": "#77b779"
+    },
+    {
+      "id": 5,
+      "letter": "D",
+      "name": "ドラヴェツ共和国",
+      "size": "中堅",
+      "gov": "民主制 (実は軍が強い)",
+      "capital": "ベロヴィル",
+      "sketchHexes": "2,000",
+      "persona": {
+        "aggression": 3,
+        "caution": 6,
+        "economy": 3,
+        "alliance": 8,
+        "navy": 1,
+        "grudge": 7
+      },
+      "color": "#ca874e"
+    },
+    {
+      "id": 6,
+      "letter": "Z",
+      "name": "ザレンツ自由市",
+      "size": "小国",
+      "gov": "民主制",
+      "capital": "ザレンツ",
+      "sketchHexes": "150",
+      "persona": {
+        "aggression": 0,
+        "caution": 10,
+        "economy": 10,
+        "alliance": 6,
+        "navy": 2,
+        "grudge": 0
+      },
+      "color": "#864a81"
+    },
+    {
+      "id": 7,
+      "letter": "S",
+      "name": "ストラヴィア王国",
+      "size": "中堅",
+      "gov": "立憲君主制 (国家党が伸びている)",
+      "capital": "コルヴィナ",
+      "sketchHexes": "3,200",
+      "persona": {
+        "aggression": 5,
+        "caution": 4,
+        "economy": 4,
+        "alliance": 5,
+        "navy": 4,
+        "grudge": 6
+      },
+      "color": "#9579ab"
+    },
+    {
+      "id": 8,
+      "letter": "A",
+      "name": "アルトリンゲン盟約州",
+      "size": "小国",
+      "gov": "民主制",
+      "capital": "ケムナ",
+      "sketchHexes": "300",
+      "persona": {
+        "aggression": 0,
+        "caution": 10,
+        "economy": 9,
+        "alliance": 2,
+        "navy": 0,
+        "grudge": 1
+      },
+      "color": "#b36f84"
+    },
+    {
+      "id": 9,
+      "letter": "M",
+      "name": "メリディア統領国",
+      "size": "中堅",
+      "gov": "独裁制",
+      "capital": "ポルテンザ",
+      "sketchHexes": "1,800 (+植民地 3,400)",
+      "persona": {
+        "aggression": 7,
+        "caution": 3,
+        "economy": 4,
+        "alliance": 6,
+        "navy": 7,
+        "grudge": 8
+      },
+      "color": "#5a805b"
+    },
+    {
+      "id": 10,
+      "letter": "V",
+      "name": "ソラヴィエ評議会連邦",
+      "size": "大国",
+      "gov": "評議会制",
+      "capital": "ザーリャ",
+      "sketchHexes": "20,000 (*)",
+      "persona": {
+        "aggression": 5,
+        "caution": 6,
+        "economy": 4,
+        "alliance": 2,
+        "navy": 2,
+        "grudge": 7
+      },
+      "color": "#924f26"
+    },
+    {
+      "id": 11,
+      "letter": "T",
+      "name": "ケシュタン汗国",
+      "size": "中堅",
+      "gov": "立憲君主制 (汗と部族の会議)",
+      "capital": "ボズカラ",
+      "sketchHexes": "5,600",
+      "persona": {
+        "aggression": 4,
+        "caution": 5,
+        "economy": 3,
+        "alliance": 4,
+        "navy": 0,
+        "grudge": 5
+      },
+      "color": "#8a9444"
+    },
+    {
+      "id": 12,
+      "letter": "R",
+      "name": "ザルディス帝国",
+      "size": "中堅",
+      "gov": "立憲君主制 (若い皇帝の近代化)",
+      "capital": "ダルヴァーン",
+      "sketchHexes": "5,200",
+      "persona": {
+        "aggression": 3,
+        "caution": 6,
+        "economy": 6,
+        "alliance": 4,
+        "navy": 2,
+        "grudge": 8
+      },
+      "color": "#399187"
+    },
+    {
+      "id": 13,
+      "letter": "Y",
+      "name": "ヨーシャン民国",
+      "size": "大国 (人口)",
+      "gov": "独裁制 (軍政。中に評議会派の反乱)",
+      "capital": "ホウリン",
+      "sketchHexes": "11,000 (*)",
+      "persona": {
+        "aggression": 3,
+        "caution": 5,
+        "economy": 3,
+        "alliance": 5,
+        "navy": 2,
+        "grudge": 9
+      },
+      "color": "#b8a369"
+    },
+    {
+      "id": 14,
+      "letter": "W",
+      "name": "ハルダ皇国",
+      "size": "大国",
+      "gov": "独裁制 (皇帝を立てた軍部の政府)",
+      "capital": "オルタカ",
+      "sketchHexes": "1,800",
+      "persona": {
+        "aggression": 8,
+        "caution": 3,
+        "economy": 6,
+        "alliance": 4,
+        "navy": 9,
+        "grudge": 6
+      },
+      "color": "#c087c2"
+    },
+    {
+      "id": 15,
+      "letter": "U",
+      "name": "タヴァシ帝国",
+      "size": "中堅",
+      "gov": "立憲君主制 (古い帝国)",
+      "capital": "アマヴァ",
+      "sketchHexes": "2,400",
+      "persona": {
+        "aggression": 2,
+        "caution": 7,
+        "economy": 3,
+        "alliance": 7,
+        "navy": 0,
+        "grudge": 4
+      },
+      "color": "#5fa89e"
+    },
+    {
+      "id": 16,
+      "letter": "Q",
+      "name": "ズィラ首長国連合",
+      "size": "小国",
+      "gov": "立憲君主制 (首長の連合)",
+      "capital": "カシール",
+      "sketchHexes": "1,800",
+      "persona": {
+        "aggression": 2,
+        "caution": 6,
+        "economy": 5,
+        "alliance": 5,
+        "navy": 1,
+        "grudge": 3
+      },
+      "color": "#de898f"
+    },
+    {
+      "id": 17,
+      "letter": "X",
+      "name": "ンダラ連合王国",
+      "size": "中堅",
+      "gov": "立憲君主制 (王たちの連合)",
+      "capital": "キレンデ",
+      "sketchHexes": "2,900",
+      "persona": {
+        "aggression": 2,
+        "caution": 7,
+        "economy": 4,
+        "alliance": 6,
+        "navy": 1,
+        "grudge": 6
+      },
+      "color": "#2b7440"
+    },
+    {
+      "id": 18,
+      "letter": "O",
+      "name": "ドルネスタ連邦",
+      "size": "中堅",
+      "gov": "民主制 (入植者の議会。住民の多くに選挙の権利がない)",
+      "capital": "ヴォルトハーヴン",
+      "sketchHexes": "6,200",
+      "persona": {
+        "aggression": 3,
+        "caution": 6,
+        "economy": 7,
+        "alliance": 4,
+        "navy": 4,
+        "grudge": 4
+      },
+      "color": "#a498e5"
+    },
+    {
+      "id": 19,
+      "letter": "B",
+      "name": "アルボラ合衆国",
+      "size": "大国 (潜在)",
+      "gov": "民主制",
+      "capital": "グレイフォード",
+      "sketchHexes": "6,600",
+      "persona": {
+        "aggression": 1,
+        "caution": 9,
+        "economy": 10,
+        "alliance": 3,
+        "navy": 6,
+        "grudge": 2
+      },
+      "color": "#2d74aa"
+    },
+    {
+      "id": 20,
+      "letter": "E",
+      "name": "マレンタ共和国",
+      "size": "中堅",
+      "gov": "民主制 (軍の口出しが強い)",
+      "capital": "ヴィラ・ルミナ",
+      "sketchHexes": "2,700",
+      "persona": {
+        "aggression": 3,
+        "caution": 5,
+        "economy": 7,
+        "alliance": 4,
+        "navy": 3,
+        "grudge": 5
+      },
+      "color": "#51b3d0"
+    },
+    {
+      "id": 21,
+      "letter": "G",
+      "name": "ベルナーヴェ国",
+      "size": "中堅",
+      "gov": "独裁制 (軍事政権)",
+      "capital": "オリサンタ",
+      "sketchHexes": "4,900",
+      "persona": {
+        "aggression": 7,
+        "caution": 4,
+        "economy": 4,
+        "alliance": 3,
+        "navy": 2,
+        "grudge": 7
+      },
+      "color": "#4ea06e"
+    },
+    {
+      "id": 22,
+      "letter": "C",
+      "name": "カルミナ共和国",
+      "size": "小国",
+      "gov": "民主制 (鉱山会社が牛耳る)",
+      "capital": "アルト・カルミナ",
+      "sketchHexes": "1,100",
+      "persona": {
+        "aggression": 1,
+        "caution": 8,
+        "economy": 6,
+        "alliance": 5,
+        "navy": 0,
+        "grudge": 3
+      },
+      "color": "#98636f"
+    },
+    {
+      "id": 23,
+      "letter": "F",
+      "name": "アルカシ・スルタン国",
+      "size": "小国",
+      "gov": "立憲君主制 (ケルダンの保護国)",
+      "capital": "テルナ",
+      "sketchHexes": "1,500",
+      "persona": {
+        "aggression": 0,
+        "caution": 8,
+        "economy": 6,
+        "alliance": 5,
+        "navy": 3,
+        "grudge": 2
+      },
+      "color": "#1b8864"
+    },
+    {
+      "id": 24,
+      "letter": "P",
+      "name": "ノヴァリス自治領",
+      "size": "中堅",
+      "gov": "民主制 (ケルダンの自治領)",
+      "capital": "ブライトホルム",
+      "sketchHexes": "7,000",
+      "persona": {
+        "aggression": 1,
+        "caution": 7,
+        "economy": 7,
+        "alliance": 9,
+        "navy": 6,
+        "grudge": 1
+      },
+      "color": "#696634"
+    }
+  ]
+}

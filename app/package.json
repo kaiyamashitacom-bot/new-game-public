@@ -1,0 +1,32 @@
+{
+  "name": "new-game",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "web",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "server": "npm run build -w @game/server && npm run start -w @game/server --",
+    "build": "npm run build -w web",
+    "test": "vitest run",
+    "test:brief": "node scripts/test-brief.mjs",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/sim && tsc -p packages/worldgen && tsc -p packages/data && tsc -p web && tsc -p server",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "sync-world": "node scripts/sync-world.mjs",
+    "deploy:build": "VITE_SERVER=same npm run build:public -w web && node scripts/deploy-check.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.14.0",
+    "prettier": "^3.9.10",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  }
+}

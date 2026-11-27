@@ -1,0 +1,30 @@
+[
+  {
+    "id": 25,
+    "key": "orsen",
+    "name": "オルセン古王国",
+    "capital": "ヴァーリ",
+    "capitalHex": [97, 98],
+    "gov": "constitutional",
+    "color": "#585aa0",
+    "hexes": 60,
+    "colonyHexes": 0,
+    "capitalStrip": 2,
+    "strips": [2],
+    "hexesByStrip": { "1": 0, "2": 60, "3": 0 }
+  },
+  {
+    "id": 26,
+    "key": "tirana",
+    "name": "ティラナ首長国",
+    "capital": "サマル",
+    "capitalHex": [22, 338],
+    "gov": "constitutional",
+    "color": "#30b4ad",
+    "hexes": 60,
+    "colonyHexes": 0,
+    "capitalStrip": 3,
+    "strips": [3],
+    "hexesByStrip": { "1": 0, "2": 0, "3": 60 }
+  }
+]

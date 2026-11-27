@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>壁のデザイン</title>
+<!-- 見た目部の見本。壁 (防壁) の描き方: つながった列・ひとつだけの塔・城門・建設中・壊れかけ・敵の壁。
+     地図は art/tools/render.mjs の close_new.png (本物の地図データ、1 マス 40 px) を横向き 852×393 に切り出した物。
+     このページは canvas に描いて PNG (img/walls.png) にもする (?save を付けて開くと、手元の受け口へ送る)。外の素材は使っていない。 -->
+<style>
+body { margin:0; background:#0e131a; color:#e6ebf0; font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 16px; }
+canvas { width: 852px; max-width: 100%; height: auto; border-radius: 10px; display:block; }
+p { color:#8d99a6; }
+</style>
+</head>
+<body>
+<main>
+<p>壁のデザイン (見た目部の案)。下の絵は PNG と同じ物: <a href="img/walls.png" style="color:#e6ebf0">img/walls.png</a></p>
+<canvas id="cv" width="1704" height="786"></canvas>
+<p id="msg"></p>
+</main>
+<script src="img/overlay.js"></script>
+<script>
+const V = window.OVERLAY.close.view, NAT = {};
+for (const n of window.OVERLAY.nations) NAT[n.id] = n.new;
+const SELF = window.OVERLAY.close.self, ENEMY = window.OVERLAY.close.enemy;
+const S3 = Math.sqrt(3), scale = V.hexPx / S3, hp = V.hexPx;
+const CROP = { x: 200, y: 160, w: 852, h: 393 };
+const C = (c, r) => [c * S3 + (r & 1) * S3 * 0.5, r * 1.5];
+const [cx0, cy0] = C(V.col, V.row);
+const xy = (c, r) => { const [x, y] = C(c, r); return [V.W / 2 + (x - cx0) * scale - CROP.x, V.H / 2 + (y - cy0) * scale - CROP.y]; };
+// odd-r のとなり (画面の向き 0 東 1 南東 2 南西 3 西 4 北西 5 北東)
+const NB = (c, r, k) => { const e = [[1, 0], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1]], o = [[1, 0], [1, 1], [0, 1], [-1, 0], [0, -1], [1, -1]]; const q = (r & 1 ? o : e)[k]; return [c + q[0], r + q[1]]; };
+const DIRV = [0, 1, 2, 3, 4, 5].map((k) => [Math.cos((k * Math.PI) / 3), Math.sin((k * Math.PI) / 3)]);
+const FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// 壁の並び: [列, 行, 持ち主, 状態]
+const walk = (c, r, dirs) => { const out = [[c, r]]; for (const k of dirs) { [c, r] = NB(c, r, k); out.push([c, r]); } return out; };
+const chainSelf = walk(470, 226, [0, 1, 0, 1, 0, 1]);           // つながった列 (4 つ目が城門)
+const tower = [[470, 228]];                                     // ひとつだけ
+const building = walk(469, 232, [0, 0, 0]);                     // 建設中
+const damaged = walk(469, 230, [0, 0]);                      // 壊れかけ (真ん中が大きく壊れた)
+const chainEnemy = walk(485, 226, [0, 1, 0, 1]);                // 敵の国の壁
+const walls = [];
+chainSelf.forEach(([c, r], i) => walls.push({ c, r, owner: SELF, gate: i === 3 }));
+tower.forEach(([c, r]) => walls.push({ c, r, owner: SELF }));
+building.forEach(([c, r], i) => walls.push({ c, r, owner: SELF, building: true, progress: [1, 0.6, 0.2, 0][i] }));
+damaged.forEach(([c, r], i) => walls.push({ c, r, owner: SELF, damage: [30, 85, 40][i] }));
+chainEnemy.forEach(([c, r]) => walls.push({ c, r, owner: ENEMY }));
+const at = new Map(walls.map((w) => [`${w.c},${w.r}`, w]));
+// つながり: 同じ持ち主の壁と辺で接している向き (建設中の壁どうしもつなぐ)
+for (const w of walls) w.conn = [0, 1, 2, 3, 4, 5].filter((k) => { const n = at.get(NB(w.c, w.r, k).join(',')); return n && n.owner === w.owner && !!n.building === !!w.building; });
+
+const LINE_W = hp * 0.18, STONE = '#cfc6b4', DARK = '#0c1117';
+function seg(x, y, k, len = 1) { const [dx, dy] = DIRV[k]; return [x, y, x + dx * (S3 / 2) * scale * len, y + dy * (S3 / 2) * scale * len]; }
+let s = '';
+// 下の層: 暗いふち → 石 → 持ち主の色の筋 (国が分かる)
+const layer = (pass) => {
+  for (const w of walls) {
+    const [x, y] = xy(w.c, w.r);
+    const op = w.building ? 0.5 : 1;
+    for (const k of w.conn) {
+      // 壊れかけ (85%) のマスは、辺までの線を途中で切る
+      const parts = w.damage >= 50 ? [[0, 0.35], [0.62, 1]] : [[0, 1]];
+      for (const [a, b] of parts) {
+        const [x1, y1] = [x + DIRV[k][0] * (S3 / 2) * scale * a, y + DIRV[k][1] * (S3 / 2) * scale * a];
+        const [x2, y2] = [x + DIRV[k][0] * (S3 / 2) * scale * b, y + DIRV[k][1] * (S3 / 2) * scale * b];
+        const dash = w.building ? 'stroke-dasharray="5 3"' : '';
+        if (pass === 0) s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${DARK}" stroke-width="${LINE_W + 3}" stroke-linecap="butt" opacity="${op}"/>`;
+        if (pass === 1) s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${STONE}" stroke-width="${LINE_W}" stroke-linecap="butt" opacity="${op}" ${dash}/>`;
+        if (pass === 2 && !w.building) s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${NAT[w.owner]}" stroke-width="2"/>`;
+      }
+    }
+  }
+};
+layer(0); layer(1); layer(2);
+// 真ん中の物: 角・塔・城門
+for (const w of walls) {
+  const [x, y] = xy(w.c, w.r);
+  const op = w.building ? 0.5 : 1;
+  if (w.gate) {
+    // 城門: 壁の向きに沿って、真ん中を道の色であけ、両わきに門の塔
+    const k = w.conn[0], [dx, dy] = DIRV[k], ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+    s += `<g transform="translate(${x} ${y}) rotate(${ang})">` +
+      `<rect x="-8" y="${-LINE_W / 2 - 1.5}" width="16" height="${LINE_W + 3}" fill="${DARK}"/>` +
+      `<rect x="-6.5" y="${-LINE_W / 2}" width="13" height="${LINE_W}" fill="#8a7658"/>` +
+      `<rect x="-6.5" y="-1" width="13" height="2" fill="#5e5140"/>` +
+      `<rect x="-15" y="-7.5" width="9" height="15" rx="1.5" fill="${STONE}" stroke="${DARK}" stroke-width="1.5"/>` +
+      `<rect x="6" y="-7.5" width="9" height="15" rx="1.5" fill="${STONE}" stroke="${DARK}" stroke-width="1.5"/>` +
+      `<rect x="-12.5" y="-5" width="4" height="10" fill="${NAT[w.owner]}"/><rect x="8.5" y="-5" width="4" height="10" fill="${NAT[w.owner]}"/></g>`;
+  } else if (!w.conn.length) {
+    // ひとつだけの壁 = 短い塔
+    s += `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="2" fill="${STONE}" stroke="${DARK}" stroke-width="1.8"/>` +
+      `<path d="M${x - 9} ${y - 9}h4v3h3v-3h4v3h3v-3h4" fill="none" stroke="${DARK}" stroke-width="1.5"/>` +
+      `<rect x="${x - 5}" y="${y - 2}" width="10" height="7" fill="${NAT[w.owner]}"/><rect x="${x - 1}" y="${y - 1}" width="2" height="5" fill="${DARK}"/>`;
+  } else {
+    const r = hp * 0.13;
+    s += `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="2" fill="${STONE}" stroke="${DARK}" stroke-width="1.5" opacity="${op}"/>`;
+    if (!w.building) s += `<rect x="${x - r + 3}" y="${y - r + 3}" width="${2 * r - 6}" height="${2 * r - 6}" fill="${NAT[w.owner]}"/>`;
+  }
+  // 壊れ度: 赤い割れ目 (50% 未満 1 本、以上 2 本)
+  if (w.damage >= 25) {
+    s += `<path d="M${x - 6} ${y - 9}l4 5-3 4 5 6" fill="none" stroke="#e2603f" stroke-width="2"/>`;
+    if (w.damage >= 50) s += `<path d="M${x + 7} ${y - 8}l-3 5 4 3-3 6" fill="none" stroke="#e2603f" stroke-width="2"/>`;
+  }
+  // 建設中の進み具合 (真ん中のマスに金の輪)
+  if (w.building && w.progress > 0 && w.progress < 1) {
+    const a = w.progress * Math.PI * 2, R = 12;
+    s += `<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="#0c1117" stroke-width="4" opacity=".8"/><path d="M${x} ${y - R} A${R} ${R} 0 ${a > Math.PI ? 1 : 0} 1 ${x + R * Math.sin(a)} ${y - R * Math.cos(a)}" fill="none" stroke="#e2b85a" stroke-width="3" stroke-linecap="round"/>`;
+  }
+}
+// 名札 (引き出し線つき)
+function label(c, r, text, tx, ty, sub = '') {
+  const [x, y] = xy(c, r);
+  const w = Math.max([...text].length * 13 + 16, [...sub].length * 10.5 + 16), h = sub ? 38 : 22;
+  s += `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#e6ebf0" stroke-width="1" opacity=".7"/>`;
+  s += `<rect x="${tx - w / 2}" y="${ty - h / 2}" width="${w}" height="${h}" rx="5" fill="#0c1117" fill-opacity=".9" stroke="#3a4656"/>`;
+  s += `<text x="${tx}" y="${ty + (sub ? -4 : 4.5)}" font-family='${FONT}' font-size="13" font-weight="700" fill="#f2f4f6" text-anchor="middle">${esc(text)}</text>`;
+  if (sub) s += `<text x="${tx}" y="${ty + 13}" font-family='${FONT}' font-size="10.5" fill="#c3cad1" text-anchor="middle">${esc(sub)}</text>`;
+}
+label(...chainSelf[2], '① つながった壁', 340, 68, 'となりと辺で接すると 1 本の壁');
+label(...chainSelf[3], '③ 城門', 365, 150, '硬さは壁と同じ・同盟国と補給は通る');
+label(...tower[0], '② ひとつだけ (塔)', 128, 228);
+label(...damaged[1], '④ 壊れかけ', 245, 268, '線が切れる・赤い割れ目');
+label(...building[2], '④ 建設中', 262, 334, '薄く・点線・金の輪 = 進み具合');
+label(...chainEnemy[1], '⑤ 敵の国の壁', 720, 64, '筋の色 = 持ち主の国の色');
+// 上の題
+s += `<rect x="0" y="0" width="852" height="30" fill="#0c1117" fill-opacity=".85"/><text x="14" y="20" font-family='${FONT}' font-size="14" font-weight="700" fill="#f2f4f6">壁のデザイン (案)</text><text x="160" y="20" font-family='${FONT}' font-size="11.5" fill="#c3cad1">1 マス 40 px・スマホ横向き。石の色の太い線 + 真ん中に持ち主の国の色の筋。強さはつながっても変わらない (見た目だけ)</text>`;
+// 自国 / 敵の見分け (左下)
+s += `<rect x="540" y="${393 - 30}" width="300" height="22" rx="5" fill="#0c1117" fill-opacity=".85"/><rect x="548" y="${393 - 23}" width="16" height="8" fill="${NAT[SELF]}"/><text x="570" y="${393 - 14.5}" font-family='${FONT}' font-size="11" fill="#e6ebf0">自国 (ズィラ首長国連合)</text><rect x="700" y="${393 - 23}" width="16" height="8" fill="${NAT[ENEMY]}"/><text x="722" y="${393 - 14.5}" font-family='${FONT}' font-size="11" fill="#e6ebf0">敵 (タヴァシ帝国)</text>`;
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1704" height="786" viewBox="0 0 852 393">${s}</svg>`;
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const base = new Image();
+base.onload = () => {
+  g.drawImage(base, CROP.x * 2, CROP.y * 2, CROP.w * 2, CROP.h * 2, 0, 0, 1704, 786);
+  const ov = new Image();
+  ov.onload = () => {
+    g.drawImage(ov, 0, 0, 1704, 786);
+    if (location.search.includes('save'))
+      cv.toBlob((b) => fetch('/save?name=walls.png', { method: 'POST', body: b }).then((r) => r.text()).then((t) => (document.getElementById('msg').textContent = '保存: ' + t)));
+  };
+  ov.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+};
+base.src = 'img/close_new.png';
+</script>
+</body>
+</html>

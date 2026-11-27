@@ -1,0 +1,20 @@
+{
+  "name": "@game/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./wire": "./src/wire.ts",
+    "./protocol": "./src/protocol.ts"
+  },
+  "scripts": {
+    "build": "vite build --config vite.config.ts",
+    "start": "node dist/main.local.js"
+  },
+  "dependencies": {
+    "@game/data": "*",
+    "@game/sim": "*",
+    "@game/worldgen": "*"
+  }
+}

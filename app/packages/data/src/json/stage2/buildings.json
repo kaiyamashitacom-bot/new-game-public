@@ -1,0 +1,573 @@
+{
+  "_src": "GAME_RULES 4 章「建物の一覧」(21:06 Q1 = B: 道路・鉄道は辺。slot: building = マス 1 つに 1 つ / edge = 辺)。段階 2 の下ごしらえ (21:20 開発部 (中身) 2 代目が写した)。小数は 1000 倍の整数にして読む。21:46 空港は一直線の 3 マス (place airport: 平地・丘・砂漠・凍土、森・密林は費用 ×1.5)。22:08 空港の 3 マスは平地か砂漠だけ (森・密林の ×1.5 はなくなった)。22:48 大きな建物: shape (single / pair / tri / line3 / diamond4)。造船所は 2 つ並び (+15・電力 14・お金 10、1,300/200/150 日、1 マス以上が海に面する平地・丘・砂漠・森)。小さな造船所 (+8、worldgen で 2 マスにできなかった物だけ。buildable false。維持は前の 1 マスの造船所のまま)",
+  "buildings": [
+    {
+      "key": "armsFactory",
+      "name": "軍需工場",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 800,
+        "iron": 100
+      },
+      "days": 120,
+      "output": {
+        "production": 10
+      },
+      "upkeep": {
+        "money": 5,
+        "power": 10
+      },
+      "place": "land",
+      "shape": "single"
+    },
+    {
+      "key": "civFactory",
+      "name": "民需工場",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 600,
+        "iron": 60
+      },
+      "days": 100,
+      "output": {
+        "money": 40
+      },
+      "upkeep": {
+        "power": 6
+      },
+      "place": "land",
+      "shape": "single"
+    },
+    {
+      "key": "shipyard",
+      "name": "造船所",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 1300,
+        "iron": 200
+      },
+      "days": 150,
+      "output": {
+        "shipProduction": 15
+      },
+      "upkeep": {
+        "money": 10,
+        "power": 14
+      },
+      "place": "coastBig",
+      "shape": "pair"
+    },
+    {
+      "key": "powerThermal",
+      "name": "発電所 (火力)",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 700,
+        "iron": 80
+      },
+      "days": 150,
+      "output": {
+        "power": 60
+      },
+      "upkeep": {
+        "coal": 6
+      },
+      "upkeepAlt": {
+        "oil": 4
+      },
+      "place": "land",
+      "shape": "single"
+    },
+    {
+      "key": "powerHydro",
+      "name": "発電所 (水力)",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 1200,
+        "iron": 120
+      },
+      "days": 240,
+      "output": {
+        "power": 80
+      },
+      "upkeep": {},
+      "place": "hydro",
+      "shape": "single"
+    },
+    {
+      "key": "extractor",
+      "name": "鉱山・油井・採取場",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 400,
+        "iron": 40
+      },
+      "days": 60,
+      "outputByDeposit": [10, 20, 35],
+      "upkeep": {
+        "money": 3,
+        "power": 2
+      },
+      "place": "deposit",
+      "shape": "single"
+    },
+    {
+      "key": "road",
+      "name": "道路",
+      "category": "transport",
+      "slot": "edge",
+      "cost": {
+        "money": 30
+      },
+      "mountainCostMul": 3,
+      "days": 8,
+      "moveMul": 0.5,
+      "supplyMul": 0.5,
+      "upkeep": {},
+      "place": "land",
+      "shape": "single"
+    },
+    {
+      "key": "rail",
+      "name": "鉄道",
+      "category": "transport",
+      "slot": "edge",
+      "cost": {
+        "money": 120,
+        "iron": 20
+      },
+      "days": 25,
+      "moveMul": 0.5,
+      "supplyMul": 0.2,
+      "upkeep": {
+        "money": 1
+      },
+      "place": "land",
+      "shape": "single"
+    },
+    {
+      "key": "port",
+      "name": "港",
+      "category": "transport",
+      "slot": "building",
+      "cost": {
+        "money": 900,
+        "iron": 80
+      },
+      "days": 120,
+      "output": {
+        "food": 20
+      },
+      "upkeep": {
+        "money": 4
+      },
+      "place": "coast",
+      "shape": "single"
+    },
+    {
+      "key": "airport",
+      "name": "空港",
+      "category": "transport",
+      "slot": "building",
+      "cost": {
+        "money": 1200,
+        "iron": 100
+      },
+      "days": 90,
+      "output": {},
+      "airWings": 6,
+      "upkeep": {
+        "money": 6,
+        "oil": 1
+      },
+      "place": "airport",
+      "hexes": 3,
+      "smallAirWings": 2,
+      "shape": "line3"
+    },
+    {
+      "key": "town",
+      "name": "町",
+      "category": "living",
+      "slot": "building",
+      "cost": {
+        "money": 1500,
+        "iron": 50
+      },
+      "days": 180,
+      "output": {},
+      "population": {
+        "start": 50000,
+        "cap": 200000
+      },
+      "buildPower": 1,
+      "upkeep": {},
+      "place": "land",
+      "shape": "single"
+    },
+    {
+      "key": "city",
+      "name": "都市",
+      "category": "living",
+      "slot": "building",
+      "cost": {
+        "money": 4000,
+        "iron": 200
+      },
+      "days": 360,
+      "output": {},
+      "population": {
+        "cap": 1000000
+      },
+      "buildPower": 2,
+      "upkeep": {},
+      "place": "town",
+      "shape": "single"
+    },
+    {
+      "key": "trainingGround",
+      "name": "訓練場",
+      "category": "military",
+      "slot": "building",
+      "cost": {
+        "money": 500,
+        "iron": 30
+      },
+      "days": 60,
+      "output": {},
+      "trainExpPerDay": 5,
+      "trainWidth": 12,
+      "upkeep": {
+        "money": 2
+      },
+      "place": "landNoMountainMarsh",
+      "shape": "single"
+    },
+    {
+      "key": "lab",
+      "name": "研究所",
+      "category": "research",
+      "slot": "building",
+      "cost": {
+        "money": 1000,
+        "iron": 100
+      },
+      "days": 120,
+      "output": {},
+      "upkeep": {},
+      "place": "nearSite",
+      "nearSiteRange": 3,
+      "shape": "single",
+      "nearSiteTerrain": ["plain", "hill", "forest", "desert", "tundra", "jungle", "marsh"]
+    },
+    {
+      "key": "smallShipyard",
+      "name": "小さな造船所",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 1000,
+        "iron": 150
+      },
+      "days": 150,
+      "output": {
+        "shipProduction": 8
+      },
+      "upkeep": {
+        "money": 8,
+        "power": 12
+      },
+      "place": "coast",
+      "shape": "single",
+      "buildable": false
+    },
+    {
+      "key": "workshop",
+      "name": "作業所",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 800,
+        "iron": 80
+      },
+      "days": 90,
+      "output": {},
+      "upkeep": {},
+      "place": "nearSite",
+      "nearSiteRange": 3,
+      "nearSiteTerrain": ["plain", "hill", "forest", "desert", "tundra", "jungle", "marsh"],
+      "shape": "single"
+    },
+    {
+      "key": "bigArmsFactory",
+      "name": "大型軍需工場",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 1200,
+        "iron": 150
+      },
+      "days": 180,
+      "output": {
+        "production": 18
+      },
+      "upkeep": {
+        "money": 8,
+        "power": 16
+      },
+      "place": "land",
+      "shape": "single",
+      "tech": true
+    },
+    {
+      "key": "synthFuelPlant",
+      "name": "合成燃料工場",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 900,
+        "iron": 90
+      },
+      "days": 150,
+      "output": {
+        "oil": 4
+      },
+      "upkeep": {
+        "coal": 10,
+        "power": 15
+      },
+      "place": "land",
+      "shape": "single",
+      "tech": true
+    },
+    {
+      "key": "synthRubberPlant",
+      "name": "合成ゴム工場",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 900,
+        "iron": 90
+      },
+      "days": 150,
+      "output": {
+        "rubber": 3
+      },
+      "upkeep": {
+        "coal": 6,
+        "power": 10
+      },
+      "place": "land",
+      "shape": "single",
+      "tech": true
+    },
+    {
+      "key": "bigHydro",
+      "name": "発電所 (大型水力)",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 1800,
+        "iron": 180
+      },
+      "days": 360,
+      "output": {
+        "power": 180
+      },
+      "upkeep": {},
+      "place": "hydro",
+      "shape": "single",
+      "tech": true,
+      "bigRiver": true
+    },
+    {
+      "key": "powerWind",
+      "name": "発電所 (風力)",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 700,
+        "iron": 60
+      },
+      "days": 120,
+      "output": {
+        "power": 25
+      },
+      "upkeep": {
+        "money": 1
+      },
+      "place": "land",
+      "shape": "single",
+      "tech": true,
+      "windCoast": 40,
+      "windHill": 40
+    },
+    {
+      "key": "powerSolar",
+      "name": "発電所 (太陽)",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 800,
+        "iron": 60
+      },
+      "days": 120,
+      "output": {
+        "power": 20
+      },
+      "upkeep": {
+        "money": 1
+      },
+      "place": "land",
+      "shape": "single",
+      "tech": true,
+      "solarDesert": 45
+    },
+    {
+      "key": "powerNuclear",
+      "name": "発電所 (原子力)",
+      "category": "industry",
+      "slot": "building",
+      "cost": {
+        "money": 6000,
+        "iron": 600
+      },
+      "days": 720,
+      "output": {
+        "power": 400
+      },
+      "upkeep": {
+        "money": 20,
+        "lumen": 0.5
+      },
+      "place": "land",
+      "shape": "single",
+      "tech": true,
+      "maxPerCountry": 3
+    },
+    {
+      "key": "specialLab",
+      "name": "特殊研究所",
+      "category": "research",
+      "slot": "building",
+      "cost": {
+        "money": 20000,
+        "iron": 2000
+      },
+      "days": 360,
+      "output": {},
+      "upkeep": {
+        "power": 200
+      },
+      "place": "land",
+      "shape": "single",
+      "tech": true,
+      "maxPerCountry": 1
+    },
+    {
+      "key": "watchtower",
+      "name": "監視塔",
+      "_note": "S2-30 (21:56 ユーザーの決定): 見える半径 6 (vision.json)。壊れ度 50% で半分・100% で 0、占領されたら支配した国が半分で使う。表の最後に足した (ほかの番号を変えないため)",
+      "category": "military",
+      "slot": "building",
+      "cost": { "money": 150, "iron": 20 },
+      "days": 10,
+      "output": {},
+      "upkeep": { "money": 0.5 },
+      "place": "land",
+      "shape": "single"
+    },
+    {
+      "key": "launchSite",
+      "name": "ミサイル発射炉",
+      "_note": "S2-39 (11/13 16:0x ユーザーの頼み、Q30〜Q32 = A): 2 つ並び。2 マスとも平地・砂漠・凍土の本土 (飛び地でない)、都市・町・首都でない。1 国 3 つ。打ち上げは 1 基地 1 日 1 回、働き 50% 以上。表の最後に足した (ほかの番号を変えないため)",
+      "category": "military",
+      "slot": "building",
+      "cost": { "money": 6000, "iron": 600, "aluminium": 200 },
+      "days": 180,
+      "output": {},
+      "upkeep": { "money": 15, "power": 40 },
+      "place": "launchSite",
+      "shape": "pair",
+      "tech": true,
+      "maxPerCountry": 3
+    }
+  ],
+  "repairCostShare": 0.3,
+  "occupiedOutputShare": 0.5,
+  "occupiedDamage": 50,
+  "lab": {
+    "_src": "GAME_RULES 8 章「研究所」(22:46): 1 つごとに ×1.2 (上限なし)、n 個目の維持 お金 20 × n・電力 5 × n、都市・町から 3 マス以内の平地・丘・森",
+    "mul": 1.2,
+    "upkeepMoneyPerN": 20,
+    "upkeepPowerPerN": 5,
+    "aiStartPerCity": 1,
+    "aiStartMax": 5
+  },
+  "workshop": {
+    "_src": "GAME_RULES 4 章「建設の進め方」(23:05): 1 つごとに建設の速さ ×1.2 (上限なし)、n 個目の維持 お金 20 × n・電力 5 × n (研究所とは別に数える)、都市・町から 3 マス以内の平地・丘・森・砂漠。コンピューターははじめ都市ごとに 1 (最大 3)",
+    "mul": 1.2,
+    "upkeepMoneyPerN": 20,
+    "upkeepPowerPerN": 5,
+    "aiStartPerCity": 1,
+    "aiStartMax": 3
+  },
+  "pace": {
+    "_src": "GAME_RULES 4 章「工期の選び方」(23:05): 日数・費用・建設力の枠",
+    "rush": {
+      "days": 0.6,
+      "cost": 1.6,
+      "slot": 1
+    },
+    "normal": {
+      "days": 1,
+      "cost": 1,
+      "slot": 1
+    },
+    "slow": {
+      "days": 1.5,
+      "cost": 0.8,
+      "slot": 0.5
+    }
+  },
+  "_buildDaysMul": "11/13 00:5x ユーザーの決定「全員の建設の日数を 1/20 に」(建物・防御物・道路・鉄道・防壁・町など。研究・生産・訓練・お金の開拓は変えない)。表の日数 × この倍率 (切り上げ、最低 1 日)",
+  "buildDaysMul": 0.05,
+  "batch": {
+    "_src": "GAME_RULES 4 章「一括の建設」(23:05): 1 回 60 マスまで、建設の列は 1 国 200 まで、順番待ちのマスが敵に支配されて 30 日で外す、取りやめの戻り 払った × (1 − 進み) × 0.5",
+    "maxHexes": 60,
+    "maxQueue": 200,
+    "blockedDays": 30,
+    "cancelRefund": 0.5
+  },
+  "attacked": {
+    "_src": "GAME_RULES 4 章「攻撃された工事」(23:09): 建設中の防御物の耐久 = できあがり × 進み × 0.5、建物・辺は戦場の刻みごとに進み −1%",
+    "fortHpShare": 0.5,
+    "buildingLossPerTick": 0.01
+  },
+  "tech": {
+    "_src": "段階 2b (S2-20): tech = 研究で開く建物 (tech.json の building)。風力は海に面した陸・丘 windCoast、ほかの平地 output。太陽は砂漠 solarDesert、ほか 20 + 20 × (1 − |行 − 250| ÷ 250)。原子力は海・湖・川に接する平地・丘、1 国 3 つ。特殊研究所は 1 国 1 つ (研究の速さに入らない)。費用・日数は もとの 1.5 倍 (中身 2b のおすすめ)",
+    "solarBase": 20,
+    "solarLat": 20,
+    "solarRow": 250,
+    "nuclearAccident": {
+      "radius": 1,
+      "wasteYears": 5,
+      "popLoss": 0.5,
+      "popRadius": 2,
+      "tension": 10,
+      "stability": -15,
+      "safeDays": 30
+    },
+    "bigHydroFlood": {
+      "hexes": 3,
+      "days": 30,
+      "moveCost": 2
+    }
+  }
+}

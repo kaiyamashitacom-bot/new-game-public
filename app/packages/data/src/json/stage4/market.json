@@ -1,0 +1,63 @@
+{
+  "_src": "GAME_RULES 18 章 (株の市場)、STAGE4 S4-11 (資源の相場はアイデア部 B1)。開発部 (中身) 4 代目が写した (11/12)。ゲームの中のお金だけ。本物のお金・株・会社とは一切つながらない",
+  "shares": 1000,
+  "ownShares": 600,
+  "basePrice": 100,
+  "maxHold": 250,
+  "sellFee": 0.02,
+  "_index": "指標 ÷ 世界ができた日の指標。指標が 0 の銘柄で割れないよう、両方に indexFloor を足して比べる (DQ35)",
+  "indexFloor": 10,
+  "stateMin": 0.5,
+  "stateMax": 1.2,
+  "capitalFallen": 0.5,
+  "techBonus": 0.02,
+  "moveDiv": 10,
+  "pressure": 0.5,
+  "pressureMax": 0.05,
+  "dividend": 0.0015,
+  "perfMin": 0.5,
+  "perfMax": 1.5,
+  "weeks": 52,
+  "sanction": 0.8,
+  "blockRelation": -10,
+  "portIndex": 10,
+  "sectors": [
+    {
+      "key": "heavy",
+      "name": "重工業",
+      "_": "軍需工場・造船所の生産点の合計 (電力の足り具合をかけたあと)",
+      "nodes": ["factory1", "heavy1", "bigArms", "heavy2", "chem1"]
+    },
+    {
+      "key": "resources",
+      "name": "石油・資源",
+      "_": "鉱山・油井などの 1 日の産出 (石油と光鉱は ×2)",
+      "nodes": ["mining1", "synthFuel", "synthRubber"]
+    },
+    {
+      "key": "shipping",
+      "name": "造船・海運",
+      "_": "造船所の生産点 + 港の数 × 10 (+ 海の道で運んだ量 ÷ 10 はまだ。DQ35)",
+      "nodes": ["heavy2", "logistics"]
+    },
+    {
+      "key": "civil",
+      "name": "民需・商い",
+      "_": "民需工場のお金 + 税 (= その日に入ったお金)",
+      "nodes": ["light1", "consumer", "logistics"]
+    }
+  ],
+  "ai": {
+    "_": "経済好き 7 以上の国は、持ち株の値打ちをお金の 10% まで。お金が 30 日分の収入を切ったら配当の割合の低い順に売る。戦争の相手を選ぶとき、持っている相手の株の値打ち (お金) 100 ごとに力の比を 0.001 下げて見る",
+    "economyMin": 7,
+    "budget": 0.1,
+    "sellDays": 30,
+    "warHeldPer": 100
+  },
+  "resources": {
+    "_": "資源の相場 (アイデア部 B1): 目標 = 目安の値打ち (diplomacy.json prices) × 世界の (使った量 ÷ 入った量) を 0.5〜2 に収めたもの。動きは株と同じ (差 ÷ 10)",
+    "exclude": ["money", "population", "power"],
+    "min": 0.5,
+    "max": 2
+  }
+}

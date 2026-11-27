@@ -1,0 +1,2087 @@
+{
+  "seed": 19350101,
+  "size": [
+    1000,
+    500
+  ],
+  "terrain": {
+    "嵐の帯": 50000,
+    "氷原": 26362,
+    "深い海": 228836,
+    "浅い海": 19510,
+    "凍土": 6771,
+    "丘": 15923,
+    "山": 10277,
+    "高山": 4424,
+    "森": 54112,
+    "湿地": 1037,
+    "平地": 40098,
+    "砂漠": 15051,
+    "密林": 27599
+  },
+  "land": 175292,
+  "landPct": 35.1,
+  "rivers": 156,
+  "midRivers": 56,
+  "namedRivers": [
+    {
+      "name": "ケルス川",
+      "edges": 142
+    },
+    {
+      "name": "ヴェラ川",
+      "edges": 107
+    },
+    {
+      "name": "セラン川",
+      "edges": 168
+    },
+    {
+      "name": "ドラヴァ川",
+      "edges": 154
+    },
+    {
+      "name": "ヴェスナ川",
+      "edges": 145
+    },
+    {
+      "name": "ヴォルナ川",
+      "edges": 391
+    },
+    {
+      "name": "北の大河",
+      "edges": 133
+    },
+    {
+      "name": "東の北流",
+      "edges": 126
+    },
+    {
+      "name": "ロン川",
+      "edges": 393
+    },
+    {
+      "name": "ホウ川",
+      "edges": 236
+    },
+    {
+      "name": "ムバ川",
+      "edges": 460
+    },
+    {
+      "name": "ドルネ川",
+      "edges": 246
+    },
+    {
+      "name": "オリナ川",
+      "edges": 237
+    },
+    {
+      "name": "マレン川",
+      "edges": 240
+    },
+    {
+      "name": "ケシュの川",
+      "edges": 200
+    }
+  ],
+  "deposits": {
+    "iron": 1201,
+    "oil": 800,
+    "lightOre": 17,
+    "coal": 1102,
+    "alu": 650,
+    "rubber": 750
+  },
+  "hiddenOil": 126,
+  "hydro": 1978,
+  "nations": [
+    {
+      "id": 1,
+      "name": "ノルデンハルト帝国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        245,
+        107
+      ],
+      "pop": 2469,
+      "food": 60,
+      "iron": 0,
+      "coal": 14,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 2,
+      "name": "ロヴェール共和国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        151,
+        119
+      ],
+      "pop": 5620,
+      "food": 110,
+      "iron": 0,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 3,
+      "name": "ケルダン連合王国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        72,
+        116
+      ],
+      "pop": 2802,
+      "food": 57,
+      "iron": 0,
+      "coal": 5,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 9
+    },
+    {
+      "id": 4,
+      "name": "ヘルヴィク王国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        208,
+        65
+      ],
+      "pop": 702,
+      "food": 6,
+      "iron": 2,
+      "coal": 1,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 14
+    },
+    {
+      "id": 5,
+      "name": "ドラヴェツ共和国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        323,
+        98
+      ],
+      "pop": 2404,
+      "food": 60,
+      "iron": 0,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 6,
+      "name": "ザレンツ自由市",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        284,
+        86
+      ],
+      "pop": 2879,
+      "food": 60,
+      "iron": 0,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 7,
+      "name": "ストラヴィア王国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        325,
+        148
+      ],
+      "pop": 3878,
+      "food": 154,
+      "iron": 2,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 8,
+      "name": "アルトリンゲン盟約州",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        190,
+        147
+      ],
+      "pop": 1549,
+      "food": 39,
+      "iron": 2,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 9,
+      "name": "メリディア統領国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        245,
+        176
+      ],
+      "pop": 1564,
+      "food": 39,
+      "iron": 1,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 2,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 10,
+      "name": "ソラヴィエ評議会連邦",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        470,
+        88
+      ],
+      "pop": 1101,
+      "food": 60,
+      "iron": 0,
+      "coal": 11,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 11,
+      "name": "ケシュタン汗国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        600,
+        145
+      ],
+      "pop": 0,
+      "food": 0,
+      "iron": 0,
+      "coal": 0,
+      "oil": 1,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 12,
+      "name": "ザルディス帝国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        490,
+        168
+      ],
+      "pop": 1292,
+      "food": 60,
+      "iron": 0,
+      "coal": 1,
+      "oil": 4,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 13,
+      "name": "ヨーシャン民国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        835,
+        168
+      ],
+      "pop": 9724,
+      "food": 180,
+      "iron": 0,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 14,
+      "name": "ハルダ皇国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        925,
+        118
+      ],
+      "pop": 1940,
+      "food": 47,
+      "iron": 0,
+      "coal": 6,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 2
+    },
+    {
+      "id": 15,
+      "name": "タヴァシ帝国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        501,
+        255
+      ],
+      "pop": 640,
+      "food": 33,
+      "iron": 2,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 16,
+      "name": "ズィラ首長国連合",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        440,
+        222
+      ],
+      "pop": 0,
+      "food": 0,
+      "iron": 0,
+      "coal": 0,
+      "oil": 16,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 17,
+      "name": "ンダラ連合王国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        330,
+        305
+      ],
+      "pop": 4139,
+      "food": 180,
+      "iron": 0,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 18,
+      "name": "ドルネスタ連邦",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        360,
+        371
+      ],
+      "pop": 1202,
+      "food": 60,
+      "iron": 1,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 19,
+      "name": "アルボラ合衆国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        112,
+        362
+      ],
+      "pop": 4265,
+      "food": 180,
+      "iron": 0,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 20,
+      "name": "マレンタ共和国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        178,
+        292
+      ],
+      "pop": 1448,
+      "food": 60,
+      "iron": 0,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 21,
+      "name": "ベルナーヴェ国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        119,
+        237
+      ],
+      "pop": 1531,
+      "food": 60,
+      "iron": 0,
+      "coal": 0,
+      "oil": 0,
+      "rubber": 7,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 22,
+      "name": "カルミナ共和国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        63,
+        299
+      ],
+      "pop": 569,
+      "food": 27,
+      "iron": 1,
+      "coal": 1,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 1,
+      "lightOre": 0,
+      "hydro": 1
+    },
+    {
+      "id": 23,
+      "name": "アルカシ・スルタン国",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        728,
+        246
+      ],
+      "pop": 730,
+      "food": 35,
+      "iron": 0,
+      "coal": 0,
+      "oil": 8,
+      "rubber": 2,
+      "alu": 1,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 24,
+      "name": "ノヴァリス自治領",
+      "hexes": 60,
+      "colonyHexes": 0,
+      "capital": [
+        879,
+        344
+      ],
+      "pop": 1361,
+      "food": 109,
+      "iron": 2,
+      "coal": 1,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    }
+  ],
+  "zones": [
+    {
+      "id": 1,
+      "name": "ヴェスナ盆地",
+      "hexes": 5440,
+      "pop": 151796,
+      "food": 4419,
+      "iron": 3,
+      "coal": 181,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 10
+    },
+    {
+      "id": 2,
+      "name": "北東のタイガ",
+      "hexes": 3123,
+      "pop": 18047,
+      "food": 512,
+      "iron": 98,
+      "coal": 3,
+      "oil": 4,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 26
+    },
+    {
+      "id": 3,
+      "name": "鉄の背骨の谷",
+      "hexes": 1875,
+      "pop": 57150,
+      "food": 3156,
+      "iron": 157,
+      "coal": 1,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 6,
+      "lightOre": 0,
+      "hydro": 70
+    },
+    {
+      "id": 4,
+      "name": "天柱の麓",
+      "hexes": 1674,
+      "pop": 69882,
+      "food": 1588,
+      "iron": 14,
+      "coal": 8,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 19,
+      "lightOre": 0,
+      "hydro": 63
+    },
+    {
+      "id": 5,
+      "name": "メレス内海の島々",
+      "hexes": 500,
+      "pop": 39757,
+      "food": 1280,
+      "iron": 2,
+      "coal": 2,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 0,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 6,
+      "name": "ウルンガ中央高原",
+      "hexes": 3930,
+      "pop": 94473,
+      "food": 4619,
+      "iron": 85,
+      "coal": 2,
+      "oil": 23,
+      "rubber": 0,
+      "alu": 6,
+      "lightOre": 0,
+      "hydro": 20
+    },
+    {
+      "id": 7,
+      "name": "ウルンガ東岸",
+      "hexes": 1615,
+      "pop": 105920,
+      "food": 4553,
+      "iron": 1,
+      "coal": 2,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 147,
+      "lightOre": 0,
+      "hydro": 0
+    },
+    {
+      "id": 8,
+      "name": "ヴァスカ中原",
+      "hexes": 3372,
+      "pop": 119711,
+      "food": 5989,
+      "iron": 6,
+      "coal": 2,
+      "oil": 100,
+      "rubber": 0,
+      "alu": 15,
+      "lightOre": 0,
+      "hydro": 23
+    },
+    {
+      "id": 9,
+      "name": "灰の島",
+      "hexes": 977,
+      "pop": 39990,
+      "food": 1887,
+      "iron": 30,
+      "coal": 17,
+      "oil": 0,
+      "rubber": 0,
+      "alu": 2,
+      "lightOre": 0,
+      "hydro": 6
+    },
+    {
+      "id": 10,
+      "name": "東の外れ島",
+      "hexes": 2006,
+      "pop": 49297,
+      "food": 1946,
+      "iron": 2,
+      "coal": 4,
+      "oil": 5,
+      "rubber": 133,
+      "alu": 7,
+      "lightOre": 0,
+      "hydro": 14
+    }
+  ],
+  "unclaimedHexes": 149340,
+  "sites": {
+    "capital": 24,
+    "city": 0,
+    "town": 48
+  },
+  "lightOre": [
+    {
+      "q": 725,
+      "r": 57,
+      "size": 1,
+      "kind": "遠い凍土",
+      "owner": 10,
+      "colony": 0
+    },
+    {
+      "q": 365,
+      "r": 218,
+      "size": 3,
+      "kind": "大砂漠の奥",
+      "owner": 0,
+      "colony": 0
+    },
+    {
+      "q": 672,
+      "r": 166,
+      "size": 2,
+      "kind": "大砂漠の奥",
+      "owner": 0,
+      "colony": 0
+    },
+    {
+      "q": 828,
+      "r": 372,
+      "size": 2,
+      "kind": "乾いた平原の奥",
+      "owner": 24,
+      "colony": 0
+    },
+    {
+      "q": 701,
+      "r": 182,
+      "size": 2,
+      "kind": "天柱山脈の麓",
+      "owner": 0,
+      "colony": 0
+    },
+    {
+      "q": 60,
+      "r": 360,
+      "size": 1,
+      "kind": "白銀山脈の麓",
+      "owner": 19,
+      "colony": 0
+    },
+    {
+      "q": 598,
+      "r": 48,
+      "size": 1,
+      "kind": "鉄の背骨の北",
+      "owner": 10,
+      "colony": 0
+    },
+    {
+      "q": 494,
+      "r": 296,
+      "size": 1,
+      "kind": "タヴァ高原の南",
+      "owner": 3,
+      "colony": 1
+    },
+    {
+      "q": 205,
+      "r": 118,
+      "size": 2,
+      "kind": "国境の近く (ノルデンハルトとロヴェール)",
+      "owner": 1,
+      "colony": 0
+    },
+    {
+      "q": 453,
+      "r": 181,
+      "size": 2,
+      "kind": "海峡のそば (ザルド海峡)",
+      "owner": 12,
+      "colony": 0
+    },
+    {
+      "q": 522,
+      "r": 146,
+      "size": 3,
+      "kind": "国境の近く (ケシュ湖の南)",
+      "owner": 12,
+      "colony": 0
+    },
+    {
+      "q": 760,
+      "r": 258,
+      "size": 2,
+      "kind": "海峡のそば (アルカシ海峡)",
+      "owner": 23,
+      "colony": 0
+    },
+    {
+      "q": 335,
+      "r": 95,
+      "size": 1,
+      "kind": "国境の近く (ドラヴェツとソラヴィエ)",
+      "owner": 5,
+      "colony": 0
+    },
+    {
+      "q": 300,
+      "r": 300,
+      "size": 2,
+      "kind": "国境の近く (ンダラと植民地)",
+      "owner": 17,
+      "colony": 0
+    },
+    {
+      "q": 120,
+      "r": 258,
+      "size": 1,
+      "kind": "国境の近く (ベルナーヴェとマレンタ)",
+      "owner": 21,
+      "colony": 0
+    },
+    {
+      "q": 801,
+      "r": 102,
+      "size": 1,
+      "kind": "国境の近く (ヨーシャンとハルダの守備地)",
+      "owner": 13,
+      "colony": 0
+    },
+    {
+      "q": 930,
+      "r": 150,
+      "size": 1,
+      "kind": "島の奥 (ハルダ)",
+      "owner": 14,
+      "colony": 0
+    }
+  ],
+  "passes": [
+    {
+      "name": "グラウ西の峠",
+      "range": "グラウ山脈",
+      "q": 164,
+      "r": 147,
+      "opened": 26,
+      "kind": "range"
+    },
+    {
+      "name": "グラウ中西の峠",
+      "range": "グラウ山脈",
+      "q": 194,
+      "r": 140,
+      "opened": 20,
+      "kind": "range"
+    },
+    {
+      "name": "グラウ中の峠",
+      "range": "グラウ山脈",
+      "q": 225,
+      "r": 138,
+      "opened": 45,
+      "kind": "range"
+    },
+    {
+      "name": "グラウ中東の峠",
+      "range": "グラウ山脈",
+      "q": 255,
+      "r": 142,
+      "opened": 20,
+      "kind": "range"
+    },
+    {
+      "name": "グラウ東の峠",
+      "range": "グラウ山脈",
+      "q": 285,
+      "r": 148,
+      "opened": 16,
+      "kind": "range"
+    },
+    {
+      "name": "ヘルヴィク西の峠",
+      "range": "ヘルヴィク山地",
+      "q": 186,
+      "r": 50,
+      "opened": 7,
+      "kind": "range"
+    },
+    {
+      "name": "ヘルヴィク東の峠",
+      "range": "ヘルヴィク山地",
+      "q": 214,
+      "r": 60,
+      "opened": 4,
+      "kind": "range"
+    },
+    {
+      "name": "メリディア峠",
+      "range": "メリディアの背骨",
+      "q": 243,
+      "r": 173,
+      "opened": 1,
+      "kind": "range"
+    },
+    {
+      "name": "鉄の背骨北の峠",
+      "range": "鉄の背骨山脈",
+      "q": 600,
+      "r": 53,
+      "opened": 1,
+      "kind": "range"
+    },
+    {
+      "name": "鉄の背骨中の峠",
+      "range": "鉄の背骨山脈",
+      "q": 596,
+      "r": 88,
+      "opened": 11,
+      "kind": "range"
+    },
+    {
+      "name": "鉄の背骨南の峠",
+      "range": "鉄の背骨山脈",
+      "q": 608,
+      "r": 120,
+      "opened": 10,
+      "kind": "range"
+    },
+    {
+      "name": "天柱中西の峠",
+      "range": "天柱山脈",
+      "q": 671,
+      "r": 181,
+      "opened": 47,
+      "kind": "range"
+    },
+    {
+      "name": "天柱中の峠",
+      "range": "天柱山脈",
+      "q": 701,
+      "r": 174,
+      "opened": 61,
+      "kind": "range"
+    },
+    {
+      "name": "天柱中東の峠",
+      "range": "天柱山脈",
+      "q": 730,
+      "r": 168,
+      "opened": 2,
+      "kind": "range"
+    },
+    {
+      "name": "天柱東の峠",
+      "range": "天柱山脈",
+      "q": 758,
+      "r": 169,
+      "opened": 14,
+      "kind": "range"
+    },
+    {
+      "name": "ザルディス南縁中西の峠",
+      "range": "ザルディス南縁",
+      "q": 481,
+      "r": 197,
+      "opened": 6,
+      "kind": "range"
+    },
+    {
+      "name": "ハルダ北の峠",
+      "range": "ハルダの背骨",
+      "q": 928,
+      "r": 105,
+      "opened": 6,
+      "kind": "range"
+    },
+    {
+      "name": "タヴァ高原北の峠",
+      "range": "タヴァ高原の峰",
+      "q": 497,
+      "r": 253,
+      "opened": 14,
+      "kind": "range"
+    },
+    {
+      "name": "タヴァ高原南の峠",
+      "range": "タヴァ高原の峰",
+      "q": 501,
+      "r": 284,
+      "opened": 21,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第2の峠",
+      "range": "白銀山脈",
+      "q": 60,
+      "r": 258,
+      "opened": 6,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第3の峠",
+      "range": "白銀山脈",
+      "q": 56,
+      "r": 290,
+      "opened": 20,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第4の峠",
+      "range": "白銀山脈",
+      "q": 57,
+      "r": 323,
+      "opened": 21,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第5の峠",
+      "range": "白銀山脈",
+      "q": 61,
+      "r": 355,
+      "opened": 27,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第6の峠",
+      "range": "白銀山脈",
+      "q": 67,
+      "r": 387,
+      "opened": 19,
+      "kind": "range"
+    },
+    {
+      "name": "グラウの小峠",
+      "range": null,
+      "q": 205,
+      "r": 142,
+      "opened": 1,
+      "kind": "link",
+      "nations": [
+        8
+      ]
+    },
+    {
+      "name": "白銀の小峠",
+      "range": null,
+      "q": 56,
+      "r": 261,
+      "opened": 3,
+      "kind": "link",
+      "nations": [
+        22
+      ]
+    }
+  ],
+  "passHexes": 1076,
+  "highCheck": {
+    "pockets": 4,
+    "nationLinks": 2,
+    "borderLinks": 0
+  },
+  "smallNations": {
+    "rules": [
+      "領土: 首都から移動の重さの近い順に、もとの自国の陸 (植民地を除く) を 60 マス (首都から 8 マスまで。海・高山・大河の辺は越えない)。遊ぶ人の建国 (found.ts foundTerritory) と同じ",
+      "町 2: 首都から 3 マス以上、平地・川沿い・海沿いの点の高い所 (foundingPlan と同じ)。都市はない",
+      "はじめの建物: 軍需・民需・研究所・作業所・発電所 1 ずつ、鉱山など 3 まで、港 (海沿いの町) (foundStartBuildings と同じ)",
+      "残りの土地 (もとの国の土地・植民地) はどの国も持たない。開拓・自動の開拓で広げる"
+    ],
+    "nations": [
+      {
+        "id": 1,
+        "name": "ノルデンハルト帝国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 8,
+        "ok": true
+      },
+      {
+        "id": 2,
+        "name": "ロヴェール共和国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 5,
+        "ok": true
+      },
+      {
+        "id": 3,
+        "name": "ケルダン連合王国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 8,
+        "ok": true
+      },
+      {
+        "id": 4,
+        "name": "ヘルヴィク王国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 8,
+        "ok": true
+      },
+      {
+        "id": 5,
+        "name": "ドラヴェツ共和国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 5,
+        "ok": true
+      },
+      {
+        "id": 6,
+        "name": "ザレンツ自由市",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 5,
+        "ok": true
+      },
+      {
+        "id": 7,
+        "name": "ストラヴィア王国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 7,
+        "ok": true
+      },
+      {
+        "id": 8,
+        "name": "アルトリンゲン盟約州",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 7,
+        "ok": true
+      },
+      {
+        "id": 9,
+        "name": "メリディア統領国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": true,
+        "portTown": false,
+        "buildings": 7,
+        "ok": true
+      },
+      {
+        "id": 10,
+        "name": "ソラヴィエ評議会連邦",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 8,
+        "ok": true
+      },
+      {
+        "id": 11,
+        "name": "ケシュタン汗国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 4,
+        "ok": true
+      },
+      {
+        "id": 12,
+        "name": "ザルディス帝国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 8,
+        "ok": true
+      },
+      {
+        "id": 13,
+        "name": "ヨーシャン民国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 5,
+        "ok": true
+      },
+      {
+        "id": 14,
+        "name": "ハルダ皇国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 8,
+        "ok": true
+      },
+      {
+        "id": 15,
+        "name": "タヴァシ帝国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 7,
+        "ok": true
+      },
+      {
+        "id": 16,
+        "name": "ズィラ首長国連合",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 6,
+        "ok": true
+      },
+      {
+        "id": 17,
+        "name": "ンダラ連合王国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 5,
+        "ok": true
+      },
+      {
+        "id": 18,
+        "name": "ドルネスタ連邦",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 6,
+        "ok": true
+      },
+      {
+        "id": 19,
+        "name": "アルボラ合衆国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 5,
+        "ok": true
+      },
+      {
+        "id": 20,
+        "name": "マレンタ共和国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 5,
+        "ok": true
+      },
+      {
+        "id": 21,
+        "name": "ベルナーヴェ国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 6,
+        "ok": true
+      },
+      {
+        "id": 22,
+        "name": "カルミナ共和国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 7,
+        "ok": true
+      },
+      {
+        "id": 23,
+        "name": "アルカシ・スルタン国",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": false,
+        "portTown": false,
+        "buildings": 8,
+        "ok": true
+      },
+      {
+        "id": 24,
+        "name": "ノヴァリス自治領",
+        "hexes": 60,
+        "towns": 2,
+        "coastal": true,
+        "portTown": true,
+        "buildings": 8,
+        "ok": true
+      }
+    ]
+  },
+  "startBuildings": 156,
+  "portOk": 6375,
+  "goodHarbor": 2204,
+  "stage2": [
+    {
+      "name": "ノルデンハルト帝国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 38,
+        "iron": 0,
+        "coal": 99,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "lacks": [
+        "iron",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ロヴェール共和国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 0,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 44,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 20
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ケルダン連合王国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 0,
+        "powerHydro": 1,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 58,
+        "iron": 0,
+        "coal": 40,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "lacks": [
+        "iron",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ヘルヴィク王国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 0,
+        "powerHydro": 1,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 58,
+        "iron": 20,
+        "coal": 10,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "lacks": [
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ドラヴェツ共和国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 0,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 44,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 20
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ザレンツ自由市",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 0,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 44,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 20
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ストラヴィア王国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 2,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 40,
+        "iron": 20,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 14
+      },
+      "lacks": [
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "アルトリンゲン盟約州",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 2,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 40,
+        "iron": 20,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 14
+      },
+      "lacks": [
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "メリディア統領国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 2,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 40,
+        "iron": 10,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 20,
+        "production": 10,
+        "money": 14
+      },
+      "lacks": [
+        "coal",
+        "oil",
+        "rubber"
+      ]
+    },
+    {
+      "name": "ソラヴィエ評議会連邦",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 38,
+        "iron": 0,
+        "coal": 69,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "lacks": [
+        "iron",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ケシュタン汗国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 0,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 0,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 44,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 20
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ザルディス帝国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 38,
+        "iron": 0,
+        "coal": 4,
+        "oil": 40,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "lacks": [
+        "iron",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ヨーシャン民国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 0,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 44,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 20
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ハルダ皇国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 0,
+        "powerHydro": 1,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 58,
+        "iron": 0,
+        "coal": 60,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "lacks": [
+        "iron",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "タヴァシ帝国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 2,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 40,
+        "iron": 20,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 14
+      },
+      "lacks": [
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ズィラ首長国連合",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 2,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 0,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 40,
+        "iron": 0,
+        "coal": -6,
+        "oil": 40,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 14
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ンダラ連合王国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 0,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 44,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 20
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ドルネスタ連邦",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 1,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 42,
+        "iron": 10,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 17
+      },
+      "lacks": [
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "アルボラ合衆国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 0,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 44,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 20
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "マレンタ共和国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 0,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 44,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 20
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "ベルナーヴェ国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 0,
+        "workshop": 0
+      },
+      "daily": {
+        "power": 38,
+        "iron": 0,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 50,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "lacks": [
+        "iron",
+        "coal",
+        "oil",
+        "aluminium"
+      ]
+    },
+    {
+      "name": "カルミナ共和国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 2,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 40,
+        "iron": 10,
+        "coal": -6,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 10,
+        "production": 10,
+        "money": 14
+      },
+      "lacks": [
+        "coal",
+        "oil",
+        "rubber"
+      ]
+    },
+    {
+      "name": "アルカシ・スルタン国",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 3,
+        "port": 0,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 38,
+        "iron": 0,
+        "coal": -6,
+        "oil": 90,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 11
+      },
+      "lacks": [
+        "iron",
+        "coal"
+      ]
+    },
+    {
+      "name": "ノヴァリス自治領",
+      "b": {
+        "armsFactory": 1,
+        "civFactory": 1,
+        "shipyard": 0,
+        "powerThermal": 1,
+        "powerHydro": 0,
+        "extractor": 2,
+        "port": 1,
+        "airport": 0,
+        "trainingGround": 0,
+        "lab": 1,
+        "workshop": 1
+      },
+      "daily": {
+        "power": 40,
+        "iron": 10,
+        "coal": 4,
+        "oil": 0,
+        "rubber": 0,
+        "aluminium": 0,
+        "production": 10,
+        "money": 10
+      },
+      "lacks": [
+        "oil",
+        "rubber",
+        "aluminium"
+      ]
+    }
+  ]
+}

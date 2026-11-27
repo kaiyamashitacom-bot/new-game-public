@@ -1,0 +1,215 @@
+{
+  "_note": "峠 (世界づくり部)。kind: range = 山脈ごとに開けた峠 / link = 国の町・都市を首都とつなぐために足した峠。q, r は峠の真ん中のマス。峠のマスは map.bin.gz の flags bit7",
+  "passes": [
+    {
+      "name": "グラウ西の峠",
+      "range": "グラウ山脈",
+      "q": 164,
+      "r": 147,
+      "opened": 26,
+      "kind": "range"
+    },
+    {
+      "name": "グラウ中西の峠",
+      "range": "グラウ山脈",
+      "q": 194,
+      "r": 140,
+      "opened": 20,
+      "kind": "range"
+    },
+    {
+      "name": "グラウ中の峠",
+      "range": "グラウ山脈",
+      "q": 225,
+      "r": 138,
+      "opened": 45,
+      "kind": "range"
+    },
+    {
+      "name": "グラウ中東の峠",
+      "range": "グラウ山脈",
+      "q": 255,
+      "r": 142,
+      "opened": 20,
+      "kind": "range"
+    },
+    {
+      "name": "グラウ東の峠",
+      "range": "グラウ山脈",
+      "q": 285,
+      "r": 148,
+      "opened": 16,
+      "kind": "range"
+    },
+    {
+      "name": "ヘルヴィク西の峠",
+      "range": "ヘルヴィク山地",
+      "q": 186,
+      "r": 50,
+      "opened": 7,
+      "kind": "range"
+    },
+    {
+      "name": "ヘルヴィク東の峠",
+      "range": "ヘルヴィク山地",
+      "q": 214,
+      "r": 60,
+      "opened": 4,
+      "kind": "range"
+    },
+    {
+      "name": "メリディア峠",
+      "range": "メリディアの背骨",
+      "q": 243,
+      "r": 173,
+      "opened": 1,
+      "kind": "range"
+    },
+    {
+      "name": "鉄の背骨北の峠",
+      "range": "鉄の背骨山脈",
+      "q": 600,
+      "r": 53,
+      "opened": 1,
+      "kind": "range"
+    },
+    {
+      "name": "鉄の背骨中の峠",
+      "range": "鉄の背骨山脈",
+      "q": 596,
+      "r": 88,
+      "opened": 11,
+      "kind": "range"
+    },
+    {
+      "name": "鉄の背骨南の峠",
+      "range": "鉄の背骨山脈",
+      "q": 608,
+      "r": 120,
+      "opened": 10,
+      "kind": "range"
+    },
+    {
+      "name": "天柱中西の峠",
+      "range": "天柱山脈",
+      "q": 671,
+      "r": 181,
+      "opened": 47,
+      "kind": "range"
+    },
+    {
+      "name": "天柱中の峠",
+      "range": "天柱山脈",
+      "q": 701,
+      "r": 174,
+      "opened": 61,
+      "kind": "range"
+    },
+    {
+      "name": "天柱中東の峠",
+      "range": "天柱山脈",
+      "q": 730,
+      "r": 168,
+      "opened": 2,
+      "kind": "range"
+    },
+    {
+      "name": "天柱東の峠",
+      "range": "天柱山脈",
+      "q": 758,
+      "r": 169,
+      "opened": 14,
+      "kind": "range"
+    },
+    {
+      "name": "ザルディス南縁中西の峠",
+      "range": "ザルディス南縁",
+      "q": 481,
+      "r": 197,
+      "opened": 6,
+      "kind": "range"
+    },
+    {
+      "name": "ハルダ北の峠",
+      "range": "ハルダの背骨",
+      "q": 928,
+      "r": 105,
+      "opened": 6,
+      "kind": "range"
+    },
+    {
+      "name": "タヴァ高原北の峠",
+      "range": "タヴァ高原の峰",
+      "q": 497,
+      "r": 253,
+      "opened": 14,
+      "kind": "range"
+    },
+    {
+      "name": "タヴァ高原南の峠",
+      "range": "タヴァ高原の峰",
+      "q": 501,
+      "r": 284,
+      "opened": 21,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第2の峠",
+      "range": "白銀山脈",
+      "q": 60,
+      "r": 258,
+      "opened": 6,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第3の峠",
+      "range": "白銀山脈",
+      "q": 56,
+      "r": 290,
+      "opened": 20,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第4の峠",
+      "range": "白銀山脈",
+      "q": 57,
+      "r": 323,
+      "opened": 21,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第5の峠",
+      "range": "白銀山脈",
+      "q": 61,
+      "r": 355,
+      "opened": 27,
+      "kind": "range"
+    },
+    {
+      "name": "白銀第6の峠",
+      "range": "白銀山脈",
+      "q": 67,
+      "r": 387,
+      "opened": 19,
+      "kind": "range"
+    },
+    {
+      "name": "グラウの小峠",
+      "range": null,
+      "q": 205,
+      "r": 142,
+      "opened": 1,
+      "kind": "link",
+      "nations": [8]
+    },
+    {
+      "name": "白銀の小峠",
+      "range": null,
+      "q": 56,
+      "r": 261,
+      "opened": 3,
+      "kind": "link",
+      "nations": [22]
+    }
+  ]
+}

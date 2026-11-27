@@ -1,0 +1,32 @@
+{
+  "_src": "GAME_RULES 5 章「部隊の視界」・10 章「視界」・4 章「監視塔」、STAGE2 S2-30。半径はマスの数",
+  "units": {
+    "infantry": 2,
+    "mountain": 2,
+    "cavalry": 4,
+    "motorized": 2,
+    "mechanized": 2,
+    "lightTank": 2,
+    "mediumTank": 1,
+    "heavyTank": 1,
+    "artillery": 1,
+    "antiTank": 1,
+    "antiAir": 1,
+    "engineer": 2,
+    "airborne": 2,
+    "armoredCar": 5,
+    "assaultGun": 1,
+    "tankDestroyer": 1,
+    "spArtillery": 1
+  },
+  "unitDefault": 2,
+  "mountainUnitOnMountain": 1,
+  "sites": { "town": 2, "city": 3, "capital": 3 },
+  "building": 1,
+  "border": 1,
+  "watchtower": 6,
+  "watchtowerNearHighMountain": 1,
+  "terrain": { "hill": 1, "mountain": 2, "forest": -1, "jungle": -1 },
+  "max": 12,
+  "hidingTerrain": ["forest", "jungle", "mountain"]
+}

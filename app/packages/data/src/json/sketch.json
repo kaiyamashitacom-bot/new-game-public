@@ -1,0 +1,44 @@
+{
+  "_src": "world/WORLD.md 1 章 (文字の地図) を写した。世界づくり部の下書き PNG ができたら差し替える",
+  "cellCols": 10,
+  "cellRows": 20,
+  "legend": {
+    "storm": "#",
+    "ice": "*",
+    "sea": "~",
+    "wild": ".",
+    "candidates": "0123456789",
+    "colonies": {
+      "l": "L",
+      "k": "K",
+      "m": "M"
+    }
+  },
+  "rows": [
+    "#####******************************************************************************************#####",
+    "#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*******************************..................~~~~~~#####",
+    "#####~~~~~~~~~~~~HHHHHHHH~~~~~~~~~~~~~~~.............VVVVVVVVVVVVVVVVVVVVVVVVVVVV2222222222~~~~#####",
+    "#####KKKK~~~~~~~HHHHHHH~~~~~~~~~~~~~111111VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV2222222222~~~~#####",
+    "#####KKKK~~~LLLLLLLLNNNNNNNNZDDDDDDD111111VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVYYYYYYY~~WW~#####",
+    "#####KKKK~LLLLLLLLLLNNNNNNNNNDDDDDDD111111VVVVVVVVVVVVVVVV333333VVVVVVVVVVVYYYYYYYYYYYYYYY~WWWW#####",
+    "#####KKKK~LLLLLLLLLNNNNNNNNNSSSSSSSS111111~VVVVVVVVTTTTTTTTTTTTTTTTTT3333YYYYYYYYYYYYYYYYY~WWW~#####",
+    "#####~~~~~~LLLLLLLAANNNNNNNSSSSSSSSSS1111~RRRRRRRRRRRTTTTTTTTTTTTTT......444YYYYYYYYYYYYY~~~WW~#####",
+    "#####999~~~~~~LLL~~~~~MMMM~~~~~SSSSS~~~~~~~RRRRRRRRRRRRTTTTTTTT.........4444YYYYYYYYYYYY~~~WW~~#####",
+    "#####999~~~~~~~~~~~~~~~Mmmmm~~555~~~~~~~~~~~RRRRRRRRR~~~~~~~~~~~.......~~4444YYYYYYYYYY~~~~~~~~#####",
+    "#####~~~~GGGGGGGG~~~~~~mmmmmmmmmmmm......QQQQQQRRRRR~~~~~~~~~~~~~~~~~~~~~~~~~~YYYYYYY~~~~~~~~~~#####",
+    "#####~~GGGGGGGGGGGG~~~~mmmmmmmm..........QQQQQQQUUUU~~~~~~~~~~~~~~~~~~~~FFF~~lll~~~kkk~~~~~~~~~#####",
+    "#####~GGGGGGGGGGGG~~~~~~lllllllllllkkkkkk......UUUUUUU~~~~~~~~~~~~~~~~FFFFFF~~kkkk~~00000~~~~~~#####",
+    "#####CC....GGGEEEEEE~~~~~llllllllllkk6666666...UUUUUU~~~~~~~~~~~~~~~~~~~~FF~~~~~kkk~~~00000~~~~#####",
+    "#####CC888888EEEEEEE~~~~~~~llllXXXXXX6666666kkkkkkk~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~000~~~~#####",
+    "#####CC888888EEEEEE~~~~~~~~~~XXXXXXXXX666666kkkkkk7777~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#####",
+    "#####CC888BBBBBBBB~~~~~~~~~~~~~XXXXXXOOOOOOOOOO77777~~~~~~~~~~~~~~~~~~~~~~~~~~PPPPPPPPP~~~~~~~~#####",
+    "#####BBBBBBBBBBBBB~~~~~~~~~~~~~~~OOOOOOOOOOOOOOO777~~~~~~~~~~~~~~~~~~~~~~~~~PPPPPPPPPPPPPPP~~~~#####",
+    "#####~BBBBBBBBBBB~~~~~~~~~~~~~~~~~~OOOOOOOOOOOO~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~PPPPPPPPPPPPPPP~~~#####",
+    "#####~~BBBBBBBBB~~~~~~~~~~~~~~~~~~~~~~OOOOOOO~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~PPPPPPPPPPP~~~~~#####",
+    "#####~~~BBBBBB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.....~~~~~~~~#####",
+    "#####~~~~...~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#####",
+    "#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#####",
+    "#####~~~*********************************~~~~~~~~~~~~~~~~~~~*******************************~~~~#####",
+    "#####******************************************************************************************#####"
+  ]
+}

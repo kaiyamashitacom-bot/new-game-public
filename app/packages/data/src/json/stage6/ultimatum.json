@@ -1,0 +1,21 @@
+{
+  "_note": "S6-06 最後通牒 (design/STAGE6_DIPLO_MILITARY.md 6 章、設計部 2 代目のおすすめ)。重さは講和の重さと同じ数え方 (マス 1・都市 20・お金 1,000 = 1・帯 1 マス 0.5・軍の上限 30)",
+  "maxWeight": 120,
+  "allianceWeight": 20,
+  "leaveWeight": 20,
+  "maxHexes": 50,
+  "maxCities": 1,
+  "humanDays": 60,
+  "aiDays": [7, 30],
+  "cooldownDays": 180,
+  "relation": -20,
+  "tension": 1,
+  "acceptStab": -10,
+  "issuerStab": 5,
+  "truceDays": 360,
+  "acceptTension": -1,
+  "withdrawStab": -5,
+  "aiPowerMul": 50,
+  "aiGrudge": 3,
+  "aiCaution": 3
+}

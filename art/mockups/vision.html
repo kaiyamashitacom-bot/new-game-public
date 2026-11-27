@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高山と霧の案</title>
+<!-- 見た目部の見本。高山 (登れない山)・峠・霧・監視塔と見える範囲。地図は art/tools/render.mjs が本物の地図データ
+     (世界づくり部の高山と峠の入った版) から描いた PNG。見える範囲は GAME_RULES 10 章の決まりで計算した (部隊の置き場所は作り)。 -->
+<style>
+:root { --bg:#0e131a; --panel:#151c25; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; } h2 { font-size: 17px; margin: 36px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+p, li { color: var(--muted); } a { color: var(--text); }
+.pair { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+figcaption { font-size: 13px; margin: 0 0 6px; }
+.tag { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; } .tag.now { background:#263140; } .tag.new { background: var(--accent); color:#11151a; }
+.map { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0b0f14; }
+.map img { display:block; width:100%; height:auto; }
+.map svg.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.land { width: 852px; max-width: 100%; }
+ul.notes { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; } ul.notes b { color: var(--text); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>高山・峠・霧・監視塔の案</h1>
+<p>見た目部 (2026-11-11)。ユーザーの新しい決定 (登れない高山と峠・監視塔・部隊ごとの視界と霧) の見せ方。場所はグラウ山脈の「グラウ東の峠」。見る側はノルデンハルト帝国 (左)、相手はストラヴィア王国 (右) で、戦争中という作りの場面。</p>
+
+<h2>1. 高山と峠 (1 マス 9 px)</h2>
+<div class="pair">
+  <figure><figcaption><span class="tag now">いま</span> (いまの画面には高山の色がないので山と同じ色で描いた)</figcaption><div class="map" data-v="alpine" data-s="now"><img src="img/alpine_now.png" alt=""></div></figure>
+  <figure><figcaption><span class="tag new">案</span></figcaption><div class="map" data-v="alpine" data-s="new"><img src="img/alpine_new.png" alt=""></div></figure>
+</div>
+<ul class="notes">
+  <li><b>高山</b> = 山より明るい岩と雪の色 <code>#bdb8b0</code> + 画面で 6 px おきの斜めの筋 (占領地の斜線と逆向き) + ふちを暗い線で。高さの陰がいちばん強く出るので、引いても山脈の背骨として見える。</li>
+  <li><b>峠</b> (地図データの flags bit7) = 高山の間の通れる山のマス。名前のある峠 (15 か所) の真ん中に 1 マス 4 px から `map/pass.svg` (向かい合う 2 本の弧) を暗い丸の上に 16 px、名前も出す。峠のマス 1 つずつには印を出さない (多すぎる) (都市の名前と同じ字、少し暖かい色 <code>#e9d9b4</code>)。</li>
+  <li>高山にも国境の線は引く (持ち主はある)。高山には道路・建物・部隊を置かない。</li>
+</ul>
+
+<h2>2. 霧と監視塔 (1 マス 24 px)</h2>
+<div class="map" data-v="fog" data-s="new"><img src="img/fog_new.png" alt=""></div>
+<ul class="notes">
+  <li><b>霧</b>: 見えないマスは暗く (×0.62) して色を 3 割抜く。<b>真っ黒にしない</b> — 地形・国境・都市・町は見えたまま、敵の部隊だけが隠れる。</li>
+  <li><b>監視塔を選んだとき</b>: 見える範囲を明るい線 (<code>#e8ecf0</code> 80%、1.5 px) で囲む。<b>高山の向こうは見えない</b>ので、囲みは高山のところでえぐれる (sim の見えるマスをそのまま塗る)。塔の札に「視界 9」(基準 6 + 山 2 + 高山のとなり 1)。</li>
+  <li><b>部隊を選んだとき</b>も同じ囲み (薄め、60%)。部隊のパネルに「視界 ○」。</li>
+  <li><b>最後に見た敵</b>: 薄い札 (50%、ふちは点線) + 「3 日前」。新しく見えたら消える。</li>
+  <li><b>隠れる地形</b> (森・密林・山・都市) の敵は、監視塔か、となりのマスの部隊からだけ見える。</li>
+</ul>
+
+<h2>3. スマホ横向き (852×393、1 マス 20 px)</h2>
+<div class="map land" data-v="fog_land" data-s="new"><img src="img/fog_land_new.png" alt=""></div>
+<ul class="notes">
+  <li>霧の暗さは同じ。囲みの線は 1.5 px のまま (CSS px)。札は 40×28 のまま。</li>
+  <li>開発用のメニューに「霧を消す」(上の帯ではなく、左下のメニューの中)。</li>
+</ul>
+</main>
+<script src="img/overlay2.js"></script>
+<script src="../icons/icons.js"></script>
+<script>
+const O = window.OVERLAY2, I = window.ICONS;
+const NAT = {}; for (const n of O.nations) NAT[n.id] = n.new;
+const FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+const text = (x, y, s, { size = 12, weight = 600, fill = '#f2f4f6', anchor = 'middle', sw = 3 } = {}) =>
+  `<text x="${x}" y="${y}" font-family='${FONT}' font-size="${size}" font-weight="${weight}" fill="${fill}" stroke="#0b0f14" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" text-anchor="${anchor}" dominant-baseline="middle">${s}</text>`;
+const icon = (key, x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 32})" fill="${color}" color="${color}">${I[key] || ''}</g>`;
+const KIND = ['units/01_infantry', 'units/02_mountain', 'units/04_motorized', 'units/07_medium_tank', 'units/09_artillery', 'units/10_anti_tank', 'units/20_transport'];
+function counter(u, rel, ghost) {
+  const W = 40, H = 28, ring = rel === 'self' ? '#e2b85a' : '#e2603f';
+  let s = `<rect x="0" y="0" width="${W}" height="${H}" rx="4" fill="#0c1117"/><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="3" fill="${NAT[u.country]}" stroke="${ring}" stroke-width="2" ${ghost ? 'stroke-dasharray="3 2"' : ''}/>` + icon(KIND[u.kind], 10, 0.5, 20, '#f4f1ea');
+  if (u.rank > 0) s += icon(`rank/${['', 'rank_1_regular', 'rank_2_veteran', 'rank_3_elite'][u.rank]}`, 2.5, 2, 9, '#f4f1ea');
+  if (!ghost) {
+    const bar = (y, v, c) => `<rect x="4" y="${y}" width="32" height="2.2" rx="1.1" fill="#0c1117" opacity=".55"/><rect x="4" y="${y}" width="${32 * v}" height="2.2" rx="1.1" fill="${c}"/>`;
+    s += bar(20.8, u.str, '#f4f1ea') + bar(24, u.org, '#e9b44c');
+  }
+  if (u.count > 1) s += `<circle cx="${W}" cy="0" r="7" fill="#0c1117" stroke="#f4f1ea" stroke-width="1.2"/>` + text(W, 0.6, u.count, { size: 10, weight: 700, sw: 0 });
+  return ghost ? `<g opacity=".5">${s}</g>` + text(W / 2, H + 9, `${ghost} 日前`, { size: 10.5, weight: 600, fill: '#c3cad1' }) : s;
+}
+document.querySelectorAll('.map').forEach((el) => {
+  const v = O[el.dataset.v], hp = v.hexPx, W = v.view.W, H = v.view.H, isNew = el.dataset.s === 'new';
+  let s = '';
+  // 峠の印は名前のある峠の真ん中に 1 つ (峠のマスぜんぶには出さない)
+  if (isNew && hp >= 4 && v.passName) { const [x, y] = v.passName.xy, r = 11; s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#0c1117" opacity=".8"/>` + icon('map/pass', x - 8, y - 8, 16, '#e9d9b4'); }
+  if (isNew && hp >= 4 && v.passName) s += text(v.passName.xy[0], v.passName.xy[1] - Math.max(14, hp * 0.8), v.passName.name, { size: 12, fill: '#e9d9b4' });
+  if (hp >= 9) for (const c of v.cities) if (c.kind === 'city' || hp >= 20) s += text(c.xy[0], c.xy[1] + Math.max(12, hp * 0.4), c.name, { size: 11, weight: 500, fill: '#c3cad1' });
+  if (hp >= 14) {
+    if (v.tower) {
+      const [x, y] = v.tower.xy;
+      s += `<rect x="${x - 14}" y="${y - 14}" width="28" height="28" rx="7" fill="#141a22" stroke="${NAT[O.fog.self]}" stroke-width="1.8"/>` + icon('buildings/watchtower', x - 10, y - 10, 20, '#f4f1ea');
+      s += `<circle cx="${x}" cy="${y}" r="19" fill="none" stroke="#ffffff" stroke-width="2"/>`;
+      s += `<rect x="${x + 20}" y="${y - 30}" width="62" height="20" rx="5" fill="#0c1117e6"/>` + text(x + 51, y - 19.5, `視界 ${v.tower.r}`, { size: 11, weight: 700, sw: 0 });
+    }
+    for (const u of v.units) {
+      const rel = u.country === v.self ? 'self' : 'enemy';
+      if (rel === 'enemy' && !u.visible && !u.ghost) continue; // 霧の中の敵は描かない
+      s += `<g transform="translate(${Math.round(u.xy[0] - 20)} ${Math.round(u.xy[1] - 14)})">${counter(u, rel, u.ghost && !u.visible ? u.ghost : 0)}</g>`;
+    }
+  }
+  el.insertAdjacentHTML('beforeend', `<svg class="ov" viewBox="0 0 ${W} ${H}">${s}</svg>`);
+});
+</script>
+</body>
+</html>

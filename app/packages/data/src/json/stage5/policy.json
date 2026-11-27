@@ -1,0 +1,728 @@
+{
+ "_src": "STAGE5_NEW_RULES 1 章「国の歩み」(S5-01)。効き目は 1 からの差 (0.05 = +5%)、数そのもの (colonizePerDay・stability など) はそのまま。sim が 1000 倍で読む。葉は政変のあいだだけ選び直せる (ユーザー 11/16)",
+ "tierDays": [
+  20,
+  30,
+  45,
+  60
+ ],
+ "govFastMul": 0.75,
+ "farFromCapital": 30,
+ "borderWithin": 3,
+ "unitCost": {
+  "convoyCost": [
+   "convoy"
+  ],
+  "capitalShipCost": [
+   "battleship",
+   "carrier",
+   "heavyCruiser",
+   "lightCruiser"
+  ],
+  "lightShipCost": [
+   "destroyer",
+   "missileDestroyer",
+   "submarine",
+   "minesweeper"
+  ]
+ },
+ "govNames": {
+  "democracy": "民主制",
+  "constitutional": "立憲君主制",
+  "dictatorship": "独裁制",
+  "council": "評議会制",
+  "federal": "連邦制",
+  "mercantile": "商業共和制",
+  "military": "軍政"
+ },
+ "trunks": [
+  {
+   "key": "land",
+   "name": "土地",
+   "fastFor": [
+    "federal",
+    "military"
+   ]
+  },
+  {
+   "key": "industry",
+   "name": "工場",
+   "fastFor": [
+    "dictatorship",
+    "council"
+   ]
+  },
+  {
+   "key": "learning",
+   "name": "学び",
+   "fastFor": [
+    "democracy"
+   ]
+  },
+  {
+   "key": "sea",
+   "name": "海",
+   "fastFor": [
+    "mercantile"
+   ]
+  },
+  {
+   "key": "relations",
+   "name": "まじわり",
+   "fastFor": [
+    "constitutional"
+   ]
+  },
+  {
+   "key": "gov",
+   "name": "政治",
+   "fastFor": []
+  }
+ ],
+ "nodes": [
+  {
+   "key": "landSurvey",
+   "name": "境の測量",
+   "trunk": "land",
+   "tier": 1,
+   "req": [],
+   "desc": "開拓の 1 日の上限 +1 マス・開拓の費用 −10%",
+   "effect": {
+    "colonizePerDay": 1,
+    "colonizeCost": -0.1
+   }
+  },
+  {
+   "key": "frontierRoads",
+   "name": "辺境の道",
+   "trunk": "land",
+   "tier": 2,
+   "req": [
+    "landSurvey"
+   ],
+   "desc": "無主地に引く道路・鉄道の費用 −20%",
+   "effect": {
+    "frontierEdgeCost": -0.2
+   }
+  },
+  {
+   "key": "frontierGuard",
+   "name": "辺境の守備",
+   "trunk": "land",
+   "tier": 3,
+   "req": [
+    "frontierRoads"
+   ],
+   "desc": "首都から 30 マス以上離れた自国のマスで守り +10%・補給拠点の在庫の上限 +20%",
+   "effect": {
+    "farDefense": 0.1,
+    "depotCap": 0.2
+   }
+  },
+  {
+   "key": "wideRealm",
+   "name": "広い国",
+   "trunk": "land",
+   "tier": 4,
+   "req": [
+    "frontierGuard"
+   ],
+   "desc": "開拓の 1 日の上限 さらに +2 マス・税 +5%",
+   "effect": {
+    "colonizePerDay": 2,
+    "tax": 0.05
+   },
+   "fork": "A"
+  },
+  {
+   "key": "firmRealm",
+   "name": "固い国",
+   "trunk": "land",
+   "tier": 4,
+   "req": [
+    "frontierGuard"
+   ],
+   "desc": "国境から 3 マス以内の防御物の建設の進み ×1.5・安定度 +5",
+   "effect": {
+    "borderFortBuild": 0.5,
+    "stability": 5
+   },
+   "fork": "B"
+  },
+  {
+   "key": "workPlanning",
+   "name": "工場の段取り",
+   "trunk": "industry",
+   "tier": 1,
+   "req": [],
+   "desc": "建物の建設の速さ +5%",
+   "effect": {
+    "buildSpeed": 0.05
+   }
+  },
+  {
+   "key": "stockSharing",
+   "name": "資源の配分",
+   "trunk": "industry",
+   "tier": 2,
+   "req": [
+    "workPlanning"
+   ],
+   "desc": "倉庫の上限 +20%",
+   "effect": {
+    "storageCap": 0.2
+   }
+  },
+  {
+   "key": "mobilizePrep",
+   "name": "動員の準備",
+   "trunk": "industry",
+   "tier": 3,
+   "req": [
+    "stockSharing"
+   ],
+   "desc": "軍需工場 +5%・兵員の上限 +5%",
+   "effect": {
+    "arms": 0.05,
+    "manpower": 0.05
+   }
+  },
+  {
+   "key": "civicLife",
+   "name": "民の暮らし",
+   "trunk": "industry",
+   "tier": 4,
+   "req": [
+    "mobilizePrep"
+   ],
+   "desc": "民需工場 +15%・安定度 +5",
+   "effect": {
+    "civ": 0.15,
+    "stability": 5
+   },
+   "fork": "A"
+  },
+  {
+   "key": "warOutput",
+   "name": "戦時の生産",
+   "trunk": "industry",
+   "tier": 4,
+   "req": [
+    "mobilizePrep"
+   ],
+   "desc": "軍需工場 +10%・民需工場 −10%",
+   "effect": {
+    "arms": 0.1,
+    "civ": -0.1
+   },
+   "fork": "B",
+   "tensionMin": {
+    "govs": [
+     "democracy",
+     "mercantile"
+    ],
+    "value": 40
+   }
+  },
+  {
+   "key": "schools",
+   "name": "学校の整備",
+   "trunk": "learning",
+   "tier": 1,
+   "req": [],
+   "desc": "研究 +3%",
+   "effect": {
+    "research": 0.03
+   }
+  },
+  {
+   "key": "labLinks",
+   "name": "研究所の連携",
+   "trunk": "learning",
+   "tier": 2,
+   "req": [
+    "schools"
+   ],
+   "desc": "研究 +4%",
+   "effect": {
+    "research": 0.04
+   }
+  },
+  {
+   "key": "techExchange",
+   "name": "技術の交換",
+   "trunk": "learning",
+   "tier": 3,
+   "req": [
+    "labLinks"
+   ],
+   "desc": "図面の売り買いで入るお金 +20%・同盟国が済ませた研究の節は日数 −10%",
+   "effect": {
+    "blueprintIncome": 0.2,
+    "allyResearchDays": -0.1
+   }
+  },
+  {
+   "key": "basicStudy",
+   "name": "基礎の学び",
+   "trunk": "learning",
+   "tier": 4,
+   "req": [
+    "techExchange"
+   ],
+   "desc": "研究 +6%",
+   "effect": {
+    "research": 0.06
+   },
+   "fork": "A"
+  },
+  {
+   "key": "appliedStudy",
+   "name": "実用の学び",
+   "trunk": "learning",
+   "tier": 4,
+   "req": [
+    "techExchange"
+   ],
+   "desc": "改装の費用 −25%・自分の設計の型を変える日数 −25%",
+   "effect": {
+    "refitCost": -0.25,
+    "designDays": -0.25
+   },
+   "fork": "B"
+  },
+  {
+   "key": "harborWorks",
+   "name": "港の整備",
+   "trunk": "sea",
+   "tier": 1,
+   "req": [],
+   "desc": "港の補給の量 +20%",
+   "effect": {
+    "portSupply": 0.2
+   }
+  },
+  {
+   "key": "convoyGuard",
+   "name": "船団の護り",
+   "trunk": "sea",
+   "tier": 2,
+   "req": [
+    "harborWorks"
+   ],
+   "desc": "輸送船団の生産 −20%・海の道が潜水艦で細くなる分を 1 隻ぶん打ち消す",
+   "effect": {
+    "convoyCost": -0.2,
+    "laneSubCancel": 1
+   }
+  },
+  {
+   "key": "yardPlanning",
+   "name": "造船の段取り",
+   "trunk": "sea",
+   "tier": 3,
+   "req": [
+    "convoyGuard"
+   ],
+   "desc": "造船所 +10%",
+   "effect": {
+    "shipyard": 0.1
+   }
+  },
+  {
+   "key": "oceanNavy",
+   "name": "外洋の海軍",
+   "trunk": "sea",
+   "tier": 4,
+   "req": [
+    "yardPlanning"
+   ],
+   "desc": "戦艦・空母・巡洋艦の生産 −10%・艦の航続 +20%",
+   "effect": {
+    "capitalShipCost": -0.1,
+    "shipRange": 0.2
+   },
+   "fork": "A"
+  },
+  {
+   "key": "coastNavy",
+   "name": "沿岸の海軍",
+   "trunk": "sea",
+   "tier": 4,
+   "req": [
+    "yardPlanning"
+   ],
+   "desc": "駆逐艦・潜水艦・掃海艇の生産 −15%・沿岸砲台の対艦 +10%",
+   "effect": {
+    "lightShipCost": -0.15,
+    "coastal": 0.1
+   },
+   "fork": "B"
+  },
+  {
+   "key": "envoys",
+   "name": "使節の派遣",
+   "trunk": "relations",
+   "tier": 1,
+   "req": [],
+   "desc": "済んだ日に全部の国と関係 +5 (1 回)・平和な国との関係が毎日 +0.02",
+   "effect": {
+    "relPeaceDaily": 0.02
+   },
+   "once": {
+    "relationAll": 5
+   }
+  },
+  {
+   "key": "pactFirst",
+   "name": "協約の重視",
+   "trunk": "relations",
+   "tier": 2,
+   "req": [
+    "envoys"
+   ],
+   "desc": "協約会議の票の重さ +10%",
+   "effect": {
+    "councilVote": 0.1
+   }
+  },
+  {
+   "key": "aidDesk",
+   "name": "援助の窓口",
+   "trunk": "relations",
+   "tier": 3,
+   "req": [
+    "pactFirst"
+   ],
+   "desc": "物資の援助の運ぶ費用 −50%・義勇軍の上限 +2",
+   "effect": {
+    "aidFee": -0.5,
+    "volunteerCap": 2
+   }
+  },
+  {
+   "key": "neutralOath",
+   "name": "中立の誓い",
+   "trunk": "relations",
+   "tier": 4,
+   "req": [
+    "aidDesk"
+   ],
+   "desc": "コンピューターの国に宣戦の相手に選ばれにくい (点 −20)・安定度 +10。自分から宣戦すると効き目が消え、安定度 −20",
+   "effect": {
+    "aiWarTarget": -20,
+    "stability": 10
+   },
+   "fork": "A",
+   "govNot": [
+    "dictatorship",
+    "military"
+   ],
+   "oath": {
+    "stability": -20
+   }
+  },
+  {
+   "key": "blocLeader",
+   "name": "陣営の盟主",
+   "trunk": "relations",
+   "tier": 4,
+   "req": [
+    "aidDesk"
+   ],
+   "desc": "同盟の関係の上限 80 → 90・同盟国への物資の援助の 1 日の上限 ×2",
+   "effect": {
+    "allianceRelCap": 10,
+    "aidAllyCap": 1
+   },
+   "fork": "B"
+  },
+  {
+   "key": "electionPledge",
+   "name": "選挙の約束",
+   "trunk": "gov",
+   "tier": 2,
+   "req": [],
+   "desc": "厭戦のたまり ×0.75",
+   "effect": {
+    "weariness": -0.25
+   },
+   "govOnly": "democracy"
+  },
+  {
+   "key": "openDebate",
+   "name": "開かれた議論",
+   "trunk": "gov",
+   "tier": 3,
+   "req": [
+    "electionPledge"
+   ],
+   "desc": "研究 +5%",
+   "effect": {
+    "research": 0.05
+   },
+   "govOnly": "democracy"
+  },
+  {
+   "key": "citizenGuard",
+   "name": "市民の守り",
+   "trunk": "gov",
+   "tier": 4,
+   "req": [
+    "openDebate"
+   ],
+   "desc": "相手が先に宣戦した戦争のあいだ 兵員の上限 +10%・守り +5%",
+   "effect": {
+    "defWarManpower": 0.1,
+    "defWarDefense": 0.05
+   },
+   "govOnly": "democracy"
+  },
+  {
+   "key": "royalRites",
+   "name": "王家の儀礼",
+   "trunk": "gov",
+   "tier": 2,
+   "req": [],
+   "desc": "安定度 +5",
+   "effect": {
+    "stability": 5
+   },
+   "govOnly": "constitutional"
+  },
+  {
+   "key": "guardTradition",
+   "name": "近衛の伝統",
+   "trunk": "gov",
+   "tier": 3,
+   "req": [
+    "royalRites"
+   ],
+   "desc": "結束の上限 +5",
+   "effect": {
+    "orgCap": 5
+   },
+   "govOnly": "constitutional"
+  },
+  {
+   "key": "royalDiplomacy",
+   "name": "王の外交",
+   "trunk": "gov",
+   "tier": 4,
+   "req": [
+    "guardTradition"
+   ],
+   "desc": "コンピューターの国が自分の提案に答える点 +5",
+   "effect": {
+    "aiProposal": 5
+   },
+   "govOnly": "constitutional"
+  },
+  {
+   "key": "leaderCall",
+   "name": "指導者の号令",
+   "trunk": "gov",
+   "tier": 2,
+   "req": [],
+   "desc": "建設の速さ +5%",
+   "effect": {
+    "buildSpeed": 0.05
+   },
+   "govOnly": "dictatorship"
+  },
+  {
+   "key": "publicityBureau",
+   "name": "宣伝の局",
+   "trunk": "gov",
+   "tier": 3,
+   "req": [
+    "leaderCall"
+   ],
+   "desc": "安定度の 1 日の下がり ×0.75",
+   "effect": {
+    "stabilityLoss": -0.25
+   },
+   "govOnly": "dictatorship"
+  },
+  {
+   "key": "fullMobilize",
+   "name": "総動員",
+   "trunk": "gov",
+   "tier": 4,
+   "req": [
+    "publicityBureau"
+   ],
+   "desc": "兵員の上限 +15%・お金 −5%",
+   "effect": {
+    "manpower": 0.15,
+    "money": -0.05
+   },
+   "govOnly": "dictatorship"
+  },
+  {
+   "key": "planTable",
+   "name": "計画の表",
+   "trunk": "gov",
+   "tier": 2,
+   "req": [],
+   "desc": "軍需工場 +5%",
+   "effect": {
+    "arms": 0.05
+   },
+   "govOnly": "council"
+  },
+  {
+   "key": "councilWorks",
+   "name": "評議の工場",
+   "trunk": "gov",
+   "tier": 3,
+   "req": [
+    "planTable"
+   ],
+   "desc": "建設の費用 −5%",
+   "effect": {
+    "buildCost": -0.05
+   },
+   "govOnly": "council"
+  },
+  {
+   "key": "peopleStores",
+   "name": "人民の備蓄",
+   "trunk": "gov",
+   "tier": 4,
+   "req": [
+    "councilWorks"
+   ],
+   "desc": "倉庫の上限 +25%・食料不足の安定度の下がり ×0.5",
+   "effect": {
+    "storageCap": 0.25,
+    "foodShortageStab": -0.5
+   },
+   "govOnly": "council"
+  },
+  {
+   "key": "stateAutonomy",
+   "name": "州の自治",
+   "trunk": "gov",
+   "tier": 2,
+   "req": [],
+   "desc": "占領した都市の安定度の下がり ×0.5",
+   "effect": {
+    "occupiedStab": -0.5
+   },
+   "govOnly": "federal"
+  },
+  {
+   "key": "stateRoads",
+   "name": "州の道",
+   "trunk": "gov",
+   "tier": 3,
+   "req": [
+    "stateAutonomy"
+   ],
+   "desc": "道路・鉄道の費用 −15%",
+   "effect": {
+    "edgeCost": -0.15
+   },
+   "govOnly": "federal"
+  },
+  {
+   "key": "federalAssembly",
+   "name": "連邦の議会",
+   "trunk": "gov",
+   "tier": 4,
+   "req": [
+    "stateRoads"
+   ],
+   "desc": "研究 +5%・お金 +5%",
+   "effect": {
+    "research": 0.05,
+    "money": 0.05
+   },
+   "govOnly": "federal"
+  },
+  {
+   "key": "merchantGuild",
+   "name": "商人の組合",
+   "trunk": "gov",
+   "tier": 2,
+   "req": [],
+   "desc": "資源を売る値段 +15%",
+   "effect": {
+    "sellPrice": 0.15
+   },
+   "govOnly": "mercantile"
+  },
+  {
+   "key": "freePorts",
+   "name": "港の自由",
+   "trunk": "gov",
+   "tier": 3,
+   "req": [
+    "merchantGuild"
+   ],
+   "desc": "港の維持 0・資源の取り決めの関係の伸び ×1.5",
+   "effect": {
+    "portUpkeep": -1,
+    "tradeRel": 0.5
+   },
+   "govOnly": "mercantile"
+  },
+  {
+   "key": "grandCompany",
+   "name": "大商会",
+   "trunk": "gov",
+   "tier": 4,
+   "req": [
+    "freePorts"
+   ],
+   "desc": "株の配当 +20%・お金 +5%",
+   "effect": {
+    "dividend": 0.2,
+    "money": 0.05
+   },
+   "govOnly": "mercantile"
+  },
+  {
+   "key": "martialOrder",
+   "name": "戒めの令",
+   "trunk": "gov",
+   "tier": 2,
+   "req": [],
+   "desc": "安定度 +5",
+   "effect": {
+    "stability": 5
+   },
+   "govOnly": "military"
+  },
+  {
+   "key": "officerSchool",
+   "name": "士官の学校",
+   "trunk": "gov",
+   "tier": 3,
+   "req": [
+    "martialOrder"
+   ],
+   "desc": "新しく作る部隊の経験 +10",
+   "effect": {
+    "newUnitExp": 10
+   },
+   "govOnly": "military"
+  },
+  {
+   "key": "armyArsenal",
+   "name": "軍の工廠",
+   "trunk": "gov",
+   "tier": 4,
+   "req": [
+    "officerSchool"
+   ],
+   "desc": "軍需工場 +10%・お金 −5%",
+   "effect": {
+    "arms": 0.1,
+    "money": -0.05
+   },
+   "govOnly": "military"
+  }
+ ]
+}

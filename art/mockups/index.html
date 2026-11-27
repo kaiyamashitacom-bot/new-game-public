@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地図の見た目 いま と 案</title>
+<!-- 見た目部の見本。地図の絵は art/tools/render.mjs が本物の地図データから描いた PNG。字と札はこのページが重ねる。
+     外の素材は使っていない (字は端末の字: iPhone はヒラギノ角ゴシック、Mac も同じ、Windows は游ゴシック / メイリオ)。 -->
+<style>
+:root { --bg:#0e131a; --panel:#151c25; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; --now:#8d99a6; --new:#d9b25a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; letter-spacing: .02em; }
+h2 { font-size: 17px; margin: 40px 0 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+p, li { color: var(--muted); }
+p.lead { margin: 2px 0 12px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin: 10px 0 0; }
+nav a { color: var(--text); text-decoration:none; border:1px solid var(--line); background:var(--panel); padding:4px 12px; border-radius:999px; font-size:13px; }
+.pair { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items:start; }
+.pair.phone { grid-template-columns: repeat(2, minmax(0, 390px)); justify-content: start; }
+@media (max-width: 900px) { .pair { grid-template-columns: 1fr; } .pair.phone { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+figure { margin: 0; }
+figcaption { font-size: 13px; margin: 0 0 6px; display:flex; gap:8px; align-items:center; }
+.tag { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+.tag.now { background:#263140; color: var(--text); }
+.tag.new { background: var(--accent); color: #11151a; }
+.map { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0b0f14; }
+.map img { display:block; width:100%; height:auto; }
+.map svg.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+ul.notes { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+ul.notes li { margin: 2px 0; }
+ul.notes b { color: var(--text); font-weight: 600; }
+.cards { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border:1px solid var(--line); border-radius: 10px; padding: 12px; }
+.card h3 { font-size: 14px; margin: 0 0 8px; }
+.sw { display:flex; flex-wrap:wrap; gap:4px; }
+.sw span { width: 26px; height: 26px; border-radius: 6px; box-shadow: inset 0 0 0 1px #0004; }
+.terr { display:grid; grid-template-columns: 90px 1fr 1fr; gap: 4px 8px; align-items:center; font-size: 13px; }
+.terr span.c { height: 22px; border-radius: 5px; }
+.counters { display:flex; flex-wrap:wrap; gap: 18px; align-items:flex-end; }
+.counters figure { text-align:center; }
+.counters figcaption { justify-content:center; color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.note { font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>地図の見た目: いま と 案</h1>
+<p class="lead">見た目部 (2026-11-11)。左が <b>いま</b> (いまのシェーダーと同じ式で描き直したもの)、右が <b>案</b>。どちらも本物の地図データ (世界づくり部の map.bin) から同じ枠で描いた。地図の上の字と札はこのページが重ねている。寄った絵は「ズィラ首長国連合とタヴァシ帝国が戦争中で、左側を占領した」という作りの場面。</p>
+<nav><a href="#world">引いた (世界)</a><a href="#region">中くらい (地方)</a><a href="#close">寄った (マス)</a><a href="#phone">スマホ</a><a href="#counter">部隊の札</a><a href="#colors">色</a><a href="../icons/index.html">アイコン一覧</a></nav>
+
+<h2 id="world">1. いちばん引いた — 世界全体</h2>
+<div class="pair">
+  <figure><figcaption><span class="tag now">いま</span></figcaption><div class="map" data-view="world" data-style="now"><img src="img/world_now.png" alt=""></div></figure>
+  <figure><figcaption><span class="tag new">案</span></figcaption><div class="map" data-view="world" data-style="new"><img src="img/world_new.png" alt=""></div></figure>
+</div>
+<ul class="notes">
+  <li><b>国の色を平らに塗る</b>: いまは地形の色と半分ずつ混ぜるので、国の中に地形のまだら模様が出て、国のまとまりが読みにくい。案は国の色 1 色に、高さの陰 (山脈の凹凸) だけを残す。</li>
+  <li><b>高さの陰</b>: 地図データにある高さ (0〜250) から、左上から光が当たった陰を前もって 16 段で作る。山脈が見えて「本物の地図」らしくなる。計算は読み込みのときに 1 回だけ (毎フレームの重さは増えない)。</li>
+  <li><b>無主地は色を抜く</b>: 建国できる空いた土地が灰色がかって、国のある所と分かれる。</li>
+  <li><b>国名は首都の星と重ねない</b>: 引いたときは国名だけ。首都の名前は中くらいから。字の間を少し空け、大きさの幅をせまく (11〜22 px)。</li>
+  <li><b>極地の氷をおさえる</b>: いまは上下の氷がいちばん明るく、目がそこへ行く。案は灰色に落とす。</li>
+</ul>
+
+<h2 id="region">2. 中くらい — 地方 (1 マス 6 px)</h2>
+<div class="pair">
+  <figure><figcaption><span class="tag now">いま</span></figcaption><div class="map" data-view="region" data-style="now"><img src="img/region_now.png" alt=""></div></figure>
+  <figure><figcaption><span class="tag new">案</span></figcaption><div class="map" data-view="region" data-style="new"><img src="img/region_new.png" alt=""></div></figure>
+</div>
+<ul class="notes">
+  <li><b>海の深さの帯</b>: 岸から 1〜4 マスを少しずつ暗くする。岸の形がはっきりし、海が平らな 1 色でなくなる (これも前もって計算)。</li>
+  <li><b>国境は細い暗い線 + 内側に国の色の帯</b>: 色が似た国どうしでも境が分かる。<b>前線 (戦争中の国どうしの境)</b> だけを赤みの線にする。いまは国境ぜんぶが太い暗い線 (支配が違う所はすべて「前線」の太さ) で、戦争と平和の区別がない。</li>
+  <li><b>区画ごとの部隊の数の札</b>: いまは国の色の丸い札が多く、地図がにぎやかすぎる。案は暗い札に国の色の点 + 数で、小さく。</li>
+  <li><b>川</b>: 小さな川は寄ってから。大きな川だけ先に出す。</li>
+</ul>
+
+<h2 id="close">3. 寄った — マスと部隊 (1 マス 40 px)</h2>
+<div class="pair">
+  <figure><figcaption><span class="tag now">いま</span></figcaption><div class="map" data-view="close" data-style="now"><img src="img/close_now.png" alt=""></div></figure>
+  <figure><figcaption><span class="tag new">案</span></figcaption><div class="map" data-view="close" data-style="new"><img src="img/close_new.png" alt=""></div></figure>
+</div>
+<ul class="notes">
+  <li><b>寄るほど地形を見せる</b>: 国の色の混ぜ具合を、引いたとき 50% → 寄ったとき 20% に。森・丘・山・湿地・砂漠に、同じ色の濃淡だけの小さな記号 (1 マス 22 px から)。平地と森の区別がつく。</li>
+  <li><b>部隊の札を大きく</b>: 30×20 → 40×28 px。形は白、札は国の色。<b>自国は金のふち、戦争中の敵は赤のふち</b>。兵力 (白) と結束 (琥珀) の 2 本は札の中の下に。段の印 (∧ の数) は左上、重なりの数は右上の丸。</li>
+  <li><b>輸送船の形</b>: いまは輸送船が歩兵の × で描かれている (6 種しか形がない)。案は船の形。</li>
+  <li><b>戦場の印</b>: 攻める国の色の輪 + 交わった刃。札にかぶらないよう、マスの右上に。</li>
+  <li><b>占領地</b>: 支配している国の色の斜線を細く。前線は赤みの線。</li>
+</ul>
+
+<h2 id="phone">4. スマホ (幅 390 px、1 マス 34 px)</h2>
+<div class="pair phone">
+  <figure><figcaption><span class="tag now">いま</span></figcaption><div class="map" data-view="phone" data-style="now"><img src="img/phone_now.png" alt=""></div></figure>
+  <figure><figcaption><span class="tag new">案</span></figcaption><div class="map" data-view="phone" data-style="new"><img src="img/phone_new.png" alt=""></div></figure>
+</div>
+<ul class="notes">
+  <li>札は 40×28 px のまま (指で押す所は札のまわり 22 px の円。いまと同じ)。字は 11 px より小さくしない。</li>
+  <li>スマホのいちばん引いた絵は、地図が横長の細い帯になり国名と星が重なる (art/shots/now_8_phone_world.jpg)。案: いちばん引いたときは国名だけ、首都の名前は出さない。</li>
+</ul>
+
+<h2 id="counter">5. 部隊の札 (3 倍に拡大)</h2>
+<div class="pair">
+  <div class="card"><h3><span class="tag now">いま</span></h3><div class="counters" id="cnt-now"></div></div>
+  <div class="card"><h3><span class="tag new">案</span></h3><div class="counters" id="cnt-new"></div></div>
+</div>
+<p class="note">案の札の形の決まりは art/STYLE.md 5 章、作り方は art/icons/counter.svg。段階 2 の海と空の部隊も同じ札 (art/icons/index.html)。</p>
+
+<h2 id="colors">6. 色</h2>
+<div class="cards">
+  <div class="card"><h3>国の 32 色 — いま</h3><div class="sw" id="pal-now"></div><p class="note">いちばん近い 2 色の差 22 (ゲームの「似すぎ」の線は 48)。暗い色と明るい色が混ざり、暗い色は国境の線と見分けにくい。</p></div>
+  <div class="card"><h3>国の 32 色 — 案</h3><div class="sw" id="pal-new"></div><p class="note">どの 2 色も差 59 以上。明るさを中くらいにそろえ、白い字・暗い線・暗い背景のどれとも見分けられる。</p></div>
+  <div class="card"><h3>味方と敵</h3><div class="sw" id="rel"></div><p class="note">自国 金 / 同盟 青 (段階 4) / 戦争中の敵・前線 赤 / 選んだ物 白</p></div>
+  <div class="card"><h3>地形 — いま と 案</h3><div class="terr" id="terr"></div></div>
+</div>
+</main>
+
+<script src="img/overlay.js"></script>
+<script src="../icons/icons.js"></script>
+<script>
+const O = window.OVERLAY, I = window.ICONS;
+const NS = 'http://www.w3.org/2000/svg';
+const NAT_NOW = {}, NAT_NEW = {};
+for (const n of O.nations) { NAT_NOW[n.id] = n.now; NAT_NEW[n.id] = n.new; }
+const FONT = 'system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const text = (x, y, s, { size = 12, weight = 600, fill = '#f2f4f6', stroke = '#0b0f14', sw = 3, ls = 0, anchor = 'middle', opacity = 1, base = 'middle' } = {}) =>
+  `<text x="${x}" y="${y}" font-family='${FONT}' font-size="${size}" font-weight="${weight}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" letter-spacing="${ls}" text-anchor="${anchor}" dominant-baseline="${base}" opacity="${opacity}">${esc(s)}</text>`;
+const starPath = (cx, cy, ro, ri) => {
+  let s = '';
+  for (let i = 0; i < 10; i++) {
+    const a = (Math.PI / 5) * i - Math.PI / 2, r = i % 2 ? ri : ro;
+    s += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+  }
+  return s + 'Z';
+};
+const icon = (key, x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 32})" fill="${color}" color="${color}">${I[key]}</g>`;
+const textW = (s, size, ls) => [...s].length * (size + ls) * 0.98;
+
+// ---------- いまの札 (UnitLayer.ts と同じ形) ----------
+const NOW_GLYPH = [
+  (c) => `<path d="M2 2L18 12M18 2L2 12" stroke="${c}" stroke-width="1.6" fill="none"/>`,
+  (c) => `<path d="M2 12L10 2L18 12" stroke="${c}" stroke-width="1.6" fill="none"/>`,
+  (c) => `<path d="M4 1L16 9M16 1L4 9" stroke="${c}" stroke-width="1.6" fill="none"/><circle cx="6" cy="12" r="1.6" fill="${c}"/><circle cx="14" cy="12" r="1.6" fill="${c}"/>`,
+  (c) => `<rect x="2" y="3" width="16" height="8" rx="4" stroke="${c}" stroke-width="1.6" fill="none"/>`,
+  (c) => `<circle cx="10" cy="7" r="3.2" fill="${c}"/>`,
+  (c) => `<path d="M3 2L10 12L17 2" stroke="${c}" stroke-width="1.6" fill="none"/>`,
+];
+function counterNow(u, color, { sel = false } = {}) {
+  const W = 30, H = 20, B = 3;
+  const k = u.kind === 6 ? 0 : u.kind; // いまは輸送船の形がなく、歩兵の × になる
+  let s = '';
+  if (sel) s += `<rect x="-3" y="-3" width="${W + 6}" height="${H + B * 2 + 8}" fill="#ffd75a"/>`;
+  s += `<rect x="0.75" y="0.75" width="${W - 1.5}" height="${H - 1.5}" rx="3" fill="${color}" stroke="#101418" stroke-width="1.5"/>`;
+  s += `<g transform="translate(5 3) scale(1 1)">${NOW_GLYPH[k]('#101418')}</g>`;
+  s += `<rect x="0" y="${H + 1}" width="${Math.max(1, W * u.str)}" height="${B}" fill="#7ad17a"/>`;
+  s += `<rect x="0" y="${H + 2 + B}" width="${Math.max(1, W * u.org)}" height="${B}" fill="#6fb4ff"/>`;
+  if (u.count > 1) s += text(W - 2, -1, String(u.count), { size: 11, weight: 700, fill: '#fff', stroke: '#000', sw: 3, anchor: 'start' });
+  return s;
+}
+// ---------- 案の札 (STYLE.md 5 章) ----------
+const NEW_KIND = ['units/01_infantry', 'units/02_mountain', 'units/04_motorized', 'units/07_medium_tank', 'units/09_artillery', 'units/10_anti_tank', 'units/20_transport'];
+function counterNew(u, color, rel, { sel = false } = {}) {
+  const W = 40, H = 28;
+  const ring = rel === 'self' ? '#e2b85a' : rel === 'enemy' ? '#e2603f' : '#0c1117';
+  const rw = rel === 'neutral' ? 1.5 : 2;
+  let s = '';
+  if (sel) s += `<rect x="-4" y="-4" width="${W + 8}" height="${H + 8}" rx="7" fill="none" stroke="#ffffff" stroke-width="2"/>`;
+  s += `<rect x="0" y="0" width="${W}" height="${H}" rx="4" fill="#0c1117"/>`;
+  s += `<rect x="${rw / 2}" y="${rw / 2}" width="${W - rw}" height="${H - rw}" rx="${4 - rw / 2}" fill="${color}" stroke="${ring}" stroke-width="${rw}"/>`;
+  s += icon(NEW_KIND[u.kind], 10, 0.5, 20, '#f4f1ea');
+  if (u.rank > 0) s += icon(`rank/${['', 'rank_1_regular', 'rank_2_veteran', 'rank_3_elite'][u.rank]}`, 2.5, 2, 9, '#f4f1ea');
+  const bar = (y, v, c) => `<rect x="4" y="${y}" width="32" height="2.2" rx="1.1" fill="#0c1117" opacity=".55"/><rect x="4" y="${y}" width="${Math.max(1.5, 32 * v)}" height="2.2" rx="1.1" fill="${v < 0.3 ? '#e2603f' : c}"/>`;
+  s += bar(20.8, u.str, '#f4f1ea') + bar(24, u.org, '#e9b44c');
+  if (u.count > 1) s += `<circle cx="${W}" cy="0" r="7" fill="#0c1117" stroke="#f4f1ea" stroke-width="1.2"/>` + text(W, 0.6, String(u.count), { size: 9.5, weight: 700, fill: '#f4f1ea', stroke: 'none', sw: 0 });
+  return s;
+}
+
+// ---------- 重ねる物 ----------
+function build(el) {
+  const name = el.dataset.view, style = el.dataset.style, v = O[name], hp = v.hexPx, W = v.view.W, H = v.view.H;
+  let s = '';
+  const placed = [];
+  const free = (b) => !placed.some((p) => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
+  if (style === 'now') {
+    // LabelLayer.ts と同じ決まり
+    const nameAlpha = hp < 6 ? 1 : hp < 14 ? 1 - (hp - 6) / 8 : 0;
+    if (nameAlpha > 0)
+      for (const c of [...v.countries].sort((a, b) => b.size - a.size)) {
+        const fs = Math.max(10, Math.min(26, Math.sqrt(c.size) * hp * 0.09));
+        const w = textW(c.name, fs, 2) / 2 + 4, h = fs * 0.7;
+        const b = [c.xy[0] - w, c.xy[1] - h, c.xy[0] + w, c.xy[1] + h];
+        if (!free(b)) continue;
+        placed.push(b);
+        s += text(c.xy[0], c.xy[1], c.name, { size: fs, weight: 700, ls: 2, sw: 4, opacity: nameAlpha * 0.9 });
+      }
+    for (const c of v.caps) {
+      if (hp < 7) s += `<path d="${starPath(c.xy[0], c.xy[1], 6, 2.6)}" fill="#f2e6c8" stroke="#0b0f14" stroke-width="1.2"/>`;
+      if (hp >= 3) s += text(c.xy[0], c.xy[1] + (hp >= 9 ? 22 : Math.max(7, hp * 0.45)) + 7, c.name, { size: 12, weight: 600 });
+    }
+    if (name === 'region') for (const ch of fakeChips(v)) {
+      const w = Math.max(18, String(ch.n).length * 7 + 8);
+      s += `<rect x="${ch.x - w / 2}" y="${ch.y - 8}" width="${w}" height="16" rx="8" fill="${NAT_NOW[ch.c]}" stroke="#0b0f14"/>` + text(ch.x, ch.y + 0.5, String(ch.n), { size: 11, weight: 700, stroke: 'none', sw: 0 });
+    }
+    for (const u of v.units || []) s += `<g transform="translate(${Math.round(u.xy[0] - 15)} ${Math.round(u.xy[1] - 13)})">${counterNow(u, NAT_NOW[u.country], { sel: u === v.units[0] })}</g>`;
+    for (const b of v.battles || []) {
+      const off = Math.min(14, hp * 0.35), x = b.xy[0] + off, y = b.xy[1] - off;
+      s += `<circle cx="${x}" cy="${y}" r="9" fill="#1a1110" fill-opacity=".92" stroke="${NAT_NOW[b.attacker]}" stroke-width="1.5"/><path d="M${x - 5} ${y - 5}L${x + 5} ${y + 5}M${x + 5} ${y - 5}L${x - 5} ${y + 5}" stroke="#f2e6c8" stroke-width="2" stroke-linecap="round"/>`;
+    }
+  } else {
+    // 案: STYLE.md 4 章 (寄り具合ごとに見せる物)
+    const nameAlpha = hp < 8 ? 1 : hp < 12 ? 1 - (hp - 8) / 4 : 0;
+    // 首都の星の場所を先に取る (国名を星に重ねない)
+    for (const c of v.caps) placed.push([c.xy[0] - 6, c.xy[1] - 6, c.xy[0] + 6, c.xy[1] + 6]);
+    if (nameAlpha > 0)
+      for (const c of [...v.countries].sort((a, b) => b.size - a.size)) {
+        const fs = Math.max(hp < 2.5 ? 10 : 11, Math.min(22, Math.sqrt(c.size) * hp * 0.07));
+        const ls = fs * 0.16;
+        const w = textW(c.name, fs, ls) / 2 + 6, h = fs * 0.75;
+        // 重なったら 1 行上、1 行下を試す
+        const y = [0, -1.2, 1.2, -2.2].map((k) => c.xy[1] + k * fs).find((yy) => free([c.xy[0] - w, yy - h, c.xy[0] + w, yy + h]));
+        if (y === undefined) continue;
+        placed.push([c.xy[0] - w, y - h, c.xy[0] + w, y + h]);
+        s += text(c.xy[0], y, c.name, { size: fs, weight: 700, ls, sw: 3, fill: '#eef1f4', stroke: '#0b0f14cc', opacity: nameAlpha * 0.95 });
+      }
+    for (const c of v.caps) {
+      const r = hp < 2.5 ? 5 : 7;
+      s += `<circle cx="${c.xy[0]}" cy="${c.xy[1]}" r="${r + 1.5}" fill="#0c1117" opacity=".85"/>` + `<path d="${starPath(c.xy[0], c.xy[1] + 0.4, r, r * 0.42)}" fill="#f2e6c8"/>`;
+      if (hp >= 2.5) {
+        const fs = 12, x = c.xy[0] + r + 5, b = [x - 2, c.xy[1] - 9, x + textW(c.name, fs, 0.5) + 2, c.xy[1] + 9];
+        if (free(b)) (placed.push(b), (s += text(x, c.xy[1] + 0.5, c.name, { size: fs, weight: 600, anchor: 'start', ls: 0.5 })));
+      }
+    }
+    // 都市の名前: 中くらいの終わり (1 マス 5 px) から、町の名前は寄ったとき (24 px) から
+    for (const c of v.cities) {
+      if (c.kind === 'town' && hp < 24) continue;
+      if (c.kind === 'city' && hp < 5) continue;
+      const fs = c.kind === 'city' ? 11.5 : 11, y = c.xy[1] + (hp >= 24 ? hp * 0.32 : 6) + 7;
+      const w = textW(c.name, fs, 0.3) / 2 + 3, b = [c.xy[0] - w, y - 8, c.xy[0] + w, y + 8];
+      if (!free(b)) continue;
+      placed.push(b);
+      s += text(c.xy[0], y, c.name, { size: fs, weight: c.kind === 'city' ? 600 : 500, fill: c.kind === 'city' ? '#e3e7eb' : '#c3cad1', ls: 0.3, sw: 3 });
+    }
+    if (name === 'region') for (const ch of fakeChips(v)) {
+      const w = String(ch.n).length * 6.5 + 16;
+      s += `<rect x="${ch.x - w / 2}" y="${ch.y - 7}" width="${w}" height="14" rx="4" fill="#0c1117" fill-opacity=".86"/><circle cx="${ch.x - w / 2 + 6}" cy="${ch.y}" r="3" fill="${NAT_NEW[ch.c]}"/>` + text(ch.x + 4, ch.y + 0.5, String(ch.n), { size: 10, weight: 700, stroke: 'none', sw: 0, fill: '#e6ebf0' });
+    }
+    for (const b of v.battles || []) {
+      const x = b.xy[0] + hp * 0.42, y = b.xy[1] - hp * 0.5;
+      s += `<circle cx="${x}" cy="${y}" r="11" fill="#141a22"/>` + icon('map/battle', x - 11, y - 11, 22, '#f2e6c8') + `<circle cx="${x}" cy="${y}" r="10.4" fill="none" stroke="${NAT_NEW[b.attacker]}" stroke-width="2"/>`;
+    }
+    for (const u of v.units || []) {
+      const rel = u.country === v.self ? 'self' : u.country === v.enemy ? 'enemy' : 'neutral';
+      s += `<g transform="translate(${Math.round(u.xy[0] - 20)} ${Math.round(u.xy[1] - 14)})">${counterNew(u, NAT_NEW[u.country], rel, { sel: u === v.units[0] })}</g>`;
+    }
+  }
+  el.insertAdjacentHTML('beforeend', `<svg class="ov" viewBox="0 0 ${W} ${H}" xmlns="${NS}">${s}</svg>`);
+}
+// 中くらいの絵の「区画ごとの部隊の数」(作りの数)。区画 = 25×25 マスの真ん中
+function fakeChips(v) {
+  const out = [];
+  const step = (25 * v.hexPx);
+  for (const c of v.cities) {
+    const n = (c.name.length * 7 + Math.round(c.xy[0])) % 13;
+    if (n < 2 || !c.nation) continue;
+    const x = Math.round(c.xy[0] / step) * step + step / 2, y = Math.round(c.xy[1] / (step * 0.866)) * step * 0.866;
+    if (out.some((o) => Math.abs(o.x - x) < step * 0.6 && Math.abs(o.y - y) < step * 0.5)) continue;
+    if (x < 20 || y < 20 || x > v.view.W - 20 || y > v.view.H - 20) continue;
+    out.push({ x, y, n, c: c.nation });
+  }
+  return out;
+}
+document.querySelectorAll('.map').forEach(build);
+
+// ---------- 札の見本 ----------
+const SAMPLES = [
+  ['自国の歩兵 (正規)', { kind: 0, rank: 1, str: 0.9, org: 0.8, count: 1 }, 'self', 18],
+  ['自国の戦車 3 つ重なり', { kind: 3, rank: 2, str: 0.65, org: 0.5, count: 3 }, 'self', 18],
+  ['敵の砲兵 (精鋭)', { kind: 4, rank: 3, str: 1, org: 0.95, count: 1 }, 'enemy', 16],
+  ['敵の対戦車 (弱っている)', { kind: 5, rank: 0, str: 0.25, org: 0.15, count: 1 }, 'enemy', 16],
+  ['選んだ山岳', { kind: 1, rank: 1, str: 0.8, org: 0.7, count: 1, sel: true }, 'self', 18],
+  ['輸送船', { kind: 6, rank: 1, str: 1, org: 0.85, count: 1 }, 'self', 18],
+];
+const k = 3;
+for (const [label, u, rel, nat] of SAMPLES) {
+  const now = `<svg width="${40 * k}" height="${36 * k}" viewBox="-5 -8 40 36">${counterNow(u, NAT_NOW[nat], { sel: u.sel })}</svg>`;
+  const nw = `<svg width="${52 * k}" height="${40 * k}" viewBox="-6 -9 52 40">${counterNew(u, NAT_NEW[nat], rel, { sel: u.sel })}</svg>`;
+  document.getElementById('cnt-now').insertAdjacentHTML('beforeend', `<figure>${now}<figcaption>${label}</figcaption></figure>`);
+  document.getElementById('cnt-new').insertAdjacentHTML('beforeend', `<figure>${nw}<figcaption>${label}</figcaption></figure>`);
+}
+
+// ---------- 色の見本 ----------
+const PAL_NOW = '#8c3b3b #a8553a #b8783a #c49a45 #a89a3a #7f8c3a #5f7f3a #3f7a45 #2f7a62 #2f7a7a #2f6a8a #2f5a9a #3f4a9a #554a9a #6a3f8c #7f3a7a #8c3a62 #9a4a55 #6b5444 #7a6a55 #5a6a6a #4a5a7a #6a6a8a #8a7a6a #c26a6a #c28a5a #b0b05a #6ab06a #5ab0b0 #6a8ac2 #9a6ac2 #c26aa8'.split(' ');
+const PAL_NEW = '#ac5853 #924f26 #ca874e #a97e2c #b8a369 #7e6f08 #696634 #8a9444 #5a805b #77b779 #2b7440 #4ea06e #1b8864 #5fa89e #399187 #30b4ad #059eb1 #06707e #51b3d0 #4097bd #2d74aa #74a7e8 #6885c3 #585aa0 #a498e5 #7b6b98 #9579ab #c087c2 #864a81 #b36f84 #98636f #de898f'.split(' ');
+const sw = (id, list) => (document.getElementById(id).innerHTML = list.map((c) => `<span style="background:${c}" title="${c}"></span>`).join(''));
+sw('pal-now', PAL_NOW);
+sw('pal-new', PAL_NEW);
+sw('rel', ['#e2b85a', '#6fb4ff', '#e2603f', '#ffffff']);
+const TERR = [
+  ['深い海', 'rgb(24,42,66)', '#122030'], ['浅い海', 'rgb(38,70,100)', '#1a2e40 (岸から 1〜4 マスで #24394c → #172a3b)'], ['平地', 'rgb(146,158,114)', '#8c976b'], ['森', 'rgb(94,120,84)', '#5d7652'],
+  ['丘', 'rgb(154,144,110)', '#9c8f69'], ['山', 'rgb(126,118,112)', '#837a70'], ['湿地', 'rgb(108,126,108)', '#66786a'], ['砂漠', 'rgb(192,174,130)', '#b9a77b'],
+  ['凍土', 'rgb(170,178,172)', '#a3aaa4'], ['密林', 'rgb(64,102,72)', '#47684a'], ['氷原', 'rgb(214,222,228)', '#a3adb4'], ['嵐の帯', 'rgb(30,34,50)', '#181c28'],
+];
+document.getElementById('terr').innerHTML = '<b>地形</b><b>いま</b><b>案</b>' + TERR.map(([n, a, b]) => `<span>${n}</span><span class="c" style="background:${a}"></span><span class="c" style="background:${b.split(' ')[0]}" title="${b}"></span>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# 嵐の環 (Stormring) の Cloudflare の置き場所 (Q10: Workers + Durable Objects の無料プラン)。
+# アカウントを作る・置く (wrangler deploy)・公開するのはユーザー本人。手順は HOSTING_CLOUDFLARE.md。
+name = "stormring"
+# 置き先のアカウントを決めておく (11/25 レースゲーム用の別アカウントが同じログインに加わっても、嵐の環はここに置く)
+account_id = "df4dc1ffb5dbd2cbb60287f88855c80b"
+main = "src/worker.ts"
+compatibility_date = "2026-10-01"
+
+# 世界の地図 (はじめて世界を作るときに読む)
+rules = [{ type = "Data", globs = ["**/*.bin.gz"], fallthrough = true }]
+
+# 画面 (app/web の組み立て。npm run deploy:build で作る)。/ws・/health だけ先に Worker へ (ほかは画面のファイル)
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/ws", "/health"]
+
+# 毎日 10 時 (日本時間 = 協定世界時 1 時) に呼ばれ、2 日に 1 回 世界の DO を作り直す (11/19 ユーザー「毎日午前10時にサーバーを再起動させる」「2日に1回でいいよ」。worker.ts の scheduled・restartDay)
+[triggers]
+crons = ["0 1 * * *"]
+
+[[durable_objects.bindings]]
+name = "WORLD"
+class_name = "WorldDO"
+
+# 無料プランの DO は SQLite の物だけ
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WorldDO"]
+
+[vars]
+# 最初の管理する人の名前 (端末がまだないとき、招待をログに出す: wrangler tail)
+ADMIN_LABEL = "かんり"
+# 最初の招待を作り直したいときは、この数を変えて置き直す (管理する人の端末がまだないときだけ。寝て起きても作り直さない)
+ADMIN_INVITE = "2"
+# ほかにつないでよい画面の出どころ (カンマ区切り)。画面を同じ Worker で配るなら空のまま (同じ出どころだけ)
+ALLOWED_ORIGINS = ""
+SEED = "1"
+# 世界の作り直しの番号。保存の番号より大きくして置くと、世界・命令・写し・アカウントを全部消して作り直す (元に戻せない。決めるのはユーザー)
+WORLD_RESET = "2"
+# ブラウザ通知 (Q9) の VAPID の sub: 空なら画面の出どころ (はじめてつないできた https の URL)
+VAPID_SUBJECT = ""

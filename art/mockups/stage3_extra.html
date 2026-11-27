@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>段階 3 の画面 案 (足し)</title>
+<!-- 見た目部の見本 (2026-11-12)。stage3.html でまだ描いていなかった 2 つ: 国の帳簿の「留守の指示」の 1 枚 (S3-08・GAME_RULES 13 章) と、
+     つながりの印を押したときの詳しい表示 (S3-16)。枠・色・部品は stage3.html と同じ (852×393、安全な余白 --sa-*)。
+     地図の絵は img/land_new.png、国の色は img/overlay2.js。外の素材は使っていない (字は端末の字)。
+     研究の名前・サーバーの名前・時刻・数は見本のための仮のもの。 -->
+<style>
+:root { --bg:#0e131a; --panel:#151c25; --panel-a:#151c25ee; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; --danger:#c4483e; --edge:#0c1117; color-scheme: dark;
+  --op-atk: #e2b85a; --op-def: #8fb3c9; --ok: #77b779; --warn: #e9b44c; --bad: #e2603f; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1480px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; letter-spacing: .02em; }
+h2 { font-size: 17px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+h3 { font-size: 14px; margin: 18px 0 6px; }
+p, li { color: var(--muted); }
+p.lead { margin: 2px 0 12px; max-width: 980px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin: 10px 0 0; }
+nav a { color: var(--text); text-decoration:none; border:1px solid var(--line); background:var(--panel); padding:4px 12px; border-radius:999px; font-size:13px; }
+ul.notes { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; max-width: 980px; }
+ul.notes li { margin: 3px 0; }
+ul.notes b { color: var(--text); font-weight: 600; }
+.wrap { overflow-x: auto; padding-bottom: 4px; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+
+/* ---------- 端末の枠 (stage3.html と同じ) ---------- */
+.dev { display:inline-block; padding: 9px; background: var(--edge); border: 1px solid var(--line); border-radius: 64px; }
+.scr { position: relative; width: 852px; height: 393px; border-radius: 55px; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 13px/1.4 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --sa-t: 0px; --sa-r: 59px; --sa-b: 21px; --sa-l: 59px; }
+.scr .mapimg { position: absolute; left: 0; top: 0; width: 852px; height: 393px; display: block; }
+.scr.dim .mapimg { opacity: .55; }
+.island { position: absolute; background: #0b0f14; border-radius: 20px; z-index: 50; left: 11px; top: 133px; width: 37px; height: 126px; }
+.homebar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 180px; height: 5px; border-radius: 3px; background: var(--text); opacity: .7; z-index: 50; }
+
+/* ---------- 画面の部品 (stage3.html と同じ) ---------- */
+.scr button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0; cursor: pointer; position: relative; }
+.scr button:disabled { color: var(--muted); background: transparent; border-style: dashed; cursor: default; }
+.scr .num { font-variant-numeric: tabular-nums; }
+.scr .mut { color: var(--muted); font-weight: 400; }
+.scr .hit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.scr button.primary { background: var(--accent); color: var(--edge); border-color: var(--accent); font-weight: 700; }
+.scr button.on { background: var(--accent); color: var(--edge); border-color: var(--accent); font-weight: 700; }
+.tb { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sa-t) + 44px); padding: var(--sa-t) max(8px, var(--sa-r)) 0 max(8px, var(--sa-l));
+  display: flex; align-items: center; gap: 10px; background: var(--panel-a); border-bottom: 1px solid var(--line); z-index: 10; white-space: nowrap; }
+.tb .flagchip { width: 18px; height: 12px; border-radius: 2px; border: 1px solid var(--edge); flex: none; }
+.tb .date { font-size: 13px; font-weight: 600; }
+.tb .sp { flex: 1; }
+.x { width: 44px; height: 44px; border: 0 !important; background: transparent !important; font-size: 20px; line-height: 1; flex: none; }
+.res { display: inline-flex; align-items: center; gap: 12px; height: 32px; padding: 0 10px; background: transparent !important; border: 0 !important; font-size: 12px; flex: none; }
+.ri { display: inline-flex; align-items: center; gap: 4px; }
+.ri b { font-weight: 600; }
+.ri .d { color: var(--muted); font-size: 11px; }
+.ri .d.neg { color: #e2603f; }
+.ten { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; flex: none; }
+.ten .mut { font-size: 11px; }
+.meter { display: inline-block; width: 48px; height: 6px; background: #0b0f14; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.meter > i { display: block; height: 100%; }
+.net { display: inline-flex; align-items: center; gap: 6px; height: 28px; min-width: 28px; padding: 0 9px !important; border-radius: 14px !important; background: transparent !important; font-size: 11px !important; font-weight: 600; flex: none; justify-content: center; }
+.net.ok { padding: 0 !important; width: 28px; }
+.net svg { display: block; flex: none; }
+.net.warn { border-color: var(--warn) !important; color: var(--warn) !important; }
+.net.bad { border-color: var(--bad) !important; color: var(--bad) !important; }
+.net.stop { border-color: var(--op-def) !important; color: var(--op-def) !important; }
+.net[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--edge), 0 0 0 3px currentColor; }
+.lab { font-size: 11px; color: var(--muted); margin: 5px 0 3px; line-height: 1.3; }
+.stp { display: flex; gap: 6px; align-items: center; }
+.stp button { height: 44px; min-width: 44px; font-size: 15px; font-weight: 600; }
+.stp .val { flex: 1; text-align: center; font-weight: 700; font-size: 12.5px; }
+.kv { display: grid; grid-template-columns: 92px 1fr; gap: 4px 8px; margin: 8px 0 0; font-size: 12px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; }
+.tag { font-size: 10px; font-weight: 700; border: 1px solid var(--line); border-radius: 3px; text-align: center; color: var(--muted); line-height: 16px; padding: 0 4px; }
+
+/* 全画面の 1 枚 (朝刊と同じ作り: 上 44・下 52・間は 2 つの箱) */
+.np { position: absolute; top: var(--sa-t); right: var(--sa-r); bottom: var(--sa-b); left: var(--sa-l); display: flex; flex-direction: column; }
+.nph { flex: none; height: 44px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.nph .ttl { font-size: 15px; font-weight: 700; }
+.nph .no { font-size: 11px; color: var(--muted); }
+.tabs { display: flex; margin-left: auto; }
+.tabs button { height: 44px; padding: 0 10px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 12px !important; color: var(--muted) !important; border-bottom: 2px solid transparent !important; }
+.tabs button.cur { color: var(--text) !important; border-bottom-color: var(--accent) !important; font-weight: 700; }
+.npb { flex: 1; display: grid; grid-template-columns: 1fr 300px; gap: 0 16px; min-height: 0; padding-top: 4px; }
+.box { border-left: 1px solid var(--line); padding-left: 16px; min-height: 0; }
+.box h5, .lc h5 { margin: 2px 0 0; font-size: 13px; font-weight: 700; }
+.sub { font-size: 11px; color: var(--muted); line-height: 1.35; margin-bottom: 4px; }
+.npf { flex: none; height: 52px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+.npf button { height: 44px; padding: 0 14px !important; font-size: 12.5px; font-weight: 600; }
+.npf .sp { flex: 1; }
+
+/* 留守の指示: 列の行 (高さ 46)・方針と外交の 3 つ割り (高さ 44) */
+.q { display: grid; grid-template-columns: 50px 1fr 44px; gap: 0 8px; align-items: center; height: 46px; border-bottom: 1px solid var(--line); }
+.q .qn { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.q .qn .mut { display: block; font-size: 11px; }
+.q .qs { display: flex; gap: 4px; align-items: center; overflow: hidden; white-space: nowrap; }
+.qi { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); font-size: 11.5px; font-weight: 600; flex: none; }
+.qi .n { font-size: 10px; color: var(--muted); font-weight: 700; }
+.qi.more { color: var(--muted); border: 0; background: transparent; padding: 0 2px; }
+.qe { display: inline-flex; align-items: center; height: 26px; padding: 0 7px; border: 1px dashed var(--muted); border-radius: 5px; font-size: 11px; color: var(--muted); flex: none; }
+.q .go { width: 44px; height: 44px; font-size: 16px; color: var(--muted); }
+.sg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sg button { height: 44px; font-size: 12.5px; font-weight: 600; }
+.dr { display: grid; grid-template-columns: 62px 1fr; gap: 0 8px; align-items: center; margin-top: 4px; }
+.dr .dn { font-size: 12px; font-weight: 600; line-height: 1.25; }
+.dr .dn .mut { display: block; font-size: 10.5px; }
+.money { display: grid; grid-template-columns: 14px 1fr auto; gap: 0 8px; align-items: center; margin-top: 5px; font-size: 11.5px; line-height: 1.4; }
+.money b { font-weight: 700; }
+.money .w { color: var(--warn); }
+.mbar { position: relative; height: 4px; background: #0b0f14; border-radius: 2px; margin-top: 3px; }
+.mbar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--warn); }
+.mbar > s { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--text); }
+.wline { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 4px 0 10px; border: 1px solid var(--warn); border-radius: 8px; font-size: 11.5px; white-space: nowrap; }
+.wline button { height: 22px; padding: 0 8px !important; font-size: 11px !important; border-radius: 5px !important; }
+
+/* つながりの詳しい表示: 印の下に出る小さなパネル (幅 268) */
+.pop { position: absolute; top: calc(var(--sa-t) + 52px); width: 268px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; z-index: 20; --cx: 40px; }
+.pop::before { content: ""; position: absolute; top: -6px; left: calc(var(--cx) - 5px); width: 10px; height: 10px; background: var(--panel); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+.poph { display: flex; align-items: center; gap: 8px; height: 44px; padding-left: 12px; border-bottom: 1px solid var(--line); }
+.poph b { font-size: 13px; font-weight: 700; }
+.poph .x { margin-left: auto; }
+.pop .kv { margin: 8px 12px 0; }
+.pop .kv dd .mut { font-size: 11px; margin-left: 4px; }
+.pop .note { margin: 6px 12px 0; font-size: 11px; color: var(--muted); line-height: 1.4; }
+.popf { padding: 8px 12px 10px; }
+.popf button { width: 100%; height: 44px; font-size: 13px; font-weight: 600; }
+.c-warn { color: var(--warn); } .c-bad { color: var(--bad); } .c-stop { color: var(--op-def); }
+.scr .shade { position: absolute; inset: 0; z-index: 15; }
+</style>
+</head>
+<body>
+<main>
+<h1>段階 3 の画面 案 (足し)</h1>
+<p class="lead"><code>stage3.html</code> でまだ描いていなかった 2 つ。国の帳簿の「留守の指示」の 1 枚と、つながりの印を押したときの詳しい表示。枠 (852×393)・色・上の帯 (44)・押す所 (44) は <code>stage3.html</code> のまま。</p>
+<nav><a href="#s6">6 国の帳簿の「留守の指示」</a><a href="#s7">7 つながりの詳しい表示</a></nav>
+
+<h2 id="s6">6. 国の帳簿の「留守の指示」の 1 枚 (S3-08・GAME_RULES 13 章)</h2>
+<div class="wrap"><div class="dev"><div class="scr" id="f6"></div></div></div>
+<ul class="notes">
+  <li><b>全画面の 1 枚</b> (朝刊と同じ作り): 上 44 に「国の帳簿」と面のタブ (各 44)、下 52 に注意の 1 行と「元に戻す」「決める」(44)。左の箱は列と方針、右の箱 (300) は外交の答え。</li>
+  <li><b>列の行</b> (高さ 46): 名前と件数 (50 幅) / 上から 2 件の札 (高さ 26、番号 10 px) と「+n」/ いちばん後ろに点線の札「空 → 守りの補い / しない」 / 右の › (44) で列を開いて並べ替える。札は押す所でない (行の › だけ)。</li>
+  <li><b>空になったとき</b> (留守のあいだ = 13 章の守りの補い): 生産 = 歩兵・対戦車・砲兵、建設 = 足りない資源の建物と国境の防御物、研究 = しない (国の道を選ばない)。画面を開いているあいだは方針で補う。</li>
+  <li><b>方針</b>は 3 つ割り (各 約 136×44): 守り重視 / 広げる / 経済重視。選んだ物は金の板。</li>
+  <li><b>お金</b>は選べない決まりなので、ボタンにせず 1 行 + 細いバー (4 px、白い縦線 = 収入 30 日分)。線を下回っているときは琥珀の字「新しい生産・建設は止まる」。借金はしない。列の中の順番 (上から) がそのまま払う順番で、別の順番の指示はない。</li>
+  <li><b>外交の答え</b>: 停戦 / 同盟の誘い / 貿易 の 3 行、それぞれ 受ける / 断る / 待つ (各 約 70×44)。指示がなければ「待つ」(戻ったら見せる、期限が来たら断る)。貿易だけ「受ける」の条件 (関係 ○ 以上、10 刻み) を − / + (44) で決める。</li>
+  <li><b>注意の 1 行</b>: 留守の指示が空の軍があれば、下の帯の左に琥珀のふちの 1 行 (高さ 28、「見る」で空の軍のパネルへ)。止めはしない。</li>
+</ul>
+
+<h2 id="s7">7. つながりの印を押したときの詳しい表示 (S3-16)</h2>
+<h3>7-a 遅れ 1 秒超</h3>
+<div class="wrap"><div class="dev"><div class="scr" id="f7a"></div></div></div>
+<h3>7-b 切れた</h3>
+<div class="wrap"><div class="dev"><div class="scr dim" id="f7b"></div></div></div>
+<h3>7-c 止まっている (更新の日)</h3>
+<div class="wrap"><div class="dev"><div class="scr dim" id="f7c"></div></div></div>
+<ul class="notes">
+  <li><b>印の真下に出る小さなパネル</b> (幅 268、上の帯の下 8)。印の中ほどを指す三角 (10) を付ける。開いている印にはふちを 1 本足す。外を押すか × (44) で閉じる。地図は動かさない。</li>
+  <li><b>頭の行</b> (44): 印と同じ形の記号 + 状態の名前 13 px 700 (印と同じ色)。<b>中身</b>は 2 列の表 (12 px、名前の列 92): サーバー / 遅れ / 最後に受けた (端末の時刻と何秒前) / つなぎ直し (回数)。止まっているときは「つなぎ直し」の代わりに戻る時刻。</li>
+  <li><b>「つなぎ直す」</b>は幅いっぱいの 44。切れたときは金 (いちばん押してほしい物)、遅れのときはふつうのボタン、止まっているときは押せない (点線のふち・弱い字「05:00 まで待つ」)。</li>
+  <li>切れた・止まっているの間は <code>stage3.html</code> 5 章のとおり地図を 55% に落とし、パネルの下に「命令は送れない」の 1 行 (11 px)。つなぎ直しの回数は 1 時間の中の回数。</li>
+  <li>つながっている・つなぎ直し中のときも同じ形 (つながっている = 緑の丸、つなぎ直し中 = 琥珀の欠けた輪、ボタンは押せない「つなぎ直し中…」)。この見本には入れていない。</li>
+</ul>
+</main>
+
+<script src="img/overlay2.js"></script>
+<script>
+const O = window.OVERLAY2;
+const NAT = {};
+for (const n of O.nations) NAT[n.id] = n.new;
+const SELF = O.land.self;
+const C = { ok: '#77b779', warn: '#e9b44c', bad: '#e2603f', def: '#8fb3c9' };
+
+// ---------- 上の帯とつながりの印 (stage3.html と同じ) ----------
+const RES_ICON = {
+  money: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#d9b25a"/></svg>',
+  oil: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1c2.5 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1.5-4 4-8z" fill="#5b8fb4"/></svg>',
+  power: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8 1L3 8h3.5L5.5 13 11 6H7.5z" fill="#e9b44c"/></svg>',
+};
+const NET = {
+  ok: { cls: 'ok', label: '', aria: 'つながっている', svg: `<svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="${C.ok}"/></svg>` },
+  slow: { cls: 'warn', label: '遅れ 1.4 秒', aria: 'つながっている (遅れ 1 秒超)', svg: `<svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="${C.warn}"/></svg>` },
+  re: { cls: 'warn', label: 'つなぎ直し中', aria: 'つなぎ直し中', svg: `<svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1.5a4.5 4.5 0 1 1-4.3 3.2" fill="none" stroke="${C.warn}" stroke-width="2" stroke-linecap="round"/><path d="M0.6 2.6l1.2 2.6 2.6-1.2" fill="none" stroke="${C.warn}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+  cut: { cls: 'bad', label: '切れた', aria: '切れた', svg: `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="none" stroke="${C.bad}" stroke-width="1.6"/><path d="M2.8 9.2L9.2 2.8" stroke="${C.bad}" stroke-width="1.6" stroke-linecap="round"/></svg>` },
+  stop: { cls: 'stop', label: '止まっている · 更新の日 05:00 まで', aria: '止まっている (更新の日)', svg: `<svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.6" height="8" rx=".6" fill="${C.def}"/><rect x="5.9" y="1" width="2.6" height="8" rx=".6" fill="${C.def}"/></svg>` },
+};
+const netChip = (k, open = false) => { const n = NET[k]; return `<button class="net hit ${n.cls}" aria-label="つながりの様子: ${n.aria}" aria-expanded="${open}" aria-controls="pop-${k}">${n.svg}${n.label ? `<span>${n.label}</span>` : ''}</button>`; };
+const topbar = ({ net = 'ok', open = false, date = '23年2月14日 06:00' } = {}) => `<header class="tb"><span class="flagchip" style="background:${NAT[SELF]}"></span><span class="date num">協約暦 ${date}</span>${netChip(net, open)}<span class="sp"></span>
+  <button class="res hit" aria-label="国の帳簿を開く"><span class="ri">${RES_ICON.money}<b class="num">3,120</b><span class="d num">+140</span></span><span class="ri">${RES_ICON.oil}<b class="num">284</b><span class="d neg num">−6</span></span><span class="ri">${RES_ICON.power}<b class="num">92%</b></span></button>
+  <span class="ten"><span class="mut">緊張</span><span class="meter"><i style="width:41%;background:#e9b44c"></i></span><b class="num">41</b></span></header>`;
+const frame = (id, inner) => { document.getElementById(id).innerHTML = inner + '<div class="island"></div><div class="homebar"></div>'; };
+
+// ===== 6. 国の帳簿の「留守の指示」 =====
+(() => {
+  const chips = (items, more, empty) => items.map((t, i) => `<span class="qi"><span class="n num">${i + 1}</span>${t}</span>`).join('')
+    + (more ? `<span class="qi more num">+${more}</span>` : '') + `<span class="qe">空 → ${empty}</span>`;
+  const qrow = (name, n, items, more, empty) => `<div class="q"><div class="qn">${name}<span class="mut num">${n} 件</span></div><div class="qs">${chips(items, more, empty)}</div><button class="go" aria-label="${name}の列を開く">›</button></div>`;
+  const seg = (opts, on) => `<div class="sg" role="radiogroup">${opts.map((o, i) => `<button role="radio" aria-checked="${i === on}" class="${i === on ? 'on' : ''}">${o}</button>`).join('')}</div>`;
+  const dip = (name, sub, on) => `<div class="dr"><div class="dn">${name}${sub ? `<span class="mut">${sub}</span>` : ''}</div>${seg(['受ける', '断る', '待つ'], on)}</div>`;
+  const money = 3120, line = 140 * 30;
+  frame('f6', `<div class="np">
+    <div class="nph"><span class="ttl">国の帳簿</span><span class="no">留守のあいだの動かし方</span>
+      <div class="tabs" role="tablist"><button role="tab">収支</button><button role="tab">資源</button><button role="tab" class="cur" aria-selected="true">留守の指示</button></div>
+      <button class="x" aria-label="閉じる">×</button></div>
+    <div class="npb">
+      <div class="lc">
+        <div class="lab">列 (上から順に作る · 空になったら点線の札)</div>
+        ${qrow('生産', 5, ['歩兵 ×4', '対戦車 ×2'], 3, '守りの補い')}
+        ${qrow('建設', 3, ['発電所', '軍需工場'], 1, '守りの補い')}
+        ${qrow('研究', 2, ['歩兵の装備 2', '道路 2'], 0, 'しない')}
+        <div class="lab" style="margin-top:4px">方針 (補うときの重み)</div>
+        ${seg(['守り重視', '広げる', '経済重視'], 0)}
+        <div class="money">${RES_ICON.money}<div>お金 <b class="num">3,120</b> <span class="mut">· 収入 30 日分</span> <b class="num">4,200</b> を切ったら新しい生産・建設を止める
+          <div class="mbar"><i style="width:${(money / 9000 * 100).toFixed(1)}%"></i><s style="left:${(line / 9000 * 100).toFixed(1)}%"></s></div></div><span class="w">いまは止まる</span></div>
+      </div>
+      <div class="box">
+        <h5>外交の提案への答え</h5>
+        <div class="sub">指示なし = 待つ (戻ったら見せる · 期限が来たら断る)</div>
+        ${dip('停戦', '', 0)}
+        ${dip('同盟の誘い', '', 1)}
+        ${dip('貿易', '条件つき', 0)}
+        <div class="lab" style="margin-top:7px">貿易を受ける条件</div>
+        <div class="stp"><button aria-label="下げる">−</button><span class="val num">関係 30 以上</span><button aria-label="上げる">+</button></div>
+      </div>
+    </div>
+    <div class="npf"><span class="wline" role="status">留守の指示が空の軍が 2 つあります<button>見る</button></span><span class="sp"></span><button>元に戻す</button><button class="primary">決める</button></div>
+  </div>`);
+})();
+
+// ===== 7. つながりの詳しい表示 =====
+const POP = {
+  slow: { title: 'つながっている (遅れ)', cls: 'c-warn', icon: NET.slow.svg,
+    rows: [['サーバー', '大陸 1 <span class="mut">(東京)</span>'], ['遅れ', '<span class="c-warn">1.4 秒</span><span class="mut">1 秒を超えた</span>'], ['最後に受けた', '23:41:08<span class="mut">1 秒前</span>'], ['つなぎ直し', '1 回<span class="mut">この 1 時間</span>']],
+    note: '', btn: '<button>つなぎ直す</button>' },
+  cut: { title: '切れた', cls: 'c-bad', icon: NET.cut.svg,
+    rows: [['サーバー', '大陸 1 <span class="mut">(東京)</span>'], ['遅れ', '—'], ['最後に受けた', '23:38:52<span class="mut">2 分 17 秒前</span>'], ['つなぎ直し', '<span class="c-bad">5 回 失敗</span><span class="mut">この 1 時間</span>']],
+    note: '命令は送れない。世界はサーバーで進んでいる。', btn: '<button class="primary">つなぎ直す</button>' },
+  stop: { title: '止まっている (更新の日)', cls: 'c-stop', icon: NET.stop.svg,
+    rows: [['サーバー', '大陸 1 <span class="mut">(東京)</span>'], ['いま', 'ルールの版を上げている'], ['最後に受けた', '04:00:00<span class="mut">止まった時刻</span>'], ['戻る時刻', '<span class="c-stop">05:00</span><span class="mut">あと 38 分</span>']],
+    note: '命令は送れない。世界も止まっている。', btn: '<button disabled>05:00 まで待つ</button>' },
+};
+[['f7a', 'slow', '23年2月14日 06:00'], ['f7b', 'cut', '23年2月14日 05:00'], ['f7c', 'stop', '23年2月10日 12:00']].forEach(([id, k, date]) => {
+  const p = POP[k];
+  frame(id, `<img class="mapimg" src="img/land_new.png" alt="">` + topbar({ net: k, open: true, date })
+    + `<div class="pop" id="pop-${k}" role="dialog" aria-label="つながりの様子">
+      <div class="poph">${p.icon}<b class="${p.cls}">${p.title}</b><button class="x" aria-label="閉じる">×</button></div>
+      <dl class="kv">${p.rows.map(([a, b]) => `<dt>${a}</dt><dd class="num">${b}</dd>`).join('')}</dl>
+      ${p.note ? `<div class="note">${p.note}</div>` : ''}
+      <div class="popf">${p.btn}</div></div>`);
+  // パネルの三角を印の中ほどへ
+  const scr = document.getElementById(id), net = scr.querySelector('.net'), pop = scr.querySelector('.pop');
+  const sr = scr.getBoundingClientRect(), nr = net.getBoundingClientRect();
+  const cx = nr.left - sr.left + nr.width / 2;
+  const left = Math.max(59, Math.min(852 - 59 - 268, cx - 40));
+  pop.style.left = left + 'px';
+  pop.style.setProperty('--cx', (cx - left) + 'px');
+});
+</script>
+</body>
+</html>

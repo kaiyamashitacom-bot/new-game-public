@@ -1,0 +1,107 @@
+/* メニュー 3 つ・アイコン・演出・音の設定 (11/16)。app.css より先に読まれるので、.app を頭に付けて勝たせる */
+
+/* ---- アイコン (mask) ---- */
+.ic { display: inline-block; flex: none; vertical-align: -0.18em; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.app .seg button:has(.ic), .app [role='tab']:has(.ic), .app .btn-row button:has(.ic), .app .ring-btn:has(.ic) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+/* せまい画面では名前を隠してアイコンだけ (名前は長押し・ホバーで) */
+.app .seg button:has(.ic), .app [role='tab']:has(.ic) { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+@media (max-width: 520px) { .app .ic-compact .ic-label { display: none; } }
+/* スマホ横のパネルは幅 261 なので、タブが多い所はアイコンだけ */
+@media (orientation: landscape) and (max-height: 500px) { .app .ic-compact .ic-label { display: none; } }
+
+/* 長押しで出る名前 */
+.tip-pop { position: fixed; z-index: 1000; padding: 6px 10px; border-radius: 8px; background: #0b0f14; border: 1px solid #263140; color: #e6ebf0; font-size: 13px; pointer-events: none; white-space: nowrap; }
+
+/* ---- メニュー ---- */
+.app .mm { display: flex; gap: 8px; pointer-events: auto; }
+.app .mm-slot { position: relative; }
+.app .mm-group {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 56px; min-height: 48px; padding: 4px 6px; border-radius: 10px;
+  background: #151c25; border: 1px solid var(--panel-line); color: var(--text); font-size: 10px; font-weight: 700; line-height: 1.1;
+}
+.app .mm-group:hover { background: #222c38; }
+.app .mm-group.open { background: var(--accent); color: #11151a; border-color: var(--accent); }
+.app .mm-group.has-on::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--accent); }
+.app .mm-group.open.has-on::after { background: #11151a; }
+.app .mm-name { white-space: nowrap; }
+.app .mm-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: #11151a; font-size: 10px; font-weight: 700; line-height: 18px; text-align: center; }
+.app .mm-badge.in { position: static; margin-left: auto; }
+.app .mm-pop {
+  position: absolute; z-index: 40; min-width: 200px; display: flex; flex-direction: column; gap: 4px; padding: 8px;
+  background: #151c25; border: 1px solid var(--panel-line); border-radius: var(--radius); box-shadow: 0 6px 20px #0008;
+}
+.app .mm-bar .mm-pop { top: calc(100% + 6px); right: 0; }
+.app .mm-title { margin: 0 0 2px 2px; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+.app .mm-note { margin: 4px 2px 0; }
+.app .mm-item {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; text-align: left; white-space: nowrap;
+  background: transparent; border: 1px solid transparent; border-radius: 8px; font-size: 14px; color: var(--text);
+}
+.app .mm-item:hover { background: #222c38; }
+.app .mm-item.on { background: #2a3340; border-color: var(--accent); color: var(--accent); }
+
+/* 置き場所: 上の帯の下の右 (スマホ縦・PC) */
+.app .under-bar .mm-wrap { margin-left: auto; pointer-events: auto; }
+@media (min-width: 900px) { .app:has(.panel) .under-bar .mm-wrap { margin-right: calc(360px + 16px); } }
+
+/* 左下の丸いボタン (スマホ横): アイコンだけ、開くと上へ 2 列 */
+.app .mm-round .mm-group { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+.app .mm-round .mm-name { display: none; }
+.app .mm-round .mm-group.has-on::after { left: 14px; right: 14px; bottom: 5px; }
+.app .mm-round .mm-pop { bottom: calc(100% + 8px); left: 0; display: grid; grid-template-columns: 1fr 1fr; min-width: 320px; max-height: calc(100dvh - 44px - 70px); overflow: auto; }
+.app .mm-round .mm-title, .app .mm-round .mm-note { grid-column: 1 / -1; }
+.app .mm-round .mm-slot:nth-child(2) .mm-pop { left: -52px; }
+.app .mm-round .mm-slot:nth-child(3) .mm-pop { left: -104px; }
+@media (orientation: landscape) and (max-height: 500px) { .app .under-bar .mm-wrap { display: none; } }
+
+/* 範囲で選ぶ・補給の色が入っているときの札 (押すと切る) */
+.app .mm-chips { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 6px; }
+.app .mm-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: #11151a; border-color: var(--accent); font-size: 12px; font-weight: 700; }
+
+/* ---- 演出 ---- */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.fx-ring { position: absolute; width: 0; height: 0; }
+.fx-ring::before, .fx-ring::after, .fx-ring i { content: ''; position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0; }
+.fx-ring::before { width: 64px; height: 64px; border: 3px solid currentColor; animation: fx-grow 0.8s ease-out forwards; }
+.fx-ring i { width: 14px; height: 14px; background: currentColor; animation: fx-pop 0.5s ease-out forwards; }
+.fx-battle { color: #e2603f; }
+.fx-battle::after { width: 64px; height: 64px; border: 2px solid currentColor; animation: fx-grow 0.8s ease-out 0.14s forwards; }
+.fx-capture { color: #d9b25a; }
+.fx-capture::before { width: 84px; height: 84px; }
+.fx-capture i { width: 20px; height: 20px; box-shadow: 0 0 16px 6px #d9b25a88; }
+.fx-built { color: #f4f1ea; }
+.fx-built::before { width: 46px; height: 46px; border-width: 2px; }
+.fx-built i { width: 12px; height: 12px; box-shadow: 0 0 10px 4px #f4f1ea66; }
+@keyframes fx-grow { from { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; } to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+@keyframes fx-pop { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; } 40% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.85; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.fx-toast {
+  position: absolute; left: 50%; top: 112px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  max-width: min(92vw, 520px); padding: 8px 14px; border-radius: 999px; background: #151c25; border: 1px solid #d9b25a; color: #e6ebf0;
+  font-size: 13px; box-shadow: 0 0 18px #d9b25a55; animation: fx-toast 2.4s ease forwards;
+}
+.fx-toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-toast .ic { color: #d9b25a; }
+@keyframes fx-toast { 0% { opacity: 0; transform: translate(-50%, -6px) scale(0.96); } 8% { opacity: 1; transform: translate(-50%, 0) scale(1.03); } 14% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 0) scale(1); } }
+@media (orientation: landscape) and (max-height: 500px) { .fx-toast { top: 52px; } }
+.app .mm-pulse { animation: mm-pulse 0.9s ease-out; }
+@keyframes mm-pulse { 0% { box-shadow: 0 0 0 0 #d9b25acc; } 100% { box-shadow: 0 0 0 14px #d9b25a00; } }
+@media (prefers-reduced-motion: reduce) { .fx-ring, .fx-toast { display: none; } .app .mm-pulse { animation: none; } }
+
+/* ---- 音と演出の設定 ---- */
+.fb-cover { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: #0b0f14aa; }
+.fb-card { width: min(380px, 100%); max-height: 100%; overflow: auto; padding: 12px 14px; background: #151c25; border: 1px solid var(--panel-line); border-radius: var(--radius); }
+.fb-card h2 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.fb-sec { display: flex; flex-direction: column; gap: 8px; }
+.fb-sec p { margin: 0; }
+.fb-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.fb-row input[type='checkbox'] { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+.fb-vol input[type='range'] { flex: 1; min-height: 44px; accent-color: var(--accent); }
+.fb-num { width: 3ch; text-align: right; }
+/* アイコンだけのタブは、横いっぱいに等分する (押す所をできるだけ広く) */
+@media (max-width: 520px), (orientation: landscape) and (max-height: 500px) {
+  .app .seg.ic-compact { display: flex; width: 100%; }
+  .app .seg.ic-compact button { flex: 1; padding-left: 2px; padding-right: 2px; }
+}
+/* 命令の輪: アイコン + 名前を 1 行に */
+.app .ring-btn:has(.ic) { white-space: nowrap; padding-left: 12px; padding-right: 12px; }

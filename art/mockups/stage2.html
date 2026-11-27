@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>段階 2 の地図の案</title>
+<!-- 見た目部の見本 (段階 2)。地図の絵は art/tools/render.mjs が本物の地図データから描いた PNG (道路・鉄道・補給は作りの配置)。
+     建物・防御物・札はこのページが重ねる。外の素材は使っていない。 -->
+<style>
+:root { --bg:#0e131a; --panel:#151c25; --line:#263140; --text:#e6ebf0; --muted:#8d99a6; --accent:#d9b25a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.65 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 6px 0 2px; } h2 { font-size: 17px; margin: 36px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+p, li { color: var(--muted); } a { color: var(--text); }
+.map { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #0b0f14; }
+.map img { display:block; width:100%; height:auto; }
+.map svg.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+ul.notes { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; } ul.notes b { color: var(--text); font-weight:600; }
+.legend { display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 10px; }
+.legend .card { background: var(--panel); border:1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+.legend .card b { color: var(--text); display:block; margin-bottom: 6px; font-size: 13.5px; }
+.legend svg { vertical-align: middle; }
+.tag { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--accent); color:#11151a; }
+</style>
+</head>
+<body>
+<main>
+<h1>段階 2 の地図の案 <span class="tag">案</span></h1>
+<p>見た目部 (2026-11-11)。段階 2 で増える物 (建物・道路と鉄道・防御物・つながる壁・資源の産地・海と空の部隊・部隊のレベル・補給) を、寄った地図 (1 マス 40 px) に置いた形。地図は本物の地図データ、道路・鉄道・建物の置き場所は作り。段階 1 との比べは <a href="index.html">index.html</a>、アイコンは <a href="../icons/index.html">アイコン一覧</a>。</p>
+
+<h2>1. 国を育てたあとの地図 (1 マス 40 px)</h2>
+<div class="map" id="m1"><img src="img/stage2_new.png" alt=""></div>
+<ul class="notes">
+  <li><b>建物</b>: マスの真ん中に、暗い角丸のタイル (28 px) + 白い形 (20 px)。町・都市の上の港は印の右下に小さく重ねる。建設中は金の進み具合の輪、壊れ度は斜線 (下の凡例)。</li>
+  <li><b>道路・鉄道</b>: マスの境 (辺) の線として、マスの真ん中から辺の真ん中へ。道路は茶 + 暗いふち、鉄道は暗い線 + 寄ると枕木。シェーダーで描く (いまの描き方のまま色と太さだけ変える)。</li>
+  <li><b>防御物 (1 マスに 1 つ)</b>: 建物と同じタイルだが、ふちを国の色にして「守りの物」と分ける。<b>防壁</b>はタイルにせず、となりの防壁と辺で接していたら真ん中どうしを太い壁の線でつなぐ。どことも接していない防壁は短い塔。</li>
+  <li><b>資源の産地</b>: 1 マス 22 px から、マスの左上に小さな形 (14 px)。量 (少・中・多) は形の下の点の数。鉱山などを建てたマスでは建物のタイルだけ。</li>
+  <li><b>海と空</b>: 船は陸と同じ札 (形が船)。航空団は空港のタイルの右上に数の丸。部隊の札の左上に段の印 (∧ の数)。</li>
+</ul>
+
+<h2>2. 補給の重ね表示 (段階 2 の運ぶ形)</h2>
+<div class="map" id="m2"><img src="img/stage2_supply.png" alt=""></div>
+<ul class="notes">
+  <li><b>幹線</b> (鉄道で運ぶ道): 線の太さ = 運べる量、色 = 運んでいる量 ÷ 運べる量。余裕は青灰、いっぱいに近いと黄、足りないと赤 (GAME_RULES 7-2)。</li>
+  <li><b>拠点</b> (町・都市・港・鉄道の終点): 印の下に在庫のバー (10 日分 = いっぱい)。3 割を切ったら赤。</li>
+  <li><b>届いていない部隊</b>: 札の上に燃料・弾薬・糧食の小さな印 (足りない物だけ)。マスの色は段階 1 と同じ「補給の強さ」(赤 → 黄 → 緑) を自国の支配地だけに。</li>
+</ul>
+
+<h2>3. 凡例と状態</h2>
+<div class="legend" id="legend"></div>
+</main>
+<script src="img/overlay2.js"></script>
+<script src="../icons/icons.js"></script>
+<script>
+const O = window.OVERLAY2, I = window.ICONS, S3 = Math.sqrt(3), IN = 0.8660254;
+const NAT = {}; for (const n of O.nations) NAT[n.id] = n.new;
+const FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const text = (x, y, s, { size = 12, weight = 600, fill = '#f2f4f6', stroke = '#0b0f14', sw = 3, anchor = 'middle' } = {}) =>
+  `<text x="${x}" y="${y}" font-family='${FONT}' font-size="${size}" font-weight="${weight}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" text-anchor="${anchor}" dominant-baseline="middle">${esc(s)}</text>`;
+const icon = (key, x, y, size, color) => `<g transform="translate(${x} ${y}) scale(${size / 32})" fill="${color}" color="${color}">${I[key] || ''}</g>`;
+// 札 (index.html の counterNew と同じ形)
+function counter(u, color, rel, kindKey, extra = '') {
+  const W = 40, H = 28, ring = rel === 'self' ? '#e2b85a' : rel === 'enemy' ? '#e2603f' : '#0c1117', rw = rel === 'neutral' ? 1.5 : 2;
+  let s = `<rect x="0" y="0" width="${W}" height="${H}" rx="4" fill="#0c1117"/><rect x="${rw / 2}" y="${rw / 2}" width="${W - rw}" height="${H - rw}" rx="${4 - rw / 2}" fill="${color}" stroke="${ring}" stroke-width="${rw}"/>`;
+  s += extra + icon(kindKey, 10, 0.5, 20, '#f4f1ea');
+  if (u.rank > 0) s += icon(`rank/${['', 'rank_1_regular', 'rank_2_veteran', 'rank_3_elite'][u.rank]}`, 2.5, 2, 9, '#f4f1ea');
+  const bar = (y, v, c) => `<rect x="4" y="${y}" width="32" height="2.2" rx="1.1" fill="#0c1117" opacity=".55"/><rect x="4" y="${y}" width="${Math.max(1.5, 32 * v)}" height="2.2" rx="1.1" fill="${v < 0.3 ? '#e2603f' : c}"/>`;
+  s += bar(20.8, u.str, '#f4f1ea') + bar(24, u.org, '#e9b44c');
+  if (u.count > 1) s += `<circle cx="${W}" cy="0" r="7" fill="#0c1117" stroke="#f4f1ea" stroke-width="1.2"/>` + text(W, 0.6, String(u.count), { size: 9.5, weight: 700, stroke: 'none', sw: 0, fill: '#f4f1ea' });
+  return s;
+}
+const KIND = ['units/01_infantry', 'units/02_mountain', 'units/04_motorized', 'units/07_medium_tank', 'units/09_artillery', 'units/10_anti_tank', 'units/20_transport'];
+// タイル (建物・防御物)。防御物はふちを国の色に
+function tile(x, y, key, { edge = '#2a3542', size = 28, state = '' } = {}) {
+  const h = size / 2;
+  let s = `<rect x="${x - h}" y="${y - h}" width="${size}" height="${size}" rx="${size * 0.25}" fill="#141a22" stroke="${edge}" stroke-width="${edge === '#2a3542' ? 1 : 1.8}"/>` + icon(key, x - size * 0.36, y - size * 0.36, size * 0.72, '#f4f1ea');
+  if (state === 'building') s += `<path d="M${x} ${y - h - 3} A${h + 3} ${h + 3} 0 1 1 ${x - (h + 3) * 0.95} ${y - (h + 3) * 0.3}" fill="none" stroke="#e2b85a" stroke-width="2.4" stroke-linecap="round"/>`;
+  if (state === 'damaged') s += `<g clip-path="inset(0)"><path d="M${x - h} ${y + h - 8}l8 8M${x - h} ${y + h - 16}l16 16M${x - h} ${y - h + 4}l${size} ${size - 4}M${x - h + 10} ${y - h}l${size - 10} ${size - 10}" stroke="#e2603f" stroke-width="2" opacity=".85"/></g>`;
+  return s;
+}
+const dep = ['', 'map/res_iron', 'map/res_coal', 'map/res_oil', 'map/res_rubber', 'map/res_aluminium'];
+const scr = (d) => (d === 0 ? 0 : 6 - d); // 地図の向き → 画面の向き (shader の DIR_BIT の逆)
+const DIRS = [[1, 0], [0.5, IN], [-0.5, IN], [-1, 0], [-0.5, -IN], [0.5, -IN]];
+
+function draw(el, v, supply) {
+  const hp = v.hexPx, scale = hp / S3, W = v.view.W, H = v.view.H;
+  let s = '';
+  if (!supply) {
+    // 資源の産地 (マスの左上)
+    for (const d of v.deposits) {
+      if (v.buildings.some((b) => b.i === d.i)) continue;
+      const x = d.xy[0] - hp * 0.3, y = d.xy[1] - hp * 0.32;
+      s += `<circle cx="${x}" cy="${y}" r="8" fill="#0c1117" opacity=".7"/>` + icon(dep[d.kind], x - 6, y - 6, 12, '#e9e2cf');
+      for (let k = 0; k < d.amount; k++) s += `<circle cx="${x - 3 + k * 3}" cy="${y + 10}" r="1.1" fill="#e9e2cf"/>`;
+    }
+    // 防壁: つながりの線 → 塔
+    const walls = v.defenses.filter((d) => d.key === 'wall' || d.key === 'wall_tower');
+    const wallLines = (color, w) =>
+      walls.map((d) => d.conn.map((c) => { const k = scr(c); return `<line x1="${d.xy[0]}" y1="${d.xy[1]}" x2="${d.xy[0] + DIRS[k][0] * IN * scale}" y2="${d.xy[1] + DIRS[k][1] * IN * scale}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`; }).join('')).join('');
+    s += wallLines('#0c1117', hp * 0.18 + 3) + wallLines('#cfc6b4', hp * 0.18);
+    for (const d of walls) {
+      if (d.conn.length) s += `<rect x="${d.xy[0] - hp * 0.13}" y="${d.xy[1] - hp * 0.13}" width="${hp * 0.26}" height="${hp * 0.26}" rx="2" fill="#cfc6b4" stroke="#0c1117" stroke-width="1.5"/>`;
+      else s += tile(d.xy[0], d.xy[1], 'defenses/wall_tower', { edge: NAT[O.stage2.enemy] });
+    }
+    for (const d of v.defenses) if (d.key !== 'wall' && d.key !== 'wall_tower') s += tile(d.xy[0], d.xy[1], `defenses/${d.key}`, { edge: NAT[d.key === 'coastal_battery' ? O.self : O.stage2.enemy], state: d.key === 'pillbox' ? 'building' : '' });
+    v.buildings.forEach((b, k) => {
+      if (b.onSite) s += tile(b.xy[0] + hp * 0.3, b.xy[1] + hp * 0.3, `buildings/${b.key}`, { size: 22 });
+      else s += tile(b.xy[0], b.xy[1], `buildings/${b.key}`, { state: k === 1 ? 'damaged' : '' });
+      if (b.key === 'airfield') s += `<circle cx="${b.xy[0] + 14}" cy="${b.xy[1] - 14}" r="8" fill="#0c1117" stroke="#f4f1ea" stroke-width="1.2"/>` + text(b.xy[0] + 14, b.xy[1] - 13.4, '3', { size: 10, weight: 700, stroke: 'none', sw: 0 });
+    });
+    for (const sh of v.ships) s += `<g transform="translate(${sh.xy[0] - 20} ${sh.xy[1] - 14})">${counter(sh, NAT[sh.country], 'self', sh.kind)}</g>`;
+  } else {
+    // 幹線: 太さ = 運べる量 (鉄道は太い)、色 = 使っている割合
+    for (const t of v.trunks) {
+      const c = t.load > 1 ? '#e2603f' : t.load > 0.75 ? '#e9b44c' : '#8fb3c9';
+      const pts = t.pts.map((p) => p.join(',')).join(' ');
+      s += `<polyline points="${pts}" fill="none" stroke="#0c1117" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".8"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    for (const d of v.depots) {
+      const x = d.xy[0], y = d.xy[1] + 14;
+      s += `<rect x="${x - 17}" y="${y - 3.5}" width="34" height="7" rx="2" fill="#0c1117"/><rect x="${x - 15}" y="${y - 1.8}" width="${30 * d.stock}" height="3.6" rx="1" fill="${d.stock < 0.3 ? '#e2603f' : '#f4f1ea'}"/>`;
+    }
+  }
+  for (const u of v.units) {
+    const rel = u.country === O.self ? 'self' : 'enemy';
+    s += `<g transform="translate(${Math.round(u.xy[0] - 20)} ${Math.round(u.xy[1] - 14)})">${counter(u, NAT[u.country], rel, KIND[u.kind])}</g>`;
+    if (supply && u.lack) u.lack.forEach((l, k) => (s += `<circle cx="${u.xy[0] - 8 + k * 16}" cy="${u.xy[1] - 24}" r="8" fill="#e2603f"/>` + icon(`supply/lack_${l}`, u.xy[0] - 14 + k * 16, u.xy[1] - 30, 12, '#11151a')));
+  }
+  for (const b of v.battles || []) {
+    const x = b.xy[0] + hp * 0.42, y = b.xy[1] - hp * 0.5;
+    s += `<circle cx="${x}" cy="${y}" r="11" fill="#141a22"/>` + icon('map/battle', x - 11, y - 11, 22, '#f2e6c8') + `<circle cx="${x}" cy="${y}" r="10.4" fill="none" stroke="${NAT[b.attacker]}" stroke-width="2"/>`;
+  }
+  el.insertAdjacentHTML('beforeend', `<svg class="ov" viewBox="0 0 ${W} ${H}">${s}</svg>`);
+}
+draw(document.getElementById('m1'), O.stage2, false);
+draw(document.getElementById('m2'), O.stage2, true);
+
+// 凡例
+const box = (inner, w = 44, h = 40) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inner}</svg>`;
+const L = [
+  ['建物のタイル', box(tile(22, 20, 'buildings/munitions_factory')) + box(tile(22, 20, 'buildings/power_hydro')) + box(tile(22, 20, 'buildings/port')), '暗い角丸 + 白い形。1 マス 22 px から'],
+  ['建設中・壊れ度', box(tile(22, 20, 'buildings/civilian_factory', { state: 'building' })) + box(tile(22, 20, 'buildings/oil_well', { state: 'damaged' })), '金の輪 = 進み具合 / 赤の斜線 = 壊れ度 (50% 以上で 2 本、ほかは 1 本の案)'],
+  ['防御物のタイル', box(tile(22, 20, 'defenses/trench', { edge: NAT[O.stage2.enemy] })) + box(tile(22, 20, 'defenses/pillbox', { edge: NAT[O.stage2.enemy] })) + box(tile(22, 20, 'defenses/fortress', { edge: NAT[O.stage2.enemy] })), 'ふちが国の色 (守りの物)。1 マスに 1 つ'],
+  ['防壁のつながり', box(`<line x1="6" y1="20" x2="38" y2="20" stroke="#0c1117" stroke-width="10" stroke-linecap="round"/><line x1="6" y1="20" x2="38" y2="20" stroke="#cfc6b4" stroke-width="7" stroke-linecap="round"/><rect x="17" y="15" width="10" height="10" rx="2" fill="#cfc6b4" stroke="#0c1117" stroke-width="1.5"/>`, 44) + box(tile(22, 20, 'defenses/wall_tower', { edge: NAT[O.stage2.enemy] })), '接していれば線、ひとつだけなら塔。建設中は 50% の薄さ、壊れ度が高いと途切れた線'],
+  ['資源の産地', ['res_iron', 'res_coal', 'res_oil', 'res_rubber', 'res_aluminium'].map((k) => box(`<circle cx="12" cy="12" r="9" fill="#0c1117"/>` + icon('map/' + k, 5, 5, 14, '#e9e2cf'), 24, 24)).join(''), '鉄・石炭・石油・ゴム・アルミ。下の点 = 量 (1〜3)'],
+  ['補給が足りない印', ['fuel', 'ammo', 'food'].map((k) => box(`<circle cx="12" cy="12" r="9" fill="#e2603f"/>` + icon('supply/lack_' + k, 5, 5, 14, '#11151a'), 24, 24)).join(''), '燃料・弾薬・糧食。足りない物だけ札の上に'],
+  ['新時代の部隊の札', box(`<g transform="translate(2 6)">${counter({ rank: 1, str: 0.9, org: 0.9, count: 1 }, '#4097bd', 'self', 'newera/n05_mbt', '<rect x="3" y="3" width="34" height="22" rx="2.5" fill="none" stroke="#f4f1ea" stroke-width=".8" opacity=".8"/>')}</g>`, 46, 40), '札の内側に細い 2 本目のふち (前の時代と見分ける)。形は newera/'],
+  ['灰燼弾の保有・荒れ地', box(icon('supply/wmd', 6, 4, 32, '#e6ebf0')) + box(`<rect width="44" height="40" rx="6" fill="#6b6f73"/>` + icon('supply/wasteland', 0, 0, 40, '#3c4045')), '保有は平らな丸い印 + 数。荒れ地は灰色の斜線 (むごい絵は出さない)'],
+];
+document.getElementById('legend').innerHTML = L.map(([t, svg, n]) => `<div class="card"><b>${t}</b>${svg}<div>${n}</div></div>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 46 34" width="92" height="68">
+  <title>部隊の札 (案)。CSS の変数で差し替える: --nation 国の色 / --rel ふちの色 (自国 #e2b85a・戦争中の敵 #e2603f・ほか #0c1117) / --str 兵力 0〜1 / --org 結束 0〜1</title>
+  <style>
+    .plate { fill: var(--nation, #5a805b); stroke: var(--rel, #0c1117); stroke-width: 1.5; }
+    .track { fill: #0c1117; opacity: .55; }
+    .bar { transform-box: fill-box; transform-origin: left center; }
+    .str { fill: #f4f1ea; transform: scaleX(var(--str, 1)); }
+    .org { fill: #e9b44c; transform: scaleX(var(--org, 1)); }
+  </style>
+  <rect class="plate" x="0" y="0" width="40" height="28" rx="4"/>
+  <!-- 種類の形 (units/*.svg の中身) を 20×20 で真ん中の上に。ここは歩兵 -->
+  <g transform="translate(10 0.5) scale(0.625)" fill="#f4f1ea"><path d="M6.5 20C6.5 12.5 10.5 8 16 8s9.5 4.5 9.5 12Z"/><rect x="3.5" y="19.5" width="25" height="3.2" rx="1.6"/></g>
+  <!-- 段の印 (rank/*.svg) は左上に 8×8、重なりの数は右上の外に丸い札 -->
+  <rect class="track" x="4" y="21" width="32" height="2.2" rx="1.1"/>
+  <rect class="bar str" x="4" y="21" width="32" height="2.2" rx="1.1"/>
+  <rect class="track" x="4" y="24.2" width="32" height="2.2" rx="1.1"/>
+  <rect class="bar org" x="4" y="24.2" width="32" height="2.2" rx="1.1"/>
+</svg>

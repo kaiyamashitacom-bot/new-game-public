@@ -1,0 +1,18 @@
+{
+  "_src": "design/STAGE5_NEW_RULES.md 8 章 (S5-08、11/16)。世界遺産はゲームの数に何も効かない。場所と名前は world/data/heritage.json (world/tools/heritage.mjs)。desc はカードのひな形の 1 行",
+  "kinds": {
+    "ancientCity": { "name": "古都の跡", "group": "遺跡", "desc": "昔の都が土に眠る所" },
+    "stonePillars": { "name": "石柱の野", "group": "遺跡", "desc": "広い荒れ野に古い石の柱が立ち並ぶ所" },
+    "greatFalls": { "name": "大滝", "group": "自然", "desc": "川がいちばん大きく落ちる所" },
+    "whitePeak": { "name": "白峰", "group": "自然", "desc": "山なみでいちばん高く、雪をいただく峰" },
+    "mirrorLake": { "name": "鏡の湖", "group": "自然", "desc": "空を映す、大きく静かな湖の岸" },
+    "ancientForest": { "name": "千年の森", "group": "自然", "desc": "千年を越える木々が茂る森の奥" },
+    "rockGate": { "name": "岩の門", "group": "自然", "desc": "海に突き出し、三方を波に囲まれた岩" },
+    "farIsland": { "name": "浮き島", "group": "自然", "desc": "大陸から遠く離れて海に浮かぶ島" },
+    "iceCorridor": { "name": "氷の回廊", "group": "自然", "desc": "凍った野が氷原へ続く、世界の果ての道" }
+  },
+  "news": {
+    "_note": "持ち主が変わったら朝刊の欄外 (19 章 ② の点数 10)。世界の年表に残す",
+    "score": 10
+  }
+}

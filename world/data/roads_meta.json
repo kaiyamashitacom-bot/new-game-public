@@ -1,0 +1,1373 @@
+{
+ "note": "はじめから敷いてある道路・鉄道 (世界づくり部 tools/roads.mjs。設計部 DQ29 の頼み)。gzip を解くと 2 層 (roads・rails) が 1 マス 1 バイトで並ぶ。並びは map.bin.gz と同じ (行 × 1000 + 列)。6 ビット = その向きの辺に道路 / 鉄道がある (bit0 東 / bit1 北東 / bit2 北西 / bit3 西 / bit4 南西 / bit5 南東、river 層と同じ)。辺は両側のマスに印がある。鉄道の辺には roads の印を付けていない (鉄道は道路としても数える)",
+ "version": 1,
+ "mapVersion": 5,
+ "mapSha256": "077502eee6e72e0f38c360846b6a20e3fcbdf2dbbda1e2f72e8c68c464dfa7d8",
+ "sha256": "ed2bcd3bbbf6b41e563c1854698bf088dec56b0600bf5555f99876916dc44a01",
+ "layers": [
+  "roads",
+  "rails"
+ ],
+ "layerBytes": 500000,
+ "rules": [
+  "自分の国のマスだけを通る (植民地もその国のマス)。海・氷原・嵐の帯・高山は通らない。峠は通る",
+  "鉄道: 首都 → 都市。首都に近い都市から順に、いまある鉄道の網へいちばん安くつなぐ (枝分かれ)",
+  "道路: 鉄道につながらなかった都市 → 町 の順に、いまある道路・鉄道の網へいちばん安くつなぐ",
+  "島・植民地で網に届かない所は、そこの最初の都市・町から別の網を始める (kind: start)",
+  "はじめの建物 (start_buildings.json) も、町のあとに首都に近い順で道路の網へつなぐ (kind: building。遊ぶ人の建国で建物へ道路が引かれるのと同じ)",
+  "重さ: 平地 10・森 15・砂漠 15・凍土 15・丘 20・密林 25・湿地 30・山 40・峠 30、川を渡る辺 +6/+10/+16 (川の太さ)、もう道のある辺 ×0.25"
+ ],
+ "totals": {
+  "roadEdges": 332,
+  "railEdges": 0,
+  "routes": 161
+ },
+ "nations": [
+  {
+   "id": 1,
+   "name": "ノルデンハルト帝国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 13,
+   "separateNets": []
+  },
+  {
+   "id": 2,
+   "name": "ロヴェール共和国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 10,
+   "separateNets": []
+  },
+  {
+   "id": 3,
+   "name": "ケルダン連合王国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 13,
+   "separateNets": []
+  },
+  {
+   "id": 4,
+   "name": "ヘルヴィク王国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 14,
+   "separateNets": []
+  },
+  {
+   "id": 5,
+   "name": "ドラヴェツ共和国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 11,
+   "separateNets": []
+  },
+  {
+   "id": 6,
+   "name": "ザレンツ自由市",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 11,
+   "separateNets": []
+  },
+  {
+   "id": 7,
+   "name": "ストラヴィア王国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 14,
+   "separateNets": []
+  },
+  {
+   "id": 8,
+   "name": "アルトリンゲン盟約州",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 18,
+   "separateNets": []
+  },
+  {
+   "id": 9,
+   "name": "メリディア統領国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 16,
+   "separateNets": []
+  },
+  {
+   "id": 10,
+   "name": "ソラヴィエ評議会連邦",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 15,
+   "separateNets": []
+  },
+  {
+   "id": 11,
+   "name": "ケシュタン汗国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 10,
+   "separateNets": []
+  },
+  {
+   "id": 12,
+   "name": "ザルディス帝国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 14,
+   "separateNets": []
+  },
+  {
+   "id": 13,
+   "name": "ヨーシャン民国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 11,
+   "separateNets": []
+  },
+  {
+   "id": 14,
+   "name": "ハルダ皇国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 15,
+   "separateNets": []
+  },
+  {
+   "id": 15,
+   "name": "タヴァシ帝国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 15,
+   "separateNets": []
+  },
+  {
+   "id": 16,
+   "name": "ズィラ首長国連合",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 11,
+   "separateNets": []
+  },
+  {
+   "id": 17,
+   "name": "ンダラ連合王国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 11,
+   "separateNets": []
+  },
+  {
+   "id": 18,
+   "name": "ドルネスタ連邦",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 13,
+   "separateNets": []
+  },
+  {
+   "id": 19,
+   "name": "アルボラ合衆国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 11,
+   "separateNets": []
+  },
+  {
+   "id": 20,
+   "name": "マレンタ共和国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 13,
+   "separateNets": []
+  },
+  {
+   "id": 21,
+   "name": "ベルナーヴェ国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 17,
+   "separateNets": []
+  },
+  {
+   "id": 22,
+   "name": "カルミナ共和国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 21,
+   "separateNets": []
+  },
+  {
+   "id": 23,
+   "name": "アルカシ・スルタン国",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 16,
+   "separateNets": []
+  },
+  {
+   "id": 24,
+   "name": "ノヴァリス自治領",
+   "sites": 3,
+   "linkedToCapital": 3,
+   "railEdges": 0,
+   "roadEdges": 19,
+   "separateNets": []
+  }
+ ],
+ "routes": [
+  {
+   "nation": 1,
+   "kind": "road",
+   "from": "エスペハーフェン",
+   "to": "ブラウエンブルク",
+   "edges": 3
+  },
+  {
+   "nation": 1,
+   "kind": "road",
+   "from": "エスペハイム",
+   "to": "ブラウエンブルク",
+   "edges": 3
+  },
+  {
+   "nation": 1,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "ブラウエンブルク",
+   "edges": 1
+  },
+  {
+   "nation": 1,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(246, 107)",
+   "edges": 1
+  },
+  {
+   "nation": 1,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ブラウエンブルク",
+   "edges": 1
+  },
+  {
+   "nation": 1,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(246, 107)",
+   "edges": 1
+  },
+  {
+   "nation": 1,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(246, 106)",
+   "edges": 3
+  },
+  {
+   "nation": 2,
+   "kind": "road",
+   "from": "オリンテ",
+   "to": "サン・ヴァレイユ",
+   "edges": 3
+  },
+  {
+   "nation": 2,
+   "kind": "road",
+   "from": "アルタンザ",
+   "to": "オリンテ",
+   "edges": 3
+  },
+  {
+   "nation": 2,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "サン・ヴァレイユ",
+   "edges": 1
+  },
+  {
+   "nation": 2,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(151, 118)",
+   "edges": 1
+  },
+  {
+   "nation": 2,
+   "kind": "building",
+   "from": "workshop",
+   "to": "サン・ヴァレイユ",
+   "edges": 1
+  },
+  {
+   "nation": 2,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "(152, 118)",
+   "edges": 1
+  },
+  {
+   "nation": 3,
+   "kind": "road",
+   "from": "グリンステッド",
+   "to": "ウェストホルム",
+   "edges": 3
+  },
+  {
+   "nation": 3,
+   "kind": "road",
+   "from": "ブリムフォード",
+   "to": "(73, 116)",
+   "edges": 5
+  },
+  {
+   "nation": 3,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "(72, 115)",
+   "edges": 1
+  },
+  {
+   "nation": 3,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ウェストホルム",
+   "edges": 1
+  },
+  {
+   "nation": 3,
+   "kind": "building",
+   "from": "powerHydro",
+   "to": "(71, 117)",
+   "edges": 1
+  },
+  {
+   "nation": 3,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(72, 117)",
+   "edges": 1
+  },
+  {
+   "nation": 3,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(73, 114)",
+   "edges": 1
+  },
+  {
+   "nation": 4,
+   "kind": "road",
+   "from": "ボルボー",
+   "to": "スカルデン",
+   "edges": 3
+  },
+  {
+   "nation": 4,
+   "kind": "road",
+   "from": "ボルヴォーグ",
+   "to": "(209, 67)",
+   "edges": 3
+  },
+  {
+   "nation": 4,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "スカルデン",
+   "edges": 1
+  },
+  {
+   "nation": 4,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(208, 64)",
+   "edges": 1
+  },
+  {
+   "nation": 4,
+   "kind": "building",
+   "from": "powerHydro",
+   "to": "(209, 64)",
+   "edges": 1
+  },
+  {
+   "nation": 4,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(210, 68)",
+   "edges": 2
+  },
+  {
+   "nation": 4,
+   "kind": "building",
+   "from": "extractor",
+   "to": "ボルボー",
+   "edges": 3
+  },
+  {
+   "nation": 5,
+   "kind": "road",
+   "from": "ズラノフ",
+   "to": "ベロヴィル",
+   "edges": 3
+  },
+  {
+   "nation": 5,
+   "kind": "road",
+   "from": "グロスク",
+   "to": "(322, 98)",
+   "edges": 4
+  },
+  {
+   "nation": 5,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "ベロヴィル",
+   "edges": 1
+  },
+  {
+   "nation": 5,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(322, 97)",
+   "edges": 1
+  },
+  {
+   "nation": 5,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ベロヴィル",
+   "edges": 1
+  },
+  {
+   "nation": 5,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ベロヴィル",
+   "edges": 1
+  },
+  {
+   "nation": 6,
+   "kind": "road",
+   "from": "ヴェイスタール",
+   "to": "ザレンツ",
+   "edges": 4
+  },
+  {
+   "nation": 6,
+   "kind": "road",
+   "from": "ゲルンハーフェン",
+   "to": "ヴェイスタール",
+   "edges": 3
+  },
+  {
+   "nation": 6,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(283, 85)",
+   "edges": 1
+  },
+  {
+   "nation": 6,
+   "kind": "building",
+   "from": "lab",
+   "to": "ザレンツ",
+   "edges": 1
+  },
+  {
+   "nation": 6,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ザレンツ",
+   "edges": 1
+  },
+  {
+   "nation": 6,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ザレンツ",
+   "edges": 1
+  },
+  {
+   "nation": 7,
+   "kind": "road",
+   "from": "コルヤ",
+   "to": "コルヴィナ",
+   "edges": 3
+  },
+  {
+   "nation": 7,
+   "kind": "road",
+   "from": "ヴォルポル",
+   "to": "コルヴィナ",
+   "edges": 5
+  },
+  {
+   "nation": 7,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "(325, 147)",
+   "edges": 1
+  },
+  {
+   "nation": 7,
+   "kind": "building",
+   "from": "workshop",
+   "to": "(326, 147)",
+   "edges": 1
+  },
+  {
+   "nation": 7,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "コルヴィナ",
+   "edges": 1
+  },
+  {
+   "nation": 7,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(324, 147)",
+   "edges": 1
+  },
+  {
+   "nation": 7,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(326, 147)",
+   "edges": 2
+  },
+  {
+   "nation": 8,
+   "kind": "road",
+   "from": "オルムシュテット",
+   "to": "ケムナ",
+   "edges": 6
+  },
+  {
+   "nation": 8,
+   "kind": "road",
+   "from": "ザイデフェルト",
+   "to": "オルムシュテット",
+   "edges": 5
+  },
+  {
+   "nation": 8,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "ケムナ",
+   "edges": 1
+  },
+  {
+   "nation": 8,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(190, 146)",
+   "edges": 1
+  },
+  {
+   "nation": 8,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ケムナ",
+   "edges": 1
+  },
+  {
+   "nation": 8,
+   "kind": "building",
+   "from": "lab",
+   "to": "(190, 153)",
+   "edges": 3
+  },
+  {
+   "nation": 8,
+   "kind": "building",
+   "from": "workshop",
+   "to": "(189, 150)",
+   "edges": 1
+  },
+  {
+   "nation": 9,
+   "kind": "road",
+   "from": "オリーニャ",
+   "to": "ポルテンザ",
+   "edges": 6
+  },
+  {
+   "nation": 9,
+   "kind": "road",
+   "from": "ミレリア",
+   "to": "オリーニャ",
+   "edges": 3
+  },
+  {
+   "nation": 9,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "ポルテンザ",
+   "edges": 1
+  },
+  {
+   "nation": 9,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(244, 177)",
+   "edges": 1
+  },
+  {
+   "nation": 9,
+   "kind": "building",
+   "from": "workshop",
+   "to": "(242, 179)",
+   "edges": 1
+  },
+  {
+   "nation": 9,
+   "kind": "building",
+   "from": "extractor",
+   "to": "ミレリア",
+   "edges": 2
+  },
+  {
+   "nation": 9,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(243, 180)",
+   "edges": 2
+  },
+  {
+   "nation": 10,
+   "kind": "road",
+   "from": "ストルニツァ",
+   "to": "ザーリャ",
+   "edges": 4
+  },
+  {
+   "nation": 10,
+   "kind": "road",
+   "from": "ラドヤ",
+   "to": "ストルニツァ",
+   "edges": 3
+  },
+  {
+   "nation": 10,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(469, 87)",
+   "edges": 1
+  },
+  {
+   "nation": 10,
+   "kind": "building",
+   "from": "lab",
+   "to": "ザーリャ",
+   "edges": 1
+  },
+  {
+   "nation": 10,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ザーリャ",
+   "edges": 1
+  },
+  {
+   "nation": 10,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ザーリャ",
+   "edges": 1
+  },
+  {
+   "nation": 10,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(469, 89)",
+   "edges": 1
+  },
+  {
+   "nation": 10,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(471, 88)",
+   "edges": 3
+  },
+  {
+   "nation": 11,
+   "kind": "road",
+   "from": "サルブラク",
+   "to": "ボズカラ",
+   "edges": 4
+  },
+  {
+   "nation": 11,
+   "kind": "road",
+   "from": "ウルンタシュ",
+   "to": "サルブラク",
+   "edges": 3
+  },
+  {
+   "nation": 11,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(600, 144)",
+   "edges": 1
+  },
+  {
+   "nation": 11,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ボズカラ",
+   "edges": 1
+  },
+  {
+   "nation": 11,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ボズカラ",
+   "edges": 1
+  },
+  {
+   "nation": 12,
+   "kind": "road",
+   "from": "イラザード",
+   "to": "ダルヴァーン",
+   "edges": 4
+  },
+  {
+   "nation": 12,
+   "kind": "road",
+   "from": "ケルガール",
+   "to": "イラザード",
+   "edges": 3
+  },
+  {
+   "nation": 12,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(489, 167)",
+   "edges": 1
+  },
+  {
+   "nation": 12,
+   "kind": "building",
+   "from": "lab",
+   "to": "ダルヴァーン",
+   "edges": 1
+  },
+  {
+   "nation": 12,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ダルヴァーン",
+   "edges": 1
+  },
+  {
+   "nation": 12,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ダルヴァーン",
+   "edges": 1
+  },
+  {
+   "nation": 12,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(489, 169)",
+   "edges": 1
+  },
+  {
+   "nation": 12,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(490, 167)",
+   "edges": 2
+  },
+  {
+   "nation": 13,
+   "kind": "road",
+   "from": "ティエンユウ",
+   "to": "ホウリン",
+   "edges": 4
+  },
+  {
+   "nation": 13,
+   "kind": "road",
+   "from": "オルチャン",
+   "to": "ティエンユウ",
+   "edges": 3
+  },
+  {
+   "nation": 13,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(834, 167)",
+   "edges": 1
+  },
+  {
+   "nation": 13,
+   "kind": "building",
+   "from": "lab",
+   "to": "ホウリン",
+   "edges": 1
+  },
+  {
+   "nation": 13,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ホウリン",
+   "edges": 1
+  },
+  {
+   "nation": 13,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ホウリン",
+   "edges": 1
+  },
+  {
+   "nation": 14,
+   "kind": "road",
+   "from": "オルリン",
+   "to": "オルタカ",
+   "edges": 5
+  },
+  {
+   "nation": 14,
+   "kind": "road",
+   "from": "クァンチャン",
+   "to": "オルタカ",
+   "edges": 6
+  },
+  {
+   "nation": 14,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(924, 119)",
+   "edges": 1
+  },
+  {
+   "nation": 14,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(924, 118)",
+   "edges": 1
+  },
+  {
+   "nation": 14,
+   "kind": "building",
+   "from": "powerHydro",
+   "to": "(923, 122)",
+   "edges": 1
+  },
+  {
+   "nation": 14,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(923, 123)",
+   "edges": 1
+  },
+  {
+   "nation": 15,
+   "kind": "road",
+   "from": "ンダンビ",
+   "to": "アマヴァ",
+   "edges": 7
+  },
+  {
+   "nation": 15,
+   "kind": "road",
+   "from": "オコンビ",
+   "to": "(505, 252)",
+   "edges": 2
+  },
+  {
+   "nation": 15,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "アマヴァ",
+   "edges": 1
+  },
+  {
+   "nation": 15,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(502, 255)",
+   "edges": 1
+  },
+  {
+   "nation": 15,
+   "kind": "building",
+   "from": "workshop",
+   "to": "(504, 254)",
+   "edges": 1
+  },
+  {
+   "nation": 15,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(505, 252)",
+   "edges": 1
+  },
+  {
+   "nation": 15,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(504, 255)",
+   "edges": 2
+  },
+  {
+   "nation": 16,
+   "kind": "road",
+   "from": "メルガール",
+   "to": "カシール",
+   "edges": 4
+  },
+  {
+   "nation": 16,
+   "kind": "road",
+   "from": "ナシザード",
+   "to": "メルガール",
+   "edges": 3
+  },
+  {
+   "nation": 16,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(439, 221)",
+   "edges": 1
+  },
+  {
+   "nation": 16,
+   "kind": "building",
+   "from": "workshop",
+   "to": "カシール",
+   "edges": 1
+  },
+  {
+   "nation": 16,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "カシール",
+   "edges": 1
+  },
+  {
+   "nation": 16,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(440, 221)",
+   "edges": 1
+  },
+  {
+   "nation": 17,
+   "kind": "road",
+   "from": "タヴァンビ",
+   "to": "キレンデ",
+   "edges": 4
+  },
+  {
+   "nation": 17,
+   "kind": "road",
+   "from": "ムバンガ",
+   "to": "タヴァンビ",
+   "edges": 3
+  },
+  {
+   "nation": 17,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(330, 304)",
+   "edges": 1
+  },
+  {
+   "nation": 17,
+   "kind": "building",
+   "from": "lab",
+   "to": "キレンデ",
+   "edges": 1
+  },
+  {
+   "nation": 17,
+   "kind": "building",
+   "from": "workshop",
+   "to": "キレンデ",
+   "edges": 1
+  },
+  {
+   "nation": 17,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "キレンデ",
+   "edges": 1
+  },
+  {
+   "nation": 18,
+   "kind": "road",
+   "from": "ドルネハーヴン",
+   "to": "ヴォルトハーヴン",
+   "edges": 3
+  },
+  {
+   "nation": 18,
+   "kind": "road",
+   "from": "ヴォルトストロム",
+   "to": "ドルネハーヴン",
+   "edges": 3
+  },
+  {
+   "nation": 18,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "ヴォルトハーヴン",
+   "edges": 1
+  },
+  {
+   "nation": 18,
+   "kind": "building",
+   "from": "lab",
+   "to": "ヴォルトハーヴン",
+   "edges": 1
+  },
+  {
+   "nation": 18,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ヴォルトハーヴン",
+   "edges": 1
+  },
+  {
+   "nation": 18,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ヴォルトハーヴン",
+   "edges": 1
+  },
+  {
+   "nation": 18,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(360, 372)",
+   "edges": 3
+  },
+  {
+   "nation": 19,
+   "kind": "road",
+   "from": "ラスクベリー",
+   "to": "グレイフォード",
+   "edges": 4
+  },
+  {
+   "nation": 19,
+   "kind": "road",
+   "from": "ラスクステッド",
+   "to": "ラスクベリー",
+   "edges": 3
+  },
+  {
+   "nation": 19,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(111, 361)",
+   "edges": 1
+  },
+  {
+   "nation": 19,
+   "kind": "building",
+   "from": "lab",
+   "to": "グレイフォード",
+   "edges": 1
+  },
+  {
+   "nation": 19,
+   "kind": "building",
+   "from": "workshop",
+   "to": "グレイフォード",
+   "edges": 1
+  },
+  {
+   "nation": 19,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "グレイフォード",
+   "edges": 1
+  },
+  {
+   "nation": 20,
+   "kind": "road",
+   "from": "ルミーヌ",
+   "to": "ヴィラ・ルミナ",
+   "edges": 4
+  },
+  {
+   "nation": 20,
+   "kind": "road",
+   "from": "アルターレ",
+   "to": "ルミーヌ",
+   "edges": 3
+  },
+  {
+   "nation": 20,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(177, 291)",
+   "edges": 1
+  },
+  {
+   "nation": 20,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "ヴィラ・ルミナ",
+   "edges": 1
+  },
+  {
+   "nation": 20,
+   "kind": "building",
+   "from": "lab",
+   "to": "ヴィラ・ルミナ",
+   "edges": 3
+  },
+  {
+   "nation": 20,
+   "kind": "building",
+   "from": "workshop",
+   "to": "(176, 295)",
+   "edges": 1
+  },
+  {
+   "nation": 21,
+   "kind": "road",
+   "from": "ベランシア",
+   "to": "オリサンタ",
+   "edges": 4
+  },
+  {
+   "nation": 21,
+   "kind": "road",
+   "from": "セランシア",
+   "to": "オリサンタ",
+   "edges": 4
+  },
+  {
+   "nation": 21,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "(120, 236)",
+   "edges": 1
+  },
+  {
+   "nation": 21,
+   "kind": "building",
+   "from": "extractor",
+   "to": "オリサンタ",
+   "edges": 1
+  },
+  {
+   "nation": 21,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(118, 238)",
+   "edges": 2
+  },
+  {
+   "nation": 21,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(119, 236)",
+   "edges": 5
+  },
+  {
+   "nation": 22,
+   "kind": "road",
+   "from": "カステーナ",
+   "to": "アルト・カルミナ",
+   "edges": 6
+  },
+  {
+   "nation": 22,
+   "kind": "road",
+   "from": "オリンザ",
+   "to": "(66, 294)",
+   "edges": 6
+  },
+  {
+   "nation": 22,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "(64, 298)",
+   "edges": 1
+  },
+  {
+   "nation": 22,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "アルト・カルミナ",
+   "edges": 1
+  },
+  {
+   "nation": 22,
+   "kind": "building",
+   "from": "lab",
+   "to": "(69, 296)",
+   "edges": 3
+  },
+  {
+   "nation": 22,
+   "kind": "building",
+   "from": "workshop",
+   "to": "(67, 297)",
+   "edges": 1
+  },
+  {
+   "nation": 22,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(67, 297)",
+   "edges": 1
+  },
+  {
+   "nation": 22,
+   "kind": "building",
+   "from": "extractor",
+   "to": "オリンザ",
+   "edges": 2
+  },
+  {
+   "nation": 23,
+   "kind": "road",
+   "from": "バタラン",
+   "to": "テルナ",
+   "edges": 3
+  },
+  {
+   "nation": 23,
+   "kind": "road",
+   "from": "テルガン",
+   "to": "バタラン",
+   "edges": 3
+  },
+  {
+   "nation": 23,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "(727, 246)",
+   "edges": 1
+  },
+  {
+   "nation": 23,
+   "kind": "building",
+   "from": "civFactory",
+   "to": "(727, 246)",
+   "edges": 1
+  },
+  {
+   "nation": 23,
+   "kind": "building",
+   "from": "lab",
+   "to": "(727, 247)",
+   "edges": 1
+  },
+  {
+   "nation": 23,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(726, 246)",
+   "edges": 2
+  },
+  {
+   "nation": 23,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(728, 247)",
+   "edges": 3
+  },
+  {
+   "nation": 23,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(729, 248)",
+   "edges": 2
+  },
+  {
+   "nation": 24,
+   "kind": "road",
+   "from": "ブリムデール",
+   "to": "ブライトホルム",
+   "edges": 5
+  },
+  {
+   "nation": 24,
+   "kind": "road",
+   "from": "ソーンゲート",
+   "to": "ブリムデール",
+   "edges": 3
+  },
+  {
+   "nation": 24,
+   "kind": "building",
+   "from": "armsFactory",
+   "to": "ブライトホルム",
+   "edges": 1
+  },
+  {
+   "nation": 24,
+   "kind": "building",
+   "from": "lab",
+   "to": "ブライトホルム",
+   "edges": 1
+  },
+  {
+   "nation": 24,
+   "kind": "building",
+   "from": "workshop",
+   "to": "ブライトホルム",
+   "edges": 1
+  },
+  {
+   "nation": 24,
+   "kind": "building",
+   "from": "powerThermal",
+   "to": "(880, 344)",
+   "edges": 1
+  },
+  {
+   "nation": 24,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(878, 343)",
+   "edges": 3
+  },
+  {
+   "nation": 24,
+   "kind": "building",
+   "from": "extractor",
+   "to": "(883, 344)",
+   "edges": 4
+  }
+ ],
+ "problems": []
+}

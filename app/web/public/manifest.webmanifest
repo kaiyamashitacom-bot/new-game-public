@@ -1,0 +1,17 @@
+{
+  "name": "嵐の環",
+  "short_name": "嵐の環",
+  "description": "嵐の環 (Stormring) — 架空の世界。平和から始まり、やがて戦争へ。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0e131a",
+  "theme_color": "#0e131a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
