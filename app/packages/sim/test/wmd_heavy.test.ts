@@ -8,6 +8,7 @@ import {
   b2,
   buildingId,
   devCompleteResearch,
+  REBELS_OFF,
   rebelCountry,
   stateHash,
   step,
@@ -176,7 +177,8 @@ describe('天焼弾', () => {
   });
 });
 
-describe('反乱軍を消すコード (hanran)', () => {
+// 反乱軍をなくしている間 (REBELS_OFF) は世界の 1 日のはじめに反乱軍が全部消えるので、コードを試す前にいなくなる
+describe.skipIf(REBELS_OFF)('反乱軍を消すコード (hanran)', () => {
   function rebels() {
     const w = testWorld();
     const hx = w.map.hex;

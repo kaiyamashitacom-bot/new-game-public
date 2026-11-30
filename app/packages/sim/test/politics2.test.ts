@@ -145,29 +145,15 @@ describe('S2-09 安定度・厭戦・遷都と滅亡', () => {
     expect(w.log.some((e) => e.kind === 'countryDefeated' && e.text.includes('併合'))).toBe(true);
   });
 
-  it('反乱軍: 安定度 20 未満で 30 日ごとに、首都からいちばん遠い町に反乱軍の歩兵 2 が立ち、その国と戦争。全部消えるとそのマスは無主地', () => {
+  it('反乱軍はなくした (11/30): 安定度が 20 未満でも立たない', () => {
     const w = lw();
     const c = w.countries[1];
     const hx = w.map.hex;
-    const near = hexAt(w.map, 5, 12);
-    const far = hexAt(w.map, 40, 30);
-    hx.site[near] = SITE.town;
-    hx.site[far] = SITE.town;
+    hx.site[hexAt(w.map, 5, 12)] = SITE.town;
+    hx.site[hexAt(w.map, 40, 30)] = SITE.town;
     c.stability = 10;
-    days(w, 1);
-    const r = w.countries.findIndex((x) => x?.rebel);
-    expect(r).toBeGreaterThan(2);
-    expect(hx.controller[far]).toBe(r);
-    expect([...w.units.values()].filter((u) => u.country === r)).toHaveLength(2);
-    expect(c.atWarWith).toContain(r);
-    days(w, 10);
-    expect([...w.units.values()].filter((u) => u.country === r)).toHaveLength(2); // 30 日たつまで次は立たない
-    for (const u of [...w.units.values()]) if (u.country === r) w.units.delete(u.id);
-    rebelCleanup(w);
-    expect(hx.controller[far]).toBe(0);
-    expect(hx.owner[far]).toBe(0);
-    expect(c.atWarWith).not.toContain(r);
-    expect(w.countries[r].alive).toBe(false);
+    days(w, 40);
+    expect(w.countries.findIndex((x) => x?.rebel)).toBe(-1);
   });
 
   it('removeRebels (REBELS_OFF のとき世界の 1 日に呼ぶ): 反乱軍の部隊を消し、押さえていたマスは持ち主に戻る', () => {

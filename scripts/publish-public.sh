@@ -5,14 +5,24 @@
 # - 個人のメールアドレスとこの Mac のフォルダの場所を消してから送る
 # - BGM (魔王魂) の音のファイルは送らない (素材そのものの再配布は魔王魂の決まりで禁止)。使い方の動画も送らない
 # - 記録 (commit) されていない作りかけは送らない。HEAD の写しだけ
-# 使い方: main に commit して origin に push したあと `bash scripts/publish-public.sh`
-# ユーザーの頼み: 11/27「이쪽 게임도 레포 하나 만들어서 공개레포로 만들어」
+# 使い方: `bash scripts/publish-public.sh [写す記録]` (省くと HEAD)。
+# 毎回の写しは scripts/publish-watch.sh が 10 分ごとに origin/main を見て打つ (この Mac の launchd)
+# ユーザーの頼み: 11/27「이쪽 게임도 레포 하나 만들어서 공개레포로 만들어」、11/30「毎回写して」
 set -euo pipefail
 
-PUBLIC_URL="https://github.com/kaiyamashitacom-bot/new-game-public.git"
+PUBLIC_REPO="kaiyamashitacom-bot/new-game-public"
+PUBLIC_URL="https://github.com/$PUBLIC_REPO.git"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SHA="$(git -C "$ROOT" rev-parse --short HEAD)"
-SUBJECT="$(git -C "$ROOT" log -1 --format=%s | perl -CS -pe 's/^(.{0,100}).*/$1/')" # 文字の途中で切らない
+REF="${1:-HEAD}"
+SHA="$(git -C "$ROOT" rev-parse --short "$REF")"
+SUBJECT="$(git -C "$ROOT" log -1 --format=%s "$REF" | perl -CS -pe 's/^(.{0,100}).*/$1/')" # 文字の途中で切らない
+
+# 0. 公開側がもうこの記録の写しなら、取ってこずに終わる
+if gh api "repos/$PUBLIC_REPO/commits/main" -q .commit.message 2>/dev/null | grep -q "元の記録 $SHA"; then
+  echo "公開リポジトリはもう $SHA の写しです。送る物はありません"
+  exit 0
+fi
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -26,7 +36,7 @@ fi
 
 # 2. 中身を HEAD の写しに入れかえる (.git だけ残す)
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-git -C "$ROOT" archive --format=tar HEAD | tar -x -C .
+git -C "$ROOT" archive --format=tar "$REF" | tar -x -C .
 
 # 3. 送らない物を抜く
 rm -f app/web/public/bgm/*.mp3 qa/video/*.mp4

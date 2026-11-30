@@ -16,10 +16,11 @@ const REBEL_BELOW = 20;
 const REBEL_EVERY_DAYS = 30;
 const REBEL_UNITS = 2;
 /**
- * 反乱軍を止めるか。11/16 にいったん止め (ユーザー「バグったので反乱軍を消して」)、11/17 に戻した (ユーザー「反乱軍復活させて」)。
+ * 反乱軍を止めるか。11/16 にいったん止め (ユーザー「バグったので反乱軍を消して」)、11/17 に戻した (ユーザー「反乱軍復活させて」)、
+ * 11/30 にまた止めた (ユーザー「反乱軍を消す」)。
  * true にすると安定度・植民地の反乱で立たず、今いる反乱軍は removeRebels で消える
  */
-export const REBELS_OFF = false;
+export const REBELS_OFF = true;
 
 /** 反乱軍の国の番号 (なければ足す) */
 export function rebelCountry(world: World): number {

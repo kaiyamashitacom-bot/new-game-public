@@ -120,7 +120,7 @@ describe('S6-05 植民地', () => {
     expect(w.countries[1].ledger.in.money ?? 0).toBeGreaterThan(tax1);
   });
 
-  it('重い治め方で満足が下がり、30 未満で反乱軍、10 未満が 60 日で独立 (戦争なし・関係 −30)。同じ状態なら同じ結果', () => {
+  it('重い治め方で満足が下がり、反乱軍は立たない (11/30 なくした)、10 未満が 60 日で独立 (戦争なし・関係 −30)。同じ状態なら同じ結果', () => {
     const run = () => {
       const { w, isle } = islandWorld();
       w.logistics = true;
@@ -137,7 +137,7 @@ describe('S6-05 植民地', () => {
       return { w, isle };
     };
     const { w, isle } = run();
-    expect(seenLog.get(w)!.some((e) => e.kind === 'rebels')).toBe(true);
+    expect(seenLog.get(w)!.some((e) => e.kind === 'rebels')).toBe(false); // 反乱軍はなくした (11/30)
     const nid = w.countries.length - 1;
     expect(w.countries[nid].rebel).toBeFalsy();
     expect(w.map.hex.owner[w.countries[nid].capital]).toBe(nid);
