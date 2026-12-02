@@ -19,6 +19,7 @@ const t0 = Date.now();
 const r = spawnSync('npx', ['vitest', 'run', '--reporter=json', `--outputFile=${out}`, ...process.argv.slice(2)], {
   encoding: 'utf8',
   maxBuffer: 256 * 1024 * 1024,
+  shell: process.platform === 'win32', // Windows では npx は npx.cmd なので、shell を通さないと起動できない
 });
 const sec = ((Date.now() - t0) / 1000).toFixed(1);
 const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
